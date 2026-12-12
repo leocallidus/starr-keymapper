@@ -1,0 +1,29 @@
+name: Publish tested release
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Tested draft tag (vX.Y.Z-N)
+        type: string
+        required: true
+permissions:
+  contents: write
+  actions: write
+concurrency: publish-starr
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 0
+      - name: Check approved hashes and publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ inputs.tag }}
+        run: |
+          python3 packaging/release.py "$RELEASE_TAG"
+          if test -f .github/workflows/site-publish.yml; then
+            gh workflow run site-publish.yml --ref main -f expected="$RELEASE_TAG"
+          fi

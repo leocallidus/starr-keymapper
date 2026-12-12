@@ -1,0 +1,25 @@
+{
+  "pilot": true,
+  "packages": [
+    {
+      "format": "arch",
+      "arch": "x86_64",
+      "fileName": "starr-keymapper-0.4.1-1-x86_64.pkg.tar.zst",
+      "sha256": "b2cd0283de76308f65f69fcb520b56e467bc90b078b14e3221fa34c59d3b8a91",
+      "compatibility": [
+        {
+          "distribution": "Arch Linux",
+          "session": "KDE Plasma Wayland",
+          "runtime": "0.1.0-64",
+          "image": "0.1.0-64"
+        },
+        {
+          "distribution": "Arch Linux",
+          "session": "KDE Plasma Wayland",
+          "runtime": "0.1.0-63",
+          "image": "0.1.0-63"
+        }
+      ]
+    }
+  ]
+}
