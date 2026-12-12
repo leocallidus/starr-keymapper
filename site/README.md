@@ -48,7 +48,7 @@ npm run dev
 
 The helper verifies the mdBook archive’s SHA-256 and installs the binary in `.build/bin`. Skip that command if the exact version is already on `PATH` or `MDBOOK` points to the executable.
 
-1. Open the [local homepage](http://127.0.0.1:4321/starr-keymapper/). Look for a preview label. The release catalog comes from local files.
+1. Open the [local homepage](http://localhost:4321/starr-keymapper/). If Astro picked another port, use the address from the terminal with `/starr-keymapper/` appended. Look for a preview label. The release catalog comes from local files.
 2. Choose **Show tap**. The player’s Play button should turn into Pause. Follow **Quick start** and open the chapter on binding Space.
 3. Change the handbook language. Check that the same chapter opens and find the Android Settings example.
 
@@ -95,7 +95,15 @@ Capture a clean window without personal data or notifications. To change a capti
 
 To reproduce the native panel captures install Rust, Arch build dependencies, Noto, ImageMagick and Playwright Chromium. From `site` run `bash scripts/frames.sh /path/to/droidloom` with a clean extracted DroidLoom 0.1.0-64 source tree. The script patches a disposable copy and invokes the native renderer. The player is an illustrated example. Run `node scripts/media.mjs` to refresh just the example, and `bash scripts/thumbnails.sh` for smaller variants.
 
-Check both languages and the alignment of the Space callout. Run `node scripts/check.mjs --update`, then `npm run check` and `npm run build:fixture`. Verify the caption and original image in the reader. To refresh the README images, serve a production preview, run `node scripts/preview.mjs` and copy the reviewed `.build/home-*.png` into `screenshots`.
+Check both languages and the alignment of the Space callout. Run `node scripts/check.mjs --update`, then `npm run check` and `npm run build:fixture`. Verify the caption and original image in the reader.
+
+To refresh the README images, stop the development server and run `npm run build` followed by `npm run preview`. From another terminal in `site`, use the preview server’s origin, adjusting the port if necessary.
+
+```sh
+PREVIEW=http://localhost:4321 node scripts/preview.mjs
+```
+
+Review `.build/home-en.png` and `.build/home-ru.png` before copying them into `screenshots`. Stop the background preview with `node_modules/.bin/astro preview stop`.
 
 ## Releasing the app
 
