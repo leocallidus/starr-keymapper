@@ -194,7 +194,7 @@ fn crossing_center_keeps_the_gesture_but_stopping_does_not_defer_cancel_forever(
 }
 
 #[test]
-fn held_aim_can_resume_after_neutral_and_pointer_exit_but_not_tab_or_focus_loss() {
+fn held_aim_can_resume_after_neutral_and_side_exit_but_not_tab_or_focus_loss() {
     let target = Target {
         canvas: CANVAS,
         route: Route {
@@ -216,7 +216,12 @@ fn held_aim_can_resume_after_neutral_and_pointer_exit_but_not_tab_or_focus_loss(
         m.button(Physical(key), Edge::Press, 0, false, false, &mut out);
         let now = u64::from(DEFAULT_HOLD_MS) * 1_000_000;
         m.tick(now, &mut out);
-        for point in [Some([1280., 752.]), None, Some([1280., 1520.])] {
+        for point in [
+            Some([1280., 752.]),
+            None,
+            Some([2640., 752.]),
+            Some([1280., -80.]),
+        ] {
             out.clear();
             m.cursor(point, &mut out);
             assert_eq!(out.len(), 1);

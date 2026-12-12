@@ -8,6 +8,16 @@ pub const DEFAULT_ORIGIN: Point = [0.5, 752.0 / 1440.0];
 pub const PERSPECTIVE: f64 = 0.19;
 const VERTICAL_GAIN: f64 = 1.083;
 
+/// A fullscreen pointer can stop on the last row without ever leaving the
+/// surface. Include a small margin for fractional scaling and samples that
+/// jump past the bottom of a cropped canvas. Side exits remain reversible.
+pub fn cancel_edge(canvas: Canvas, [x, y]: Point) -> bool {
+    let [left, top] = canvas.origin;
+    let [width, height] = canvas.size;
+    let margin = (canvas.short() * 0.01).clamp(4., 20.).min(height * 0.05);
+    (left..left + width).contains(&x) && y.is_finite() && y >= top + height - margin
+}
+
 // A smaller vertical threshold shortens the transition through the player
 // without distorting the final angle or increasing the range of a throw.
 pub fn neutral(canvas: Canvas, origin: Point, cursor: Point) -> bool {

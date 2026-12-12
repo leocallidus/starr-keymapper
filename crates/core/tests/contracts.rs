@@ -212,6 +212,7 @@ fn cancellation_and_route_retirement_preserve_only_permitted_movement() {
     for (cancel, recover) in [
         ("tab", true),
         ("neutral", true),
+        ("bottom", true),
         ("outside", false),
         ("focus", false),
         ("geometry", false),
@@ -232,6 +233,7 @@ fn cancellation_and_route_retirement_preserve_only_permitted_movement() {
                 h.key(15, Edge::Press, 2);
             }
             "neutral" => h.point(Some([960.0, 540.0])),
+            "bottom" => h.point(Some([960.0, 1079.0])),
             "outside" => h.point(None),
             "geometry" => {
                 let mut target = h.target;

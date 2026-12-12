@@ -193,6 +193,7 @@ impl Mapper {
         let Some(Target { canvas, .. }) = self.target else {
             return;
         };
+        let previous = self.cursor;
         self.cursor = point.filter(|p| canvas.normalize(*p).is_some());
         if !matches!(self.attack, Attack::Waiting | Attack::Aim(_)) {
             return;
@@ -201,6 +202,12 @@ impl Mapper {
             self.reset(out);
             return;
         };
+        if crate::aim::cancel_edge(canvas, point) {
+            if self.cursor != previous {
+                self.cancel_aim(profile, out);
+            }
+            return;
+        }
         let origin = canvas.position(profile.geometry.aim_origin);
         let Some([dx, dy]) = crate::aim::displacement(
             canvas,

@@ -2018,13 +2018,8 @@ impl App {
                     self.starr_aim_point(sample)
                 };
                 if matches!(event.kind, PointerEventKind::Motion { .. })
-                    && self.starr.mapper.aiming()
                     && let Some(p) = cursor
-                    && self
-                        .starr
-                        .mapper
-                        .target()
-                        .is_some_and(|t| t.canvas.normalize(p).is_some())
+                    && self.starr.mapper.can_coalesce_motion(p)
                     && let Ok(now) = monotonic_timestamp_nanos()
                 {
                     let crossing = self.starr.mapper.crossing_center(p);

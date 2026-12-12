@@ -117,6 +117,7 @@ When you paste a control, check its binding. If a key is already taken, the copy
 | Shortcut | In the app or editor |
 | --- | --- |
 | <kbd>F8</kbd> | Enable or pause mapping in the focused app |
+| <kbd>Tab</kbd> | Cancel the current aim without releasing an action |
 | <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>F9</kbd> | Open the editor, also available via the Starr button |
 | <kbd>Shift</kbd> + click | Extend the selection |
 | <kbd>Ctrl</kbd> + <kbd>C</kbd> / <kbd>V</kbd> / <kbd>Z</kbd> | Copy, paste or undo |
@@ -126,6 +127,12 @@ When you paste a control, check its binding. If a key is already taken, the copy
 - [Show key hints in game](https://leocallidus.github.io/starr-keymapper/en/book/display/hints.html) displays active bindings while mapping is enabled.
 - The [FPS counter](https://leocallidus.github.io/starr-keymapper/en/book/display/fps.html) counts newly presented frames. A static screen can read zero.
 - In the [Language menu](https://leocallidus.github.io/starr-keymapper/en/book/display/language.html), **Automatic** follows the desktop language and falls back to English. You can select **English** or **Русский** at any time. Key legends follow your keyboard layout.
+
+### Cancel at the bottom edge
+
+In **0.4.2 and later**, keep the aim button held and drag the pointer to the bottom edge of the Android picture. You can then release anywhere. Moving the pointer back while still holding cannot restart the cancelled action. Press again to aim. This works with mouse buttons, keyboard bindings and held **Tap / aim** controls.
+
+To aim down, release slightly above the edge. The cancel strip is about 11 pixels high at 1080p and 14 at 1440p. A cropped layout uses the bottom of the selected canvas. On 0.4.1 use <kbd>Tab</kbd> to cancel.
 
 ## Brawl Stars presets
 
@@ -154,7 +161,7 @@ Reopen the game. At 100% desktop scale compare `geometry.display` and `geometry.
 
 With mapping enabled, Starr processes frames locally without recording them. It tracks the ring under the player and uses the green marker as a second reference. If both disappear, an active drag keeps its last origin until tracking resumes or the drag ends. After 450 ms, new drags use the saved origin, initially `(1280, 752)` for 2K or `(960, 564)` for FullHD. Set it with **Manual aim → Set aim origin**. [Player tracking and perspective correction](https://leocallidus.github.io/starr-keymapper/en/book/game/tracking.html) are specific to Brawl Stars.
 
-Releasing in the neutral zone cancels the action. If you move outside the canvas while holding, move back beyond the neutral zone to resume. After Tab, a left click or a focus change, start a new hold.
+Releasing in the neutral zone cancels the action. After leaving through the top or sides, move back beyond the neutral zone to resume. After Tab, a left click or a focus change, start a new hold.
 
 </details>
 

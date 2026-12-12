@@ -1,0 +1,231 @@
+use starr_core::{
+    geometry::{Canvas, rescale_point},
+    mapper::{Contact, Edge, Output, Role, Route, Target},
+    multi::MultiMapper,
+    profile::Physical,
+    profiles::{DEFAULT_HOLD_MS, Layout, Store},
+};
+
+const HOLD: u64 = DEFAULT_HOLD_MS as u64 * 1_000_000;
+const RIGHT: Physical = Physical(273);
+const SUPER: Physical = Physical(18);
+const GADGET: Physical = Physical(33);
+const W: Physical = Physical(17);
+
+fn target(canvas: Canvas) -> Target {
+    Target {
+        canvas,
+        route: Route {
+            session: 1,
+            object: 2,
+            task: 3,
+            display: 0,
+            incarnation: 4,
+            geometry: 5,
+            transport: 6,
+        },
+    }
+}
+
+fn start(layout: &Layout, canvas: Canvas, key: Physical, movement: bool) -> MultiMapper {
+    let mut m = MultiMapper::default();
+    let mut out = vec![];
+    m.install(layout, &mut out);
+    m.set_target(Some(target(canvas)), &mut out);
+    m.cursor(Some(canvas.position([0.6, 0.3])), &mut out);
+    if movement {
+        assert!(m.button(W, Edge::Press, 0, false, false, &mut out));
+    }
+    assert!(m.button(key, Edge::Press, 1, false, false, &mut out));
+    m.tick(HOLD + 1, &mut out);
+    assert_eq!(m.contacts(), 1 + usize::from(movement));
+    m
+}
+
+fn release(m: &mut MultiMapper, key: Physical, out: &mut Vec<Output>) {
+    assert!(m.button(key, Edge::Release, HOLD + 2, false, false, out));
+}
+
+const QHD: Canvas = Canvas {
+    origin: [0., 0.],
+    size: [2560., 1440.],
+};
+
+#[test]
+fn bottom_edge_cancels_every_aim_even_if_the_pointer_bounces_before_release() {
+    for key in [RIGHT, SUPER, GADGET] {
+        for x in [0.1, 0.5, 0.94] {
+            let mut m = start(&Layout::smart(None), QHD, key, false);
+            let mut out = vec![];
+            m.cursor(Some([2560. * x, 1439.]), &mut out);
+            assert_eq!(m.contacts(), 0, "key {key:?}, x {x}");
+            assert_eq!(out.len(), 1);
+            assert_eq!(out[0].contact, Contact::Cancel);
+            out.clear();
+            m.cursor(Some([2560. * x, 1400.]), &mut out);
+            m.set_player(Some([923., 700.]), &mut out);
+            m.button(key, Edge::Repeat, HOLD + 1, false, false, &mut out);
+            release(&mut m, key, &mut out);
+            m.tick(4 * HOLD, &mut out);
+            assert!(out.is_empty(), "{key:?} {out:?}");
+            assert_eq!(m.contacts(), 0);
+            m.button(key, Edge::Press, 5 * HOLD, false, false, &mut out);
+            m.tick(6 * HOLD, &mut out);
+            assert!(matches!(out.first().unwrap().contact, Contact::Down(..)));
+        }
+    }
+}
+
+#[test]
+fn lower_edge_uses_the_cropped_canvas_and_restores_only_movement() {
+    let canvas = Canvas {
+        origin: [135., 78.],
+        size: [1560., 840.],
+    };
+    for key in [RIGHT, SUPER, GADGET] {
+        let mut m = start(&Layout::smart(None), canvas, key, true);
+        let mut out = vec![];
+        m.cursor(Some([711., 916.5]), &mut out);
+        release(&mut m, key, &mut out);
+        assert_eq!(m.contacts(), 1);
+        assert!(
+            matches!(
+                out.as_slice(),
+                [
+                    Output {
+                        contact: Contact::Cancel,
+                        ..
+                    },
+                    Output {
+                        contact: Contact::Down(Role::Movement, _),
+                        ..
+                    },
+                    Output {
+                        contact: Contact::Move(Role::Movement, _),
+                        ..
+                    },
+                ]
+            ),
+            "{out:?}"
+        );
+        release(&mut m, W, &mut out);
+        assert_eq!(m.contacts(), 0);
+        assert!(matches!(
+            out.last().unwrap().contact,
+            Contact::Up(Role::Movement, _)
+        ));
+    }
+}
+
+#[test]
+fn ordinary_downward_aim_still_commits_above_the_edge() {
+    for key in [RIGHT, SUPER, GADGET] {
+        let mut m = start(&Layout::smart(None), QHD, key, false);
+        let mut out = vec![];
+        m.cursor(Some([1280., 1420.]), &mut out);
+        release(&mut m, key, &mut out);
+        assert!(!out.iter().any(|e| e.contact == Contact::Cancel));
+        assert!(matches!(out.last().unwrap().contact, Contact::Up(_, p) if p[1] > 1240.));
+    }
+}
+
+#[test]
+fn fractional_wayland_scale_and_portrait_linear_aim_cancel_at_last_logical_row() {
+    let app = Store::application("org.example.app");
+    for size in [[540, 960], [1920, 1080]] {
+        let canvas = app.active().canvas(size).unwrap();
+        let logical = size.map(|n| n * 4 / 5);
+        let mut m = start(app.active(), canvas, RIGHT, false);
+        let mut out = vec![];
+        let p = rescale_point([123., f64::from(logical[1] - 1)], logical, size);
+        m.cursor(Some(p), &mut out);
+        release(&mut m, RIGHT, &mut out);
+        assert_eq!(out.len(), 1);
+        assert_eq!(out[0].contact, Contact::Cancel);
+    }
+}
+
+#[test]
+fn edge_has_priority_over_motion_coalescing_and_allows_overshoot() {
+    for y in [1426., 1439.75, 1440., 1520.] {
+        let mut m = start(&Layout::smart(None), QHD, RIGHT, false);
+        assert!(m.can_coalesce_motion([1280., 1425.]));
+        assert!(!m.can_coalesce_motion([1280., y]));
+        let mut out = vec![];
+        m.cursor(Some([1280., y]), &mut out);
+        m.cursor(Some([1280., 1110.]), &mut out);
+        release(&mut m, RIGHT, &mut out);
+        assert_eq!(out.len(), 1);
+        assert_eq!(out[0].contact, Contact::Cancel);
+    }
+}
+
+#[test]
+fn cancelling_a_pending_hold_does_not_create_a_tap_or_stop_wasd() {
+    let mut m = MultiMapper::default();
+    let mut out = vec![];
+    m.install(&Layout::smart(None), &mut out);
+    m.set_target(Some(target(QHD)), &mut out);
+    m.cursor(Some([1140., 550.]), &mut out);
+    m.button(W, Edge::Press, 0, false, false, &mut out);
+    m.button(GADGET, Edge::Press, 1, false, false, &mut out);
+    assert_eq!(m.deadline(), Some(HOLD + 1));
+    out.clear();
+    m.cursor(Some([1100., 1439.]), &mut out);
+    assert_eq!(m.deadline(), None);
+    m.cursor(Some([1100., 940.]), &mut out);
+    m.button(GADGET, Edge::Release, HOLD - 1, false, false, &mut out);
+    m.tick(HOLD + 1, &mut out);
+    assert_eq!(m.contacts(), 1);
+    assert!(out.is_empty());
+}
+
+#[test]
+fn two_aims_cancel_as_one_and_stay_retired_after_release() {
+    let mut m = start(&Layout::smart(None), QHD, RIGHT, false);
+    let mut out = vec![];
+    m.button(SUPER, Edge::Press, HOLD + 1, false, false, &mut out);
+    assert_eq!(m.contacts(), 2);
+    out.clear();
+    m.sample(Some([1200., 1439.]), Some([960., 752.]), &mut out);
+    m.cursor(Some([1100., 750.]), &mut out);
+    release(&mut m, RIGHT, &mut out);
+    release(&mut m, SUPER, &mut out);
+    assert_eq!(m.contacts(), 0);
+    assert_eq!(out.len(), 1);
+    assert_eq!(out[0].contact, Contact::Cancel);
+}
+
+#[test]
+fn fresh_press_on_the_edge_waits_and_short_taps_still_work() {
+    let mut m = MultiMapper::default();
+    let mut out = vec![];
+    m.install(&Layout::smart(None), &mut out);
+    m.set_target(Some(target(QHD)), &mut out);
+    m.cursor(Some([1190., 1439.]), &mut out);
+    m.button(GADGET, Edge::Press, 0, false, false, &mut out);
+    m.set_player(Some([986., 550.]), &mut out);
+    m.button(GADGET, Edge::Release, 5, false, false, &mut out);
+    m.tick(HOLD, &mut out);
+    assert!(matches!(
+        out.as_slice(),
+        [
+            Output {
+                contact: Contact::Down(..),
+                ..
+            },
+            Output {
+                contact: Contact::Up(..),
+                ..
+            }
+        ]
+    ));
+    out.clear();
+    m.button(RIGHT, Edge::Press, HOLD, false, false, &mut out);
+    m.set_player(Some([981., 551.]), &mut out);
+    assert!(out.is_empty());
+    m.cursor(Some([1190., 1300.]), &mut out);
+    assert_eq!(m.contacts(), 1);
+    release(&mut m, RIGHT, &mut out);
+    assert!(matches!(out.last().unwrap().contact, Contact::Up(..)));
+}

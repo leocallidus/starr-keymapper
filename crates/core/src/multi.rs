@@ -360,6 +360,15 @@ impl MultiMapper {
             .any(|(_, g)| matches!(g, Gesture::Aiming(..) | Gesture::Waiting))
     }
 
+    /// Crossing the cancel edge is a discrete transition. A later motion
+    /// sample in the same frame must not replace it.
+    pub fn can_coalesce_motion(&self, cursor: Point) -> bool {
+        self.aiming()
+            && self.target.is_some_and(|t| {
+                t.canvas.normalize(cursor).is_some() && !crate::aim::cancel_edge(t.canvas, cursor)
+            })
+    }
+
     pub fn crossing_center(&self, cursor: Point) -> bool {
         let Some(target) = self.target else {
             return false;
@@ -409,6 +418,11 @@ impl MultiMapper {
         let Some(cursor) = self.cursor else {
             return;
         };
+        // A fresh press at the edge waits for the pointer to move back in.
+        // A still pointer must not start a drag on a timer or tracking update.
+        if crate::aim::cancel_edge(target.canvas, cursor) {
+            return;
+        }
         let mut i = 0;
         while i < self.active.len() {
             let (element, gesture) = self.active[i];
@@ -479,16 +493,21 @@ impl MultiMapper {
         };
         let next = point.filter(|p| target.canvas.normalize(*p).is_some());
         let player = player.filter(|p| target.canvas.normalize(*p).is_some());
-        if self.cursor == next && self.player == player {
+        let moved = self.cursor != next;
+        if !moved && self.player == player {
             return;
         }
         self.player = player;
         if self.cursor.is_some() && next.is_none() && !self.mouse_reserved {
             self.suspend_aims(false, out);
-            self.cursor = None;
-            return;
         }
         self.cursor = next;
+        // Like Tab, retire the held bindings, including pending tap/aim
+        // timers. Returning from the edge must not confirm or re-arm them.
+        if moved && point.is_some_and(|p| crate::aim::cancel_edge(target.canvas, p)) {
+            self.cancel_aims(out);
+            return;
+        }
         self.update_aims(out);
     }
 
