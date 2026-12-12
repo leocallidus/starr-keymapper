@@ -58,9 +58,7 @@ def release(tag, dest):
         print('Already published, package hashes match')
         return
     archive = dest / f'starr-keymapper-{tag[1:]}-source.tar.gz'
-    sp.run(['git','archive','--format=tar.gz','--prefix=starr-keymapper-'+tag[1:]+'/',
-            '-o',str(archive),sha,'Cargo.toml','Cargo.lock','crates','integration','assets/icons',
-            'packaging','LICENSE','README.md','README.en.md'],check=True)
+    sp.run(['bash','packaging/source-archive.sh',sha,tag[1:],str(archive)],check=True)
     sums = dest / 'SHA256SUMS'
     sums.write_text(''.join(f'{digest(f)}  {f.name}\n' for f in [*files,archive]))
     notes = [content / f'notes.{lang}.md' for lang in ('ru','en')]

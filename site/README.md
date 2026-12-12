@@ -1,62 +1,120 @@
-# Сайт Starr Keymapper
+<p align="center">
+  <strong>English</strong> · <a href="README.ru.md">Русский</a>
+</p>
 
-[English](README.en.md) · [Русская версия](https://leocallidus.github.io/starr-keymapper/ru/) · [English site](https://leocallidus.github.io/starr-keymapper/en/) · [Книга](https://leocallidus.github.io/starr-keymapper/ru/book/) · [Что нового](https://leocallidus.github.io/starr-keymapper/ru/changelog/)
+<p align="center">
+  <a href="https://leocallidus.github.io/starr-keymapper/en/"><img src="public/icons/starr.svg" width="92" height="92" alt="Starr Keymapper"></a>
+</p>
 
-![Клавиша «Пробел» над кнопкой воспроизведения в редакторе Starr](screenshots/home-ru.png)
+<h1 align="center">Starr Keymapper website</h1>
 
-## Быстрый запуск
+<p align="center">The bilingual website, release catalog and illustrated handbook for Starr Keymapper.</p>
 
-Сборка проверена на Linux x86_64 с Node.js 26.15.0, npm 12.2.3 и mdBook 0.5.4. Из корня клона выполните следующие команды. Для однократной загрузки mdBook нужен GitHub CLI. Скрипт проверяет SHA-256 архива. Если mdBook этой версии уже в PATH, загрузку можно пропустить. Путь к другой установке задаётся переменной `MDBOOK`.
+<p align="center">
+  <a href="https://github.com/leocallidus/starr-keymapper/actions/workflows/site-publish.yml"><img src="https://img.shields.io/github/actions/workflow/status/leocallidus/starr-keymapper/site-publish.yml?branch=main&amp;label=pages&amp;logo=githubactions&amp;logoColor=white" alt="Pages deployment status"></a>
+  <a href="package.json"><img src="https://img.shields.io/badge/Astro-7.5.1-5534d9?logo=astro&amp;logoColor=white" alt="Astro 7.5.1"></a>
+  <a href="package.json"><img src="https://img.shields.io/badge/Motion-15.0.2-242633" alt="Motion 15.0.2"></a>
+  <a href="https://leocallidus.github.io/starr-keymapper/en/book/"><img src="https://img.shields.io/badge/docs-mdBook-5534d9?logo=mdbook&amp;logoColor=white" alt="mdBook"></a>
+  <a href="../LICENSE"><img src="https://img.shields.io/badge/license-GPL--3.0--or--later-315c54" alt="GPL-3.0-or-later"></a>
+</p>
+
+<p align="center">
+  <a href="#quick-start">Quick start</a> ·
+  <a href="https://leocallidus.github.io/starr-keymapper/en/">Live site</a> ·
+  <a href="https://leocallidus.github.io/starr-keymapper/en/book/">Handbook</a> ·
+  <a href="https://leocallidus.github.io/starr-keymapper/en/changelog/">Changelog</a> ·
+  <a href="../README.md">App README</a>
+</p>
+
+<p align="center">
+  <a href="https://leocallidus.github.io/starr-keymapper/en/"><img src="screenshots/home-en.png" width="840" alt="Starr homepage with an interactive keyboard example and Linux downloads"></a>
+</p>
+
+Looking to **install the app**? Follow the [Linux quick start](https://leocallidus.github.io/starr-keymapper/en/#quick-start). The instructions below are for working on the website.
+
+GitHub Pages serves the Astro pages, interactive Motion example and two mdBook editions together. The root URL follows browser language preferences. The [English](https://leocallidus.github.io/starr-keymapper/en/) and [Russian](https://leocallidus.github.io/starr-keymapper/ru/) links open their editions directly. Switching languages inside the handbook keeps you on the same chapter.
+
+## Quick start
+
+Tested on Linux x86_64 with Node.js 26.15.0, npm 12.2.3 and mdBook 0.5.4. Use an authenticated [GitHub CLI](https://cli.github.com/) for the clone and one-time mdBook download. If you already have the repository, open its `site` directory and start with `npm ci`.
 
 ```sh
-cd site
+gh repo clone leocallidus/starr-keymapper
+cd starr-keymapper/site
 npm ci
 bash scripts/mdbook.sh
-npm run check
-npm run build:fixture
-npm test
 npm run dev
 ```
 
-Откройте [локальную главную](http://127.0.0.1:4321/starr-keymapper/). На тестовой версии видна пометка предпросмотра. Смените язык и откройте руководство. Автономная сборка после установки зависимостей использует сохранённый каталог. DroidLoom и доступ к репозиторию для неё не нужны. При изменении книги перезапустите `npm run dev`. Остановить фоновый сервер Astro можно командой `node_modules/.bin/astro dev stop`.
+The helper verifies the mdBook archive’s SHA-256 and installs the binary in `.build/bin`. Skip that command if the exact version is already on `PATH` or `MDBOOK` points to the executable.
 
-## Структура
+1. Open the [local homepage](http://127.0.0.1:4321/starr-keymapper/). Look for a preview label. The release catalog comes from local files.
+2. Choose **Show tap**. The player’s Play button should turn into Pause. Follow **Quick start** and open the chapter on binding Space.
+3. Change the handbook language. Check that the same chapter opens and find the Android Settings example.
 
-- `src/pages` и `src/components` содержат страницы Astro с парными текстами. В `src/lib/platform.ts` живут правила определения языка и платформы. На входе без языка учитываются ручной выбор и порядок языков браузера.
-- `book/ru/src` и `book/en/src` содержат исходники mdBook. `scripts/books.mjs` подставляет имена файлов выпуска, собирает обе книги и добавляет общее оформление, навигацию и локальный поиск.
-- `media` хранит оригиналы, `public` содержит локальные шрифты, иконки и миниатюры, `content/screenshots.json` описывает кадры. Обложки README лежат в `screenshots`.
-- `content/releases` содержит двуязычные заметки и утверждённые параметры выпусков. Тестовые ответы GitHub лежат в `tests/fixtures`. Временные файлы находятся в `.build`. Публикуется только `dist`.
+With dependencies installed, you can build offline without a DroidLoom session. Restart `npm run dev` after changing the book. Use `node_modules/.bin/astro dev stop` to stop the background server.
 
-## Перевод и новая глава
+## Where to make a change
 
-1. Выберите постоянный ID вида `editor/canvas`. Создайте два файла с одинаковым путём и расширением `.md`. Первая строка содержит заголовок первого уровня.
-2. Добавьте ID и оба заголовка в `content/pages.json`, проверьте границы частей `from` и внесите ссылки в оба `SUMMARY.md` в том же порядке. Используйте относительные ссылки на главы, `SITE/#download` для сайта и `MEDIA/tap.png` для иллюстраций.
-3. Проверьте переход на тот же раздел при смене языка. Добавьте запрос в `tests/search.test.mjs` и обновите ожидаемое количество глав в `tests/e2e/pages.spec.mjs`. После сборки проверьте обе выдачи.
+| Task | Start here | Check |
+| --- | --- | --- |
+| Edit the hero or quick start | [Homepage](src/pages/%5Blang%5D/index.astro) | Both languages, 320 px viewport and keyboard navigation |
+| Adjust the tap demonstration | [Example.astro](src/components/Example.astro) | Replay, reset, reduced motion and the JavaScript fallback |
+| Fix language or Linux detection | [platform.ts](src/lib/platform.ts) | Explicit language selection, Android and blocked storage |
+| Edit a chapter | [English](book/en/src/) and [Russian](book/ru/src/) | Contents, search and switching languages |
+| Verify a download | [Release inputs](content/releases/) and [catalog checks](scripts/catalog.mjs) | Status, architecture, filename and SHA-256 |
+| Change deployment | [Checks](../.github/workflows/site-check.yml) and [Pages](../.github/workflows/site-publish.yml) | Both base paths and the contents of `dist/version.json` |
 
-## Обновление снимка
+### Build modes
 
-Снимайте чистое окно без личных данных и уведомлений. Для замены подписи исправьте текст внутри `![…]` в двух главах. Обновите PNG в `media/ru` и `media/en`. Снимки без языковой пары помещайте в `media/shared` с указанием языка в подписи. Версию источника укажите в `scripts/check.mjs`.
+| Command from `site` | What it does |
+| --- | --- |
+| `npm run dev` | Serves a development preview with the local release catalog |
+| `npm run check` | Checks Astro, both tables of contents and screenshot records |
+| `npm run build:fixture` | Writes a static site to `dist` using test data and checks links and assets |
+| `npm test` | Tests the catalog, language rules and search. Build `dist` first |
+| `npm run build` | Builds for publication and checks real release files through `gh` |
+| `npm run preview` | Serves the most recent `dist` build locally |
 
-Для повторной съёмки панелей нужны Rust, зависимости сборки Arch, Noto, ImageMagick, Chromium из Playwright и распакованные чистые исходники DroidLoom 0.1.0-64. Из `site` выполните `bash scripts/frames.sh /path/to/droidloom`. Скрипт применяет патч к временной копии и запускает штатный отрисовщик. Плеер в демонстрации учебный. Для обновления только плеера выполните `node scripts/media.mjs`, для миниатюр — `bash scripts/thumbnails.sh`.
+## Project structure
 
-Проверьте положение выноски на кнопке и текст в обеих локалях. Выполните `node scripts/check.mjs --update`, затем `npm run check` и `npm run build:fixture`. Убедитесь, что в книге виден новый кадр и открывается оригинал. Для README запустите `node scripts/preview.mjs` при работающем предпросмотре производственной сборки и скопируйте проверенные `.build/home-*.png` в `screenshots`.
+- `src/pages` and `src/components` contain Astro pages and paired translations. `src/lib/platform.ts` handles language and platform selection. The language-neutral URL uses a saved preference or the browser's ordered language list.
+- `book/en/src` and `book/ru/src` contain mdBook chapters. `scripts/books.mjs` resolves release filenames, builds each edition, then adds a common theme, navigation and local search.
+- `media` holds the originals. `public` contains local fonts, icons and thumbnails. `content/screenshots.json` describes the captures. The README previews live in `screenshots`.
+- `content/releases` holds approved release metadata and bilingual notes. GitHub snapshots live in `tests/fixtures`. Temporary files go in `.build`. Only `dist` is deployed.
 
-## Выпуск приложения
+## Translation and new chapters
 
-Один публичный [репозиторий](https://github.com/leocallidus/starr-keymapper) обслуживает код, Releases и Pages. Текущий стабильный выпуск `v0.4.1-1` проверен на Arch. [Четыре тестовых файла](https://github.com/leocallidus/starr-keymapper/releases/tag/v0.4.1-2-rc.1) доступны отдельно. GitHub помечает их как предварительные. На главную они не попадают.
+1. Choose a stable ID such as `editor/canvas`. Create a matching `.md` file in each edition starting with a level-one heading.
+2. Add the ID and both titles to `content/pages.json`, check the section offsets in `from` and insert both `SUMMARY.md` links in the same position. Use relative chapter links, `SITE/#download` for the website and `MEDIA/tap.png` for pictures.
+3. Switch languages within the chapter and verify the corresponding section opens. Add a query to `tests/search.test.mjs` and update the expected chapter count in `tests/e2e/pages.spec.mjs`. Check results in both languages after rebuilding.
 
-1. Согласуйте версию Cargo с `pkgver` и `pkgrel` в PKGBUILD. Из корня запустите `gh workflow run packages.yml --ref main`. Получите артефакт `linux-x86_64` командой `gh run download ID -n linux-x86_64` и проверьте `sha256sum -c SHA256SUMS` из каталога артефакта. Зафиксируйте SHA исходного коммита.
-2. Проверьте каждую систему в графическом сеансе. Сохраните сведения об ОС, GTK, Wayland, паре DroidLoom и хеше. Пройдите установку, сохранение тапа, F8, потерю фокуса, обновление, несовместимую пару, откат и удаление. Для ограниченных испытаний подготовьте тег `vX.Y.Z-N-rc.K`, записи в `packaging/candidates` и черновик с четырьмя файлами. Запускайте `prerelease.yml` с этим тегом.
-3. Для стабильного выпуска поставьте тег `vX.Y.Z-N` на проверенный исходный коммит. В `content/releases/<тег>` добавьте `notes.ru.md`, `notes.en.md` и `release-input.json` по образцу первого выпуска. Уберите `pilot`, перечислите `arch`, `deb`, `rpm` и `appimage` с точными именами, хешами, архитектурой и проверенными парами. Отправьте материалы в main.
-4. Создайте `gh release create "$TAG" --verify-tag --draft`, прикрепите через `gh release upload` именно проверенные четыре файла. Запустите `gh workflow run release.yml --ref main -f tag="$TAG"`. Процесс проверяет соответствие тегу, готовит исходники, SHA256SUMS и release.json, публикует выпуск и вызывает Pages. Скачайте вложения в пустой каталог через `gh release download "$TAG"`, сверьте хеши и проверьте прямые ссылки.
+## Updating a screenshot
 
-## Сборка и публикация сайта
+Capture a clean window without personal data or notifications. To change a caption, edit the text inside `![…]` in both chapters. Replace PNGs in `media/en` and `media/ru`. Put shared captures in `media/shared` and identify their interface language in captions. Record source versions in `scripts/check.mjs`.
 
-`npm run build` получает публичные выпуски через авторизованный `gh` и сверяет манифесты с содержимым репозитория и самими файлами. В `scripts/config.mjs` заданы `SITE_ORIGIN=https://leocallidus.github.io`, `SITE_BASE=/starr-keymapper/` и `RELEASE_REPO=leocallidus/starr-keymapper`. У префикса нужны оба слеша. `EXPECTED_TAG` останавливает публикацию при несовпадении активной версии.
+To reproduce the native panel captures install Rust, Arch build dependencies, Noto, ImageMagick and Playwright Chromium. From `site` run `bash scripts/frames.sh /path/to/droidloom` with a clean extracted DroidLoom 0.1.0-64 source tree. The script patches a disposable copy and invokes the native renderer. The player is an illustrated example. Run `node scripts/media.mjs` to refresh just the example, and `bash scripts/thumbnails.sh` for smaller variants.
 
-Источник GitHub Pages — GitHub Actions. `site-check.yml` проверяет PR с правами чтения. `site-publish.yml` при изменении сайта в main или ручном запуске получает адрес из Pages, проверяет сборку и передаёт артефакт в окружение `github-pages`. Только заданию развёртывания нужны `pages: write` и `id-token: write`. Для чтения выпусков используется временный токен GitHub. `site-monitor.yml` ежедневно проверяет доступность и хеши.
+Check both languages and the alignment of the Space callout. Run `node scripts/check.mjs --update`, then `npm run check` and `npm run build:fixture`. Verify the caption and original image in the reader. To refresh the README images, serve a production preview, run `node scripts/preview.mjs` and copy the reviewed `.build/home-*.png` into `screenshots`.
 
-## Проверка и восстановление
+## Releasing the app
+
+One [public repository](https://github.com/leocallidus/starr-keymapper) hosts code, Releases and Pages. The current stable release `v0.4.1-1` is verified on Arch. The [four test packages](https://github.com/leocallidus/starr-keymapper/releases/tag/v0.4.1-2-rc.1) are a separate prerelease. The stable catalog excludes them.
+
+1. Match the Cargo version with `pkgver` and `pkgrel` in PKGBUILD. From the project root run `gh workflow run packages.yml --ref main`. Fetch the artifact with `gh run download ID -n linux-x86_64` and run `sha256sum -c SHA256SUMS` in its directory. Record the source commit.
+2. Test each desktop target. Record OS, GTK, Wayland session, DroidLoom pair and file hash. Check installation, a saved tap, F8, focus loss, upgrades, unsupported pairs, rollback and removal. For test builds, prepare a `vX.Y.Z-N-rc.K` tag, the corresponding `packaging/candidates` files and a four-package draft. Dispatch `prerelease.yml` with that tag.
+3. Tag the tested source commit `vX.Y.Z-N`. Add `notes.ru.md`, `notes.en.md` and `release-input.json` in `content/releases/<tag>` using the initial release as a reference. Omit `pilot` and list `arch`, `deb`, `rpm` and `appimage` with exact filenames, hashes, architectures and tested pairs. Push metadata to main.
+4. Use `gh release create "$TAG" --verify-tag --draft` and attach the four tested files with `gh release upload`. Dispatch `gh workflow run release.yml --ref main -f tag="$TAG"`. The workflow checks the tag, prepares source, SHA256SUMS and release.json, publishes and invokes Pages. Run `gh release download "$TAG"` in a clean directory, verify hashes and check direct links.
+
+## Building and deploying the site
+
+`npm run build` uses authenticated `gh` to retrieve public releases and compare manifests against the repository and downloaded files. Defaults in `scripts/config.mjs` are `SITE_ORIGIN=https://leocallidus.github.io`, `SITE_BASE=/starr-keymapper/` and `RELEASE_REPO=leocallidus/starr-keymapper`. Keep both slashes on the base path. `EXPECTED_TAG` blocks deployment if the selected version differs.
+
+Set the Pages source to GitHub Actions. `site-check.yml` runs with read access on pull requests. On site changes in main or a manual dispatch, `site-publish.yml` reads the Pages configuration, checks the build and deploys an artifact to the `github-pages` environment. Only deployment needs `pages: write` and `id-token: write`. Release reads use the ephemeral GitHub token. `site-monitor.yml` checks reachability and hashes daily.
+
+## Testing and recovery
+
+Run this sequence from the repository root. Start the preview only after the browser tests finish.
 
 ```sh
 cd site
@@ -68,10 +126,10 @@ npm run test:e2e
 npm run preview
 ```
 
-Откройте `/starr-keymapper/ru/book/editor/canvas.html` напрямую, найдите «счетчик», смените язык и проверьте загрузки. Если стили пропали, сверьте `SITE_BASE` при сборке и просмотре. При ошибке Pages повторите `gh workflow run site-publish.yml --ref main -f expected="$TAG"`. Сравните `version.json` на сайте с коммитом сборки. Для отката верните изменения сайта через `git revert` и опубликуйте проверенную ревизию.
+Open `/starr-keymapper/en/book/editor/canvas.html` directly, search for “canvas”, change language and check the download list. For missing styles, compare `SITE_BASE` between build and preview. Retry Pages with `gh workflow run site-publish.yml --ref main -f expected="$TAG"`. Compare the public `version.json` with the build commit. To roll back, revert the website change with `git revert` and deploy the reviewed revision.
 
-Для отзыва внесите в массив `content/withdrawals.json` объект с `tag`, необязательным `assetKey` и `reason` на языках `ru` и `en`. Проверьте отсутствие ссылки в истории и выбор предыдущего полного выпуска. Выпускайте исправленный файл под новой ревизией. Сохраняйте доступ к исходникам и контрольным суммам.
+For a withdrawal add an entry to `content/withdrawals.json` with `tag`, optional `assetKey` and `reason` in `ru` and `en`. Check that the direct link disappears from the archive and the previous complete release becomes active. Give replacement packages a new revision. Keep source and checksums accessible.
 
-## Лицензии и вклад
+## Licences and contributions
 
-Код Starr распространяется под GPL-3.0-or-later. Условия для Golos Text, Noto Sans Mono, Lucide и знаков дистрибутивов собраны в [лицензиях](public/licenses/credits.txt). Исправления присылайте для обеих локалей с результатом проверок. В [сообщении об ошибке](https://github.com/leocallidus/starr-keymapper/issues) указывайте путь страницы и браузер, удалив личные данные.
+Starr code uses GPL-3.0-or-later. See [credits](public/licenses/credits.txt) for Golos Text, Noto Sans Mono, Lucide, Shields.io and distribution marks. Submit corrections for both languages with test results. Include the page URL and browser in [issue reports](https://github.com/leocallidus/starr-keymapper/issues) after removing private data.

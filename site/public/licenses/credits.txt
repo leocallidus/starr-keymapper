@@ -4,7 +4,8 @@ Evening Express · original demonstration artwork for Starr Keymapper
 Lucide · https://lucide.dev · see lucide.txt
 Golos Text and Noto Sans Mono · SIL Open Font License · see golos-text.txt and noto-sans-mono.txt
 Simple Icons · https://simpleicons.org · CC0-1.0 collection
-Arch Linux, Debian, Fedora, AppImage and GitHub marks belong to their respective projects.
+Linux and KDE Plasma badges · https://shields.io · generated with Shields.io
+Linux, KDE, Arch Linux, Debian, Fedora, AppImage and GitHub marks belong to their respective projects.
 Their use identifies software and package formats. No endorsement is implied.
 Brawl Stars is a trademark of Supercell. This project is independent.
 The interactive example is a visual simulation with Starr's native overlay.

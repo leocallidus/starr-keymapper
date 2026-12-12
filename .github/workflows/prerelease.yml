@@ -34,7 +34,7 @@ jobs:
           cp "$dir/SHA256SUMS" stage/
           (cd stage; sha256sum --strict -c SHA256SUMS)
           archive="starr-keymapper-$v-source.tar.gz"
-          git archive --format=tar.gz --prefix="starr-keymapper-$v/" -o "stage/$archive" "$TAG" Cargo.toml Cargo.lock crates integration assets/icons packaging LICENSE README.md README.en.md
+          bash packaging/source-archive.sh "$TAG" "$v" "stage/$archive"
           (cd stage; sha256sum "$archive" >> SHA256SUMS)
           gh release upload "$TAG" "stage/$archive" stage/SHA256SUMS
           gh release edit "$TAG" --notes-file "$dir/notes.md" --prerelease --latest=false --draft=false

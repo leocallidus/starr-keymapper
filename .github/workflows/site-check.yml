@@ -1,7 +1,7 @@
 name: Test site
 on:
   pull_request:
-    paths: ['site/**', '.github/workflows/site-*.yml']
+    paths: ['site/**', 'README.md', 'README.ru.md', '.github/workflows/site-*.yml']
   workflow_call:
   workflow_dispatch:
 permissions:

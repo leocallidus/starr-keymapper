@@ -1,118 +1,209 @@
-# Starr Keymapper
+<p align="center">
+  <strong>English</strong> · <a href="README.ru.md">Русский</a>
+</p>
 
-[English guide](README.en.md) · [Скачать](https://leocallidus.github.io/starr-keymapper/ru/#download) · [Руководство](https://leocallidus.github.io/starr-keymapper/ru/book/) · [Что нового](https://leocallidus.github.io/starr-keymapper/ru/changelog/) · [Исходники сайта](site/README.md)
+<p align="center">
+  <a href="https://leocallidus.github.io/starr-keymapper/en/"><img src="assets/icons/hicolor/scalable/apps/org.starrkeymapper.Settings.svg" width="92" height="92" alt="Starr Keymapper"></a>
+</p>
 
-Starr Keymapper 0.4 добавляет управление с клавиатуры и мыши в приложения DroidLoom. В Desktop можно выбрать приложение, запустить его и управлять локальными раскладками. Редактор открывается в окне Android по **Ctrl+Shift+F9**.
+<h1 align="center">Starr Keymapper</h1>
 
-Стабильная сборка предназначена для Arch Linux x86_64 с KDE Wayland. [Тестовые пакеты для Arch, Debian, Fedora и AppImage](https://github.com/leocallidus/starr-keymapper/releases/tag/v0.4.1-2-rc.1) проходят отдельную проверку.
+<p align="center">Map your keyboard and mouse to Android touch controls in DroidLoom on Linux.</p>
 
-## Приложения DroidLoom
+<p align="center">
+  <a href="https://github.com/leocallidus/starr-keymapper/releases/latest"><img src="https://img.shields.io/github/v/release/leocallidus/starr-keymapper?label=release&amp;color=5534d9&amp;sort=date" alt="Latest stable release"></a>
+  <a href="https://github.com/leocallidus/starr-keymapper/actions/workflows/packages.yml"><img src="https://img.shields.io/github/actions/workflow/status/leocallidus/starr-keymapper/packages.yml?branch=main&amp;label=packages&amp;logo=githubactions&amp;logoColor=white" alt="Linux package build status"></a>
+  <a href="https://leocallidus.github.io/starr-keymapper/en/book/start/compatibility.html"><img src="https://img.shields.io/badge/Linux-x86__64-5534d9?logo=linux&amp;logoColor=white" alt="Linux x86_64"></a>
+  <a href="https://leocallidus.github.io/starr-keymapper/en/book/start/compatibility.html"><img src="https://img.shields.io/badge/KDE_Plasma-Wayland-285ba0?logo=kde&amp;logoColor=white" alt="KDE Plasma · Wayland"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-GPL--3.0--or--later-315c54" alt="GPL-3.0-or-later"></a>
+</p>
 
-1. Откройте **Starr Keymapper → Добавить приложение…**. Найдите приложение по названию или идентификатору пакета. В списке видны доступные для запуска приложения DroidLoom, которые ещё можно добавить. У нескольких значков одного пакета общая раскладка.
-2. Нажмите **«Добавить»**, затем **«Открыть приложение»**. Перейдите в его окно. **Ctrl+Shift+F9** открывает редактор, **F8** включает управление. Начальная раскладка содержит движение на WASD, касание на пробел и прицел на ПКМ. Расположите их поверх нужных кнопок и сохраните. Поддерживаются портретные и альбомные окна.
-3. Выберите приложение в верхнем списке Starr или перейдите в его окно DroidLoom. При смене приложения Starr отменит текущие касания и поставит управление на паузу. В поле ввода текста управление также приостанавливается.
-4. Чтобы отключить привязки, выберите **«Убрать из Starr»**. Приложение останется установленным, а его раскладки загрузятся при повторном добавлении. Brawl Stars закреплена всегда.
+<p align="center">
+  <a href="#quick-start">Quick start</a> ·
+  <a href="https://leocallidus.github.io/starr-keymapper/en/#download">Download</a> ·
+  <a href="https://leocallidus.github.io/starr-keymapper/en/book/">Handbook</a> ·
+  <a href="https://leocallidus.github.io/starr-keymapper/en/changelog/">Changelog</a> ·
+  <a href="https://github.com/leocallidus/starr-keymapper/issues">Issues</a>
+</p>
 
-Список хранится в `applications.json`, раскладки приложений в `applications/<пакет>/profiles-v2.json` внутри каталога настроек Starr. Для Brawl Stars используется прежний файл `profiles-v2.json` в корне этого каталога. Распознавание бойца и поправка на перспективу применяются только в Brawl Stars.
+<p align="center">
+  <a href="https://leocallidus.github.io/starr-keymapper/en/#demo"><img src="site/media/en/preview.png" width="840" alt="The Space marker sits over Play in the Starr layout editor"></a>
+</p>
 
-## Встроенные раскладки и язык
+<p align="center"><em>The native Starr editor over an illustrated player. <a href="https://leocallidus.github.io/starr-keymapper/en/#example">See how Space triggers a tap</a>.</em></p>
 
-Для Brawl Stars в **Starr Keymapper → Локальные раскладки** или в игровом меню **«Раскладки»** всегда доступны два пресета. Выбирайте их по фактическому размеру игрового полотна Android. Смена раскладки не меняет режим монитора и разрешение DroidLoom.
+Put a marker on Play, bind it to <kbd>Space</kbd> and save. In a game you can use the same key for an attack, move with <kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> and aim with the mouse. Starr remembers each Android app’s layouts and pauses when you switch apps.
 
-| Пресет | Полотно | Центр прицела без распознавания бойца |
+## Quick start
+
+Try your first binding in **Android Settings**. You only need a row that opens a submenu. Leave switches and text fields alone for this test.
+
+### 1. Check your desktop
+
+The stable example below uses **Starr v0.4.1-1** on **Arch Linux x86_64**, KDE Plasma on Wayland, a systemd user session and GTK 4.18 or newer. [Set up DroidLoom first](https://leocallidus.github.io/starr-keymapper/en/book/start/droidloom.html) if Android is missing.
+
+```sh
+pacman -Q gtk4 droidloom-runtime droidloom-image
+droidloomctl status
+droidloomctl launch com.android.settings
+```
+
+Both DroidLoom packages must be `0.1.0-64` or both `0.1.0-63`. Check that you can open a submenu with the mouse. If the versions differ or the window won’t open, check [compatibility](https://leocallidus.github.io/starr-keymapper/en/book/start/compatibility.html) before installing Starr.
+
+### 2. Verify and install
+
+Download the [Arch package](https://github.com/leocallidus/starr-keymapper/releases/download/v0.4.1-1/starr-keymapper-0.4.1-1-x86_64.pkg.tar.zst) and [SHA256SUMS](https://github.com/leocallidus/starr-keymapper/releases/download/v0.4.1-1/SHA256SUMS) from the same release into an empty directory. Open a terminal there.
+
+```sh
+sha256sum --check --ignore-missing SHA256SUMS
+```
+
+Continue only if the **package filename** is marked `OK`. For a different release, use the matching file and [installation instructions](https://leocallidus.github.io/starr-keymapper/en/#download).
+
+```sh
+sudo pacman -U ./starr-keymapper-0.4.1-1-x86_64.pkg.tar.zst
+```
+
+> [!IMPORTANT]
+> Restarting DroidLoom closes Android windows. Save your work and close your apps first. Run the next commands as your desktop user.
+
+```sh
+systemctl --user daemon-reload
+systemctl --user restart droidloom.service
+```
+
+### 3. Make Space open a submenu
+
+1. Launch **Starr Keymapper** from the desktop menu. Choose **Add app…**, find `com.android.settings`, select **Add**, then **Open app**.
+2. In the Android window, press <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>F9</kbd>. If prompted, use **Check canvas** to mark two opposite corners of the Android content. Exclude the title bar and empty margins.
+3. Select **Quick tap**, confirm the Space binding and drag the marker centre over the row you chose.
+4. Choose **Save**, press <kbd>F8</kbd> to resume controls and press <kbd>Space</kbd> once. The submenu should open. Press <kbd>F8</kbd> again to pause.
+
+Starr taps a position on the canvas. Scrolling the list can move another row under that position. [Follow the illustrated walkthrough](https://leocallidus.github.io/starr-keymapper/en/book/start/first-tap.html) to check alignment.
+
+<details>
+<summary>See where to add an Android app</summary>
+
+![Starr’s application catalog with Settings and its Android package ID](site/media/en/apps.png)
+
+Search by app name or package ID. Launchers for the same package share layouts. **Remove from Starr** keeps the Android app installed and its saved layouts available when you add it again.
+
+</details>
+
+## Downloads and release channels
+
+| Channel | Packages | Where to start |
 | --- | --- | --- |
-| Smart 2K | 2560×1440 | (1280, 752) |
-| Smart FullHD | 1920×1080 | (960, 564) |
+| [Stable v0.4.1-1](https://github.com/leocallidus/starr-keymapper/releases/tag/v0.4.1-1) | Arch Linux `.pkg.tar.zst` | [Install on Arch](https://leocallidus.github.io/starr-keymapper/en/book/install/arch.html) |
+| [Test build v0.4.1-2-rc.1](https://github.com/leocallidus/starr-keymapper/releases/tag/v0.4.1-2-rc.1) | Arch, Debian `.deb`, Fedora `.rpm`, `.AppImage` | [Choose a format](https://leocallidus.github.io/starr-keymapper/en/book/install/choose.html) and read the test notes |
 
-При первом запуске без сохранённых профилей Starr подбирает пресет по размеру окна. При обновлении сохраняется активная раскладка. Если изменить встроенную раскладку и нажать **«Сохранить»**, появится отдельная копия. Исходный пресет останется в списке.
+The [download page](https://leocallidus.github.io/starr-keymapper/en/#download) lists verified stable packages, checksums and source. On other operating systems, scroll past the Linux notice to download for another computer. Before trying the [AppImage](https://leocallidus.github.io/starr-keymapper/en/book/install/appimage.html), back up your layouts and remove any system Starr package. Disconnect with `--disconnect` before deleting the AppImage.
 
-Список **«Язык»** в верхней части окна настроек предлагает **«Автоматически»**, **English** и **Русский**. Автоматический режим учитывает настройки языка сеанса Linux. Для неподдерживаемых языков используется английский. Выбор сохраняется в `language.json` рядом с раскладками и действует в игровом редакторе и в настройках. Названия пользовательских раскладок и физические привязки остаются прежними. Буквы на клавишах следуют раскладке клавиатуры.
+## Designing a layout
 
-## Установка и первый запуск
+Open **Layouts** to create or rename a layout. Save separate layouts for portrait and landscape windows if the buttons move when the app rotates. Add a control, place it on the canvas and select its binding. Movement uses keyboard keys. Tap and aim also accept mouse buttons.
 
-1. Выполните `sudo pacman -U ./starr-keymapper-0.4.1-1-x86_64.pkg.tar.zst`. Если старый пакет Starr блокирует обновление DroidLoom, сначала установите этот пакет, затем запустите обычное `sudo pacman -Syu`.
-2. В согласованное время выполните `systemctl --user daemon-reload` и `systemctl --user restart droidloom.service`. Перезапуск закроет окна Android.
-3. На подтверждённой версии DroidLoom откройте Starr Keymapper в меню приложений и нажмите **«Открыть игру»**. Перейдите в нативное окно игры в альбомной ориентации. Нажмите **Starr** в его верхнем левом углу или **Ctrl+Shift+F9**. При нескольких окнах выберите нужное фокусом.
-4. Если панель предлагает проверить полотно, нажмите **«Проверить полотно»** и укажите два противоположных угла игрового изображения. Выберите **«Всё полотно»**, если игра заполняет его. Перетащите метки к видимым игровым контролам. Крест отсчёта прицела ставьте в центр кольца под ногами бойца.
-5. Нажмите **«Сохранить»** в игровом окне. Нажмите **F8**, чтобы включить управление. После запуска presenter и смены раскладки управление находится на паузе.
+| If you want to… | Choose | Adjust |
+| --- | --- | --- |
+| Move in several directions | [Stick](https://leocallidus.github.io/starr-keymapper/en/book/editor/stick.html) | Place the centre over the virtual stick and set its radius. |
+| Press a button | [Tap](https://leocallidus.github.io/starr-keymapper/en/book/editor/tap.html) | Put the marker inside the button and assign a key. |
+| Drag towards the pointer | [Aim](https://leocallidus.github.io/starr-keymapper/en/book/editor/aim.html) | Set the aim origin, radius and sensitivity. |
+| Tap or aim with the same button | [Tap / aim](https://leocallidus.github.io/starr-keymapper/en/book/editor/tap-aim.html) | Start at 120 ms. Raise the threshold if taps become holds. The range is 60–450 ms. |
 
-Начиная с пакета Starr `0.2.7-2` pacman может обновлять DroidLoom при установленном Starr. Starr 0.4.1 собран для DroidLoom `0.1.0-64` и принимает прежнюю пару `0.1.0-63`. При запуске сервиса Starr сверяет версии и контрольные суммы. На неподтверждённых сборках включается штатный presenter, а настройки сообщают причину. Редактор в игре и маппинг требуют совместимой сборки Starr. Выбор presenter виден в `journalctl --user -u droidloom.service`. [Проверка совместимости](https://leocallidus.github.io/starr-keymapper/ru/book/start/compatibility.html)
+When you paste a control, check its binding. If a key is already taken, the copy stays disabled until you assign a free key and enable it. Starr 0.4.1 supports two simultaneous touches. If a third gesture fails while moving and aiming, release one of the held controls. [Bindings, groups and conflicts](https://leocallidus.github.io/starr-keymapper/en/book/editor/bindings.html)
 
-| Управление | По умолчанию |
+### Keyboard and mouse reference
+
+| Shortcut | In the app or editor |
 | --- | --- |
-| Движение | Физические позиции W, A, S, D |
-| Одна быстрая атака | Пробел |
-| Ручной прицел | Удерживайте ПКМ и направляйте курсор. Отпустите вне центра для атаки |
-| Отмена прицела | Tab для полной отмены. Отпускание в центре также отменяет действие |
-| Включение и пауза | F8 в выбранном окне |
+| <kbd>F8</kbd> | Enable or pause mapping in the focused app |
+| <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>F9</kbd> | Open the editor, also available via the Starr button |
+| <kbd>Shift</kbd> + click | Extend the selection |
+| <kbd>Ctrl</kbd> + <kbd>C</kbd> / <kbd>V</kbd> / <kbd>Z</kbd> | Copy, paste or undo |
+| <kbd>Ctrl</kbd> + wheel / middle drag / <kbd>Ctrl</kbd> + <kbd>0</kbd> | Zoom, pan or restore the full view |
+| <kbd>Esc</kbd> | Cancel key capture or leave the editor |
 
-## Редактор в игре
+- [Show key hints in game](https://leocallidus.github.io/starr-keymapper/en/book/display/hints.html) displays active bindings while mapping is enabled.
+- The [FPS counter](https://leocallidus.github.io/starr-keymapper/en/book/display/fps.html) counts newly presented frames. A static screen can read zero.
+- In the [Language menu](https://leocallidus.github.io/starr-keymapper/en/book/display/language.html), **Automatic** follows the desktop language and falls back to English. You can select **English** or **Русский** at any time. Key legends follow your keyboard layout.
 
-- Нажмите **«Скрыть кнопку Starr»** в верхней строке. Теперь редактор открывается сочетанием **Ctrl+Shift+F9**. Снова покажите кнопку той же командой в открытом редакторе. В узком окне настройка доступна в меню «Раскладки».
-- **«+ Тап / прицел»** использует одну физическую кнопку. При коротком нажатии касание срабатывает на отпускании. При удержании от 120 мс указатель задаёт направление прицела. В центре нейтральной зоны отпускание после удержания оставляет действие отменённым. Порог задаётся в инспекторе от 60 до 450 мс. Для существующего тапа есть команда «Добавить прицел к касанию».
-- При сохранении Starr покажет пустые слоты и неподтверждённое полотно. Перейдите к исправлению или подтвердите сохранение заготовок. Элементы с пустыми слотами останутся выключенными.
-- В игре ЛКМ работает во время движения. Клик отменяет активный прицел и сохраняет движение. Для следующего прицела нажмите назначенную кнопку заново.
+## Brawl Stars presets
 
-- Используйте **«+ Стик»**, **«+ Тап»** или **«+ Прицел»** и укажите точку на полотне. Выберите элемент в списке или по метке. Переключите панель влево либо сверните её, чтобы открыть закрытую часть полотна.
-- Выберите слот в инспекторе и нажмите новую физическую кнопку. Escape отменяет захват. Слот движения принимает клавиатурные клавиши. Касание и прицел также принимают поддерживаемые кнопки мыши. Перенос занятой кнопки требует подтверждения. Подпись следует раскладке.
-- Shift+клик добавляет элементы к выделению. Нажмите **Ctrl+C** и **Ctrl+V**, чтобы вставить копии. При вставке занятые кнопки освобождаются в копиях. Назначьте свободные кнопки, затем включите новые элементы. Ctrl+Z отменяет последнее изменение.
-- **«Раскладки» → «Создать Smart»** создаёт отдельную раскладку с движением W/A/S/D, атакой на пробеле и ПКМ, суперспособностью на E/Q, гаджетом на F и гиперзарядом на R. Новая Smart использует позиции из Brawl Stars в DroidLoom. Сохранённые раскладки сохраняют свои точки. После обновления можно создать и сохранить новую Smart рядом с прежней. Если в игре изменено расположение её кнопок, совместите метки в редакторе и проверьте полотно. [Назначения Smart](https://leocallidus.github.io/starr-keymapper/ru/book/game/controls.html)
-- **«Раскладки» → «Добавить из Smart»** дополняет текущую раскладку. Существующие элементы и привязки сохраняются. Если клавиша занята, новый элемент останется выключенным до назначения свободной кнопки и включения в инспекторе.
-- В редакторе используйте **«−»**, **«+»** или **Ctrl+колесо** для масштаба от 100 до 400%. Перетаскивание средней кнопкой мыши перемещает увеличенное полотно. Нажмите на процент или **Ctrl+0**, чтобы восстановить полный вид. **Ctrl++** и **Ctrl+−** также меняют масштаб. Масштаб применяется только к предпросмотру. Метки сохраняются в координатах исходного полотна.
-- В меню **«Раскладки»** также можно выбирать и переименовывать локальные профили. Для импорта и экспорта откройте GTK-приложение. Черновик можно экспортировать, пока панель открыта.
-- При создании Starr использует первое свободное имя, например **«Новая раскладка»**, **«Новая раскладка 2»**, **«Новая раскладка 3»**. Для Smart действует такая же нумерация. Существующие названия сохраняются.
-- В панели клавиша Tab перемещает видимый фокус, Enter выполняет выбранную команду. Escape отменяет ввод или закрывает редактор. При несохранённых изменениях Starr запрашивает подтверждение.
+Brawl Stars is pinned in Starr. Choose **Open game**, then **Local layouts → Smart FullHD** for a 1920×1080 canvas or **Smart 2K** for 2560×1440. Click **Select**. A fresh setup uses the initial surface size. Updates preserve your selection and editing a factory layout creates a personal copy.
 
-Хранилище находится в `$XDG_CONFIG_HOME/starr-keymapper/profiles-v2.json` или `~/.config/starr-keymapper/profiles-v2.json`. Starr переносит действующую раскладку из `profile.json` при первом запуске P1. Сохраняйте оба файла для отката. Видимость кнопки находится в отдельном файле `ui.json` в том же каталоге.
+| Binding | Default Smart action |
+| --- | --- |
+| W, A, S, D | Move |
+| Space | Quick attack |
+| Hold the right mouse button | Aim at the cursor and release to attack |
+| E / Q | Directional Super / quick Super |
+| F | Tap the gadget or hold to aim |
+| R | Hypercharge |
+| Tab | Cancel aiming |
 
-Для диагностики используйте **«Копировать диагностику»** в GTK и `journalctl --user -u droidloom.service`. Статус **«Запущен presenter предыдущей версии»** означает, что нужно перезапустить DroidLoom после обновления пакета.
+<details>
+<summary>Canvas size, Smart copies and tracking behaviour</summary>
 
-На DroidLoom `0.1.0-63` presenter игнорирует прокрутку колёсиком и тачпадом, пока на том же Android-дисплее удерживается касание. После отпускания прокрутка снова доступна. При уже возникшем сбое с ошибкой `Down time went backwards` состояние Android очищается перезапуском `droidloom.service`. [Устранение неполадок ввода](https://leocallidus.github.io/starr-keymapper/ru/book/help/input.html)
+A preset leaves the game resolution unchanged. To set a default window size for this game, close it and run the following command. Substitute `1920` and `1080` for FullHD.
 
-## Прицел и запуск в 2560×1440
+```sh
+droidloomctl window-mode windowed --width 2560 --height 1440 --package com.supercell.brawlstars
+```
 
-[Принцип работы прицела в версии 0.4.1](https://leocallidus.github.io/starr-keymapper/ru/changelog/v0.4.1-1/)
+Reopen the game. At 100% desktop scale compare `geometry.display` and `geometry.logical` in **Copy diagnostics**. If panels reduce the available height, see the [KWin rule for this window](https://leocallidus.github.io/starr-keymapper/en/book/game/display.html). **Create Smart** starts a separate layout. **Add from Smart** fills gaps and preserves existing bindings.
 
-При быстром движении мыши Starr берёт последнюю позицию курсора. Для переходов вверх и вниз уменьшена нейтральная зона. Если задержаться в центре или вывести курсор за границу полотна, касание отменится. Продолжайте удерживать кнопку и переместите курсор в доступную область вне центра, чтобы снова прицелиться. После Tab, клика ЛКМ или смены фокуса начните прицеливание заново.
+With mapping enabled, Starr processes frames locally without recording them. It tracks the ring under the player and uses the green marker as a second reference. If both disappear, an active drag keeps its last origin until tracking resumes or the drag ends. After 450 ms, new drags use the saved origin, initially `(1280, 752)` for 2K or `(960, 564)` for FullHD. Set it with **Manual aim → Set aim origin**. [Player tracking and perspective correction](https://leocallidus.github.io/starr-keymapper/en/book/game/tracking.html) are specific to Brawl Stars.
 
-При удержании ПКМ, E или кнопки «Тап / прицел» Starr направляет игровой прицел от кольца под ногами бойца к курсору. Поворот и ход стика учитывают перспективу поля. Для прямой атаки ориентируйтесь по оси линии. Для броска с выбором точки настройка «Чувствительность» меняет дальность, а «Радиус» ограничивает ход стика. Игра задаёт пределы дальности, форму и ширину прицела.
+Releasing in the neutral zone cancels the action. If you move outside the canvas while holding, move back beyond the neutral zone to resume. After Tab, a left click or a focus change, start a new hold.
 
-При включённом управлении Starr отслеживает кольцо под бойцом, в том числе в кустах. При кратком перекрытии кольца программа использует положение зелёной метки над бойцом. Расстояние между меткой и кольцом измеряется в самой игре. Обработка выполняется локально, кадры на диск не записываются.
+</details>
 
-Перед нажатием и отпусканием Starr проверяет последний готовый кадр. Если оба ориентира пропали, последняя позиция доступна для нового прицеливания до 450 мс. Дальше новое прицеливание начнётся от сохранённой точки раскладки. При уже активном касании Starr удерживает последнюю точку отсчёта до восстановления распознавания или завершения жеста. Во время полного перекрытия ориентиров перемещение бойца может остаться незамеченным. В диагностике поле `player` содержит координаты найденного центра в пикселях Android или `null`.
+## Troubleshooting
 
-Чтобы уточнить запасную точку, выберите прицельное действие, нажмите **«Указать точку отсчёта»**, кликните в центре кольца и сохраните раскладку. Для стандартного вида 2560×1440 начальная точка Smart равна (1280, 752).
+| Symptom | First check |
+| --- | --- |
+| The Starr button is missing | Select **Check again**. If the compatibility check fails, DroidLoom uses standard input. [Check service status](https://leocallidus.github.io/starr-keymapper/en/book/help/startup.html). |
+| F8 seems to do nothing | Focus an added Android window, leave text input, release held keys and press F8. [Window focus](https://leocallidus.github.io/starr-keymapper/en/book/apps/windows.html). |
+| Every tap lands off target | Recheck the [canvas edges](https://leocallidus.github.io/starr-keymapper/en/book/editor/canvas.html) after resizing or rotating. Choose **Full canvas** only when Android fills the surface. |
+| One binding is missing | Check for an unassigned key or conflict in the [inspector](https://leocallidus.github.io/starr-keymapper/en/book/editor/bindings.html). |
 
-Для основного монитора 2560×1440 с масштабом 100% задайте размер только для игры командой `droidloomctl window-mode windowed --width 2560 --height 1440 --package com.supercell.brawlstars`. В KDE добавьте правило KWin с точным совпадением класса окна `com.supercell.brawlstars` и полноэкранным режимом при первом показе. При нескольких мониторах укажите нужный экран. Без полноэкранного режима панель KDE и заголовок могут уменьшить высоту игрового окна.
+For a [bug report](https://github.com/leocallidus/starr-keymapper/issues/new), include the Starr and DroidLoom versions, your desktop session and the shortest steps that reproduce the problem. Review **Copy diagnostics** and `journalctl --user -u droidloom.service` for personal paths and app names before sharing. [Diagnostics guide](https://leocallidus.github.io/starr-keymapper/en/book/help/diagnostics.html) · [Local data and privacy](https://leocallidus.github.io/starr-keymapper/en/book/reference/privacy.html)
 
-Откройте игру заново. В диагностике Starr оба поля `geometry.display` и `geometry.logical` должны показывать `[2560, 1440]`. Команда **«Раскладки» → «Создать Smart»** на полном полотне этого размера использует проверенные в 2K положения кнопок. Предыдущие профили остаются доступны. Управление после запуска включается клавишей **F8**. [Размер игрового окна](https://leocallidus.github.io/starr-keymapper/ru/book/game/display.html)
+## Backup, updates and removal
 
-## Подсказки управления в игре
+Use **Export…** for one saved layout or **Export draft…** while editing. To restore it, select the same app and choose **Import…**. For a full [backup](https://leocallidus.github.io/starr-keymapper/en/book/maintenance/config.html), save changes, close the editor and settings, then copy the entire configuration directory.
 
-Подсказки выключены по умолчанию. Откройте центр управления кнопкой **Starr** или **Ctrl+Shift+F9** и выберите **«Показывать управление в игре»**. В узком окне команда находится в меню **«Раскладки»**. Закройте редактор и включите управление клавишей **F8**. На игровом полотне появятся подписи включённых элементов активной раскладки.
+```sh
+dir="${XDG_CONFIG_HOME:-$HOME/.config}/starr-keymapper"
+backup=$(mktemp -d "$HOME/starr-backup.XXXXXXXX") &&
+  cp -a "$dir" "$backup/" && echo "$backup"
+```
 
-Для движения показываются четыре направления. Остальные подписи показывают назначенную клавишу или кнопку мыши. Подписи следуют текущей раскладке клавиатуры, учитывают границы подтверждённого полотна и пропускают клики. При паузе, потере фокуса и открытии редактора игровые подписи скрываются.
+`applications.json` holds the app list. Each app has `applications/<package>/profiles-v2.json`. Brawl Stars uses the top-level `profiles-v2.json`. Keep the older `profile.json` for rollback and `language.json`, `ui.json`, `fps.json` and `controls.json` for preferences.
 
-Команда **«Скрыть управление в игре»** отключает подписи. Настройка сохраняется отдельно в `controls.json` рядом с `fps.json` и раскладками. В диагностике `show_controls` показывает выбранную настройку, а `controls_visible` — наличие игровых меток в текущем окне.
+To [remove Starr on Arch](https://leocallidus.github.io/starr-keymapper/en/book/maintenance/remove.html), save your Android work, run `sudo pacman -R starr-keymapper` and repeat the two user service commands from step 2. Open Settings and test a normal click. See [updates](https://leocallidus.github.io/starr-keymapper/en/book/maintenance/update.html) and [rollback](https://leocallidus.github.io/starr-keymapper/en/book/maintenance/rollback.html) before changing versions.
 
-## Счётчик FPS
+## Build and contribute
 
-Счётчик включён по умолчанию. Чёрный блок `FPS: 0` появляется в нижнем левом углу. Значение обновляется раз в секунду и показывает, сколько новых кадров окна подтвердил Wayland за последнюю секунду. На статичном экране значение возвращается к нулю. Счётчик пропускает клики и появляется даже при управлении на паузе.
+On Arch, install base-devel, Git, Rust, pkgconf, GTK 4.18+, libxkbcommon, Noto fonts and the compatible DroidLoom pair. From a checkout or a verified source archive, run as a regular user.
 
-Откройте **«FPS»** в центре управления или **«Раскладки» → «Счётчик FPS»**. Выберите один из четырёх углов, введите цвет фона в формате `#RRGGBB` или включите **«Прозрачный фон»**. Выберите Noto Sans, Noto Sans Bold, Noto Sans Mono или Noto Serif. Редактор показывает предпросмотр. Кнопка **«Применить»** сохраняет оформление. Для отключения снимите **«Показывать FPS»** и примените настройку. У верхнего левого угла счётчик размещается под кнопкой Starr, когда она видна.
+```sh
+cargo test --workspace --locked
+cd packaging/arch
+makepkg
+pacman -Qp ./starr-keymapper-*.pkg.tar.zst
+```
 
-Оформление хранится в `fps.json` рядом с `ui.json` и раскладками. Оно действует для целевого окна и сохраняется между перезапусками. Диагностика содержит `fps` с настройками и `presented_fps` с текущим значением.
+The recipe verifies the DroidLoom source archive and builds the patched presenter and the settings app with locked dependencies. See the [build guide](https://leocallidus.github.io/starr-keymapper/en/book/reference/build.html) for prerequisites and output checks.
 
-## Откат
+| Area | Source |
+| --- | --- |
+| Bindings, profiles and input processing | [crates/core](https://github.com/leocallidus/starr-keymapper/tree/main/crates/core) |
+| Desktop settings and app catalog | [crates/settings](https://github.com/leocallidus/starr-keymapper/tree/main/crates/settings) |
+| DroidLoom presenter integration | [integration](https://github.com/leocallidus/starr-keymapper/tree/main/integration) |
+| Linux packages and release tooling | [packaging](https://github.com/leocallidus/starr-keymapper/tree/main/packaging) |
+| Astro site, Motion example and both mdBook editions | [Website contributor guide](https://github.com/leocallidus/starr-keymapper/blob/main/site/README.md) |
 
-Раскладки 0.2.6 читаются в 0.2.5–0.2.1. Для отката на 0.2.0 используйте копию `profiles-v2.json` без элементов «Тап / прицел». Сохраните текущий файл рядом, чтобы вернуть комбинированные элементы при обновлении.
+Include a reproducible example and test results with changes. For interface work, attach a screenshot with private data removed and check both languages. Reserve the `starr-probe` feature for the test rig.
 
-Чтобы вернуть Starr P0, установите сохранённый пакет `starr-keymapper-0.1.0-3-x86_64.pkg.tar.zst` через `sudo pacman -U`. P0 использует прежний `profile.json`. При повторном обновлении P1 прочитает сохранённый `profiles-v2.json`.
-
-Чтобы вернуть штатный DroidLoom, выполните `sudo pacman -R starr-keymapper`. После любой процедуры отката выполните `systemctl --user daemon-reload` и `systemctl --user restart droidloom.service`. Для штатного варианта проверьте, что `systemctl --user cat droidloom.service` указывает `ExecStart=/usr/bin/droidloom-wayland`. Откройте нейтральное Android-приложение и проверьте обычные клики.
-
-## Сборка
-
-В каталоге `packaging/arch` выполните `makepkg`. Рецепт сверяет архив исходников DroidLoom и собирает presenter с фиксированным Cargo.lock. Для стенда используется отдельная сборка с флагом `starr-probe` и пакет Android `org.starrkeymapper.probe`.
-
-Исходники Starr, патч и процесс сборки распространяются по GPL-3.0-or-later. Исходники исходного presenter определяются архивом из PKGBUILD. [Данные релиза DroidLoom](https://github.com/denialwm/droidloom/releases/tag/packages)
+Starr Keymapper is licensed under [GPL-3.0-or-later](LICENSE). See [third-party credits](https://leocallidus.github.io/starr-keymapper/licenses/credits.txt). Brawl Stars is a trademark of Supercell. Starr is an independent project.

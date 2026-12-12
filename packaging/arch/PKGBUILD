@@ -37,8 +37,11 @@ package() {
   install -Dm644 "$startdir/../../packaging/arch/78-starr-keymapper.conf" "$pkgdir/usr/lib/systemd/user/droidloom.service.d/78-starr-keymapper.conf"
   install -Dm644 "$startdir/../../packaging/arch/org.starrkeymapper.Settings.desktop" "$pkgdir/usr/share/applications/org.starrkeymapper.Settings.desktop"
   cp -r "$startdir/../../assets/icons" "$pkgdir/usr/share/"
-  install -Dm644 "$startdir/../../README.md" "$pkgdir/usr/share/doc/starr-keymapper/README.md"
-  install -Dm644 "$startdir/../../README.en.md" "$pkgdir/usr/share/doc/starr-keymapper/README.en.md"
+  local doc
+  for doc in README.md README.ru.md LICENSE assets/icons/hicolor/scalable/apps/org.starrkeymapper.Settings.svg \
+             site/media/{en,ru}/{apps,preview}.png; do
+    install -Dm644 "$startdir/../../$doc" "$pkgdir/usr/share/doc/starr-keymapper/$doc"
+  done
   install -Dm644 "$srcdir/droidloom/LICENSE" "$pkgdir/usr/share/licenses/starr-keymapper/LICENSE"
   cp -r "$srcdir/droidloom/LICENSES" "$pkgdir/usr/share/licenses/starr-keymapper/"
   install -Dm644 "$startdir/../../LICENSE" "$pkgdir/usr/share/licenses/starr-keymapper/STARR-LICENSE"

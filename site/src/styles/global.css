@@ -737,24 +737,46 @@ code,
   gap: 16px;
   font-weight: 550;
 }
+.requirements {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  width: fit-content;
+  min-height: 32px;
+}
 .handbook h2 {
   margin-top: 20px;
 }
 .handbook .action {
   margin-top: 26px;
 }
+.reading {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-bottom: 1px solid var(--line);
+}
 .reading a {
-  gap: 22px;
+  gap: clamp(12px, 1.5vw, 22px);
   border-top: 1px solid var(--line);
   padding: 20px 0;
   font-size: 19px;
   font-weight: 540;
 }
-.reading a:last-child {
-  border-bottom: 1px solid var(--line);
+.reading small {
+  display: block;
+  margin-top: 5px;
+  color: var(--sub);
+  font-size: 15px;
+  font-weight: 400;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
 }
 .reading span {
   color: var(--purple);
+  align-self: flex-start;
+  margin-top: 5px;
 }
 .reading svg {
   margin-left: auto;

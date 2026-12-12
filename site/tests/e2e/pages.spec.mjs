@@ -2,6 +2,30 @@ import { readFileSync } from "node:fs";
 const { tag } = JSON.parse(readFileSync("dist/version.json", "utf8"));
 import { test, expect } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
+test("Quick start links work in both languages without JavaScript", async ({
+  browser,
+  baseURL,
+}) => {
+  const page = await browser.newPage({
+    baseURL,
+    javaScriptEnabled: false,
+    viewport: { width: 360, height: 800 },
+  });
+  for (const lang of ["en", "ru"]) {
+    await page.goto("./" + lang + "/");
+    await page.locator('.hero a[href="#quick-start"]').click();
+    await expect(page).toHaveURL(baseURL + lang + "/#quick-start");
+    const section = page.locator("#quick-start");
+    await expect(section.locator("h2")).toBeInViewport();
+    await expect(section.locator("li")).toHaveCount(4);
+    await expect(section.locator('a[href="#download"]')).toBeVisible();
+    const readme = lang === "en" ? "README.md" : "README.ru.md";
+    await expect(page.locator(`footer a[href$="/${readme}"]`)).toBeVisible();
+    await section.locator('a[href$="/first-tap.html"]').click();
+    await expect(page).toHaveURL(baseURL + lang + "/book/start/first-tap.html");
+  }
+  await page.close();
+});
 test("Root selection, deep links, saved language and automatic reset", async ({
   browser,
   baseURL,
@@ -46,9 +70,9 @@ test("Android notice leaves packages and checksums accessible", async ({
       /^https:\/\/github.com\/.+\.pkg\.tar\.zst$/,
     );
     await page.locator("#pkg-arch summary").click();
-    await expect(page.locator("#pkg-arch details code:last-of-type")).toHaveText(
-      /^[0-9a-f]{64}$/,
-    );
+    await expect(
+      page.locator("#pkg-arch details code:last-of-type"),
+    ).toHaveText(/^[0-9a-f]{64}$/);
   } else {
     await expect(page.locator(".pkg .action")).toHaveCount(0);
   }
