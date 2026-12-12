@@ -39,6 +39,12 @@ export function validate(data, release, plan, withdrawals = []) {
     tagPattern.test(tag) &&
       tag === release.tag_name &&
       data.schemaVersion === 1 &&
+      data.checksums === "SHA256SUMS" &&
+      data.sourceArchive ===
+        "starr-keymapper-" + tag.slice(1) + "-source.tar.gz" &&
+      data.notes?.ru === "notes.ru.md" &&
+      data.notes?.en === "notes.en.md" &&
+      (!plan.pilot || tag === "v0.4.1-1") &&
       tag === "v" + data.version + "-" + data.revision &&
       /^[a-f0-9]{40}$/.test(data.sourceCommit),
     "Invalid release",
@@ -76,6 +82,8 @@ export function validate(data, release, plan, withdrawals = []) {
       formats.includes(f) &&
         p.fileName.endsWith(ext[f]) &&
         !ids.has(p.assetKey) &&
+        p.assetKey === f + "-" + p.arch &&
+        p.fileName.includes(tag.slice(1)) &&
         p.installPageId === "install/" + f &&
         p.status === "available" &&
         p.compatibility.length &&
@@ -133,6 +141,12 @@ export function select(list) {
 }
 export function catalog(mode) {
   const withdrawals = json("content/withdrawals.json");
+  for (const entry of withdrawals) {
+    ensure(
+      tagPattern.test(entry.tag) && entry.reason?.en && entry.reason?.ru,
+      "Withdrawals need a tag and bilingual reason",
+    );
+  }
   const offline = mode !== "production";
   const releases = offline
     ? json("tests/fixtures/github.json")
@@ -156,20 +170,33 @@ export function catalog(mode) {
       let data;
       if (offline) data = json("tests/fixtures/" + tag + ".json");
       else {
-        gh("release", "download", tag, "--repo", repo, "-D", tmp, "--clobber");
+        const path = tmp + "/" + tag;
         for (const a of r.assets)
           ensure(
-            a.digest === "sha256:" + digest(tmp + "/" + a.name),
+            /^[a-zA-Z0-9][a-zA-Z0-9_.-]*$/.test(a.name),
+            "Unexpected asset name",
+          );
+        gh("release", "download", tag, "--repo", repo, "-D", path);
+
+        for (const a of r.assets)
+          ensure(
+            a.digest === "sha256:" + digest(path + "/" + a.name),
             "Incorrect asset hash",
           );
-        data = json(tmp + "/release.json");
+        data = json(path + "/release.json");
+        const commit = JSON.parse(
+          gh("api", "repos/" + repo + "/commits/" + tag),
+        ).sha;
+        ensure(data.sourceCommit === commit, "Source tag has moved");
+        validate(data, r, json(dir + "/release-input.json"), withdrawals);
+
         for (const l of ["ru", "en"])
           ensure(
             digest(dir + "/notes." + l + ".md") ===
-              digest(tmp + "/notes." + l + ".md"),
+              digest(path + "/notes." + l + ".md"),
             "Notes differ " + tag,
           );
-        const sums = readFileSync(tmp + "/SHA256SUMS", "utf8")
+        const sums = readFileSync(path + "/SHA256SUMS", "utf8")
           .trim()
           .split("\n");
         for (const name of [
@@ -177,12 +204,12 @@ export function catalog(mode) {
           data.sourceArchive,
         ]) {
           if (
-            !existsSync(tmp + "/" + name) &&
+            !existsSync(path + "/" + name) &&
             withdrawals.some((w) => w.tag === tag)
           )
             continue;
           ensure(
-            sums.includes(digest(tmp + "/" + name) + "  " + name),
+            sums.includes(digest(path + "/" + name) + "  " + name),
             "Incorrect checksum " + name,
           );
         }

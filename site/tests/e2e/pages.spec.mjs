@@ -1,3 +1,5 @@
+import { readFileSync } from "node:fs";
+const { tag } = JSON.parse(readFileSync("dist/version.json", "utf8"));
 import { test, expect } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 test("Root selection, deep links, saved language and automatic reset", async ({
@@ -38,14 +40,18 @@ test("Android notice leaves packages and checksums accessible", async ({
   await page.goto("./en/");
   await expect(page.locator(".conditions .other-os")).toBeVisible();
   await page.locator(".hero .action").click();
-  await expect(page.locator("#pkg-arch .action")).toHaveAttribute(
-    "href",
-    /^https:\/\/github.com\/.+\.pkg\.tar\.zst$/,
-  );
-  await page.locator("#pkg-arch summary").click();
-  await expect(page.locator("#pkg-arch details code")).toHaveText(
-    /^[0-9a-f]{64}$/,
-  );
+  if (tag) {
+    await expect(page.locator("#pkg-arch .action")).toHaveAttribute(
+      "href",
+      /^https:\/\/github.com\/.+\.pkg\.tar\.zst$/,
+    );
+    await page.locator("#pkg-arch summary").click();
+    await expect(page.locator("#pkg-arch details code")).toHaveText(
+      /^[0-9a-f]{64}$/,
+    );
+  } else {
+    await expect(page.locator(".pkg .action")).toHaveCount(0);
+  }
   await page.locator("#burger").click();
   await expect(page.locator("#menu")).toBeVisible();
   await page.keyboard.press("Escape");
@@ -61,7 +67,7 @@ test("Desktop Linux, demo, dialog and motion preferences", async ({
     baseURL,
   });
   await page.goto("./ru/");
-  await expect(page.locator(".only-linux")).toBeVisible();
+  if (tag) await expect(page.locator(".only-linux")).toBeVisible();
   for (const reducedMotion of ["no-preference", "reduce"]) {
     await page.emulateMedia({ reducedMotion });
     await page.locator(".try").click();
@@ -91,7 +97,7 @@ test("Static downloads and chapter list without scripts", async ({
   await page.goto("./en/book/");
   await expect(page.locator("#toc nav a")).toHaveCount(41);
   await page.locator('a[href$="install/arch.html"]').first().click();
-  await expect(page.locator("pre").first()).toContainText("pacman");
+  if (tag) await expect(page.locator("pre").first()).toContainText("pacman");
   await page.close();
 });
 test("Handbook search, mobile contents and language parity", async ({

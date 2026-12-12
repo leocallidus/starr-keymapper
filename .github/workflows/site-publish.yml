@@ -19,7 +19,7 @@ jobs:
     uses: ./.github/workflows/site-check.yml
   build:
     needs: check
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     permissions:
       contents: read
       pages: read
@@ -50,14 +50,14 @@ jobs:
           bash scripts/mdbook.sh
           npm run build
           npm test
-          node_modules/.bin/playwright install --with-deps chromium
+          node_modules/.bin/playwright install chromium
           npm run test:e2e -- --project=chromium
       - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
         with:
           path: site/dist
   deploy:
     needs: build
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     permissions:
       pages: write
       id-token: write

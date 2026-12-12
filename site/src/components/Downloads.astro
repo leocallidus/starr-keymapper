@@ -38,12 +38,17 @@ const t = (a: string, b: string) => (ru ? a : b);
     )}
   </div>
   <p class="intro">
-    {release
+    {release?.pilot && !archive
       ? t(
-          "Выберите пакет для своей системы. Для работы нужен DroidLoom.",
-          "Choose the package for your system. Starr requires DroidLoom.",
+          "Стабильная сборка доступна для Arch Linux. Остальные форматы проходят проверку. Для работы нужен DroidLoom.",
+          "The stable build is available for Arch Linux. Other packages are in testing. Starr requires DroidLoom.",
         )
-      : t("Стабильный выпуск пока не опубликован.", "No stable release yet.")}
+      : release
+        ? t(
+            "Выберите пакет для своей системы. Для работы нужен DroidLoom.",
+            "Choose the package for your system. Starr requires DroidLoom.",
+          )
+        : t("Стабильный выпуск пока не опубликован.", "No stable release yet.")}
   </p>
   <a class="textlink" href={b + "book/start/compatibility.html"}>
     {t(
@@ -83,7 +88,14 @@ const t = (a: string, b: string) => (ru ? a : b);
                           minimumFractionDigits: 1,
                           maximumFractionDigits: 1,
                         })}{" "}
-                        {t("МиБ", "MiB")} · {p.compatibility[0].session}
+                        {t("МиБ", "MiB")} ·{" "}
+                        {[
+                          ...new Set(
+                            p.compatibility.map(
+                              (c) => c.distribution + " · " + c.session,
+                            ),
+                          ),
+                        ].join(" / ")}
                       </p>
                       <p class="dim">
                         DroidLoom{" "}
@@ -133,7 +145,7 @@ const t = (a: string, b: string) => (ru ? a : b);
                       "Для этой версии пакет не выпускался",
                       "No package for this release",
                     )
-                  : t("Готовим пакет", "Package in preparation")}
+                  : t("Идёт проверка", "In testing")}
               </p>
             )}
           </div>

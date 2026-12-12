@@ -55,7 +55,20 @@ for (const l of ["ru", "en"]) {
           .pop() || alt[l][id];
       assert(caption, "Missing caption " + id);
       const sample = ["ready", "preview", "result"].includes(id);
-      const original = dir === "shared" || ["apps", "settings"].includes(id);
+      const versions = {
+        settings: "0.3.0",
+        presets: "0.3.0",
+        portrait: "0.4.0",
+        apps: "0.4.0",
+        search: "0.4.0",
+        warning: "0.2.1",
+        zoom: "0.2.2",
+        physical: "0.2.4",
+        paused: "0.2.4",
+        smart: "0.2.7",
+        origin: "0.3.0",
+      };
+      const original = Object.hasOwn(versions, id);
       registry.push({
         id,
         locale: l,
@@ -65,8 +78,7 @@ for (const l of ["ru", "en"]) {
           : sample
             ? "sample player"
             : "Starr overlay renderer",
-        capturedVersion:
-          id === "settings" ? "0.3.0" : original ? "0.4.0" : "0.4.1",
+        capturedVersion: versions[id] ?? "0.4.1",
         verifiedVersion: "0.4.1",
         width: buffer.readUInt32BE(16),
         height: buffer.readUInt32BE(20),
@@ -82,10 +94,6 @@ for (const l of ["ru", "en"]) {
           "ready",
           "presets",
           "portrait",
-          "canvas",
-          "profiles",
-          "hints",
-          "settings",
         ].includes(id),
         ...(id === "tap" || sample ? { target: [0.358, 0.64] } : {}),
       });

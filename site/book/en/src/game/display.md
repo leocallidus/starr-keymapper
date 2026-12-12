@@ -11,3 +11,5 @@ droidloomctl window-mode windowed --width 2560 --height 1440 --package com.super
 In KWin window rules match the class `com.supercell.brawlstars` exactly. Select the intended monitor and apply full screen initially. Close the game when safe and open it again.
 
 In [diagnostics](../help/diagnostics.md) compare `geometry.display` and `geometry.logical`. In this example both should be `[2560, 1440]`. To revert, disable your new rule and repeat the command with the previous dimensions.
+
+![Smart markers on the 0.2.7 test canvas in Russian. Check the distance to the right edge.](MEDIA/smart.png)

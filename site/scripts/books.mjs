@@ -5,6 +5,7 @@ import {
   mkdirSync,
   cpSync,
   rmSync,
+  existsSync,
 } from "node:fs";
 import { resolve, dirname } from "node:path";
 import { load } from "cheerio";
@@ -67,7 +68,7 @@ function materialize(src, l, release) {
       (_, name) =>
         base +
         "media/" +
-        (["portrait", "presets"].includes(name) ? "shared" : l) +
+        (existsSync("media/shared/" + name + ".png") ? "shared" : l) +
         "/" +
         name +
         ".png",

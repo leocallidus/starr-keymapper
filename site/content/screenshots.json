@@ -54,7 +54,7 @@
       "editor/canvas",
       "editor/save"
     ],
-    "landing": true
+    "landing": false
   },
   {
     "id": "compact",
@@ -67,8 +67,10 @@
     "height": 670,
     "sha256": "3ececa1fde5f2f075fa7fe5d896bc88bc3d0bbb9f1973064a733f93864a702c7",
     "alt": "Компактная панель",
-    "caption": "Компактная панель",
-    "chapters": [],
+    "caption": "Свёрнутая панель освобождает место для перетаскивания.",
+    "chapters": [
+      "editor/open"
+    ],
     "landing": false
   },
   {
@@ -138,7 +140,7 @@
       "display/hints",
       "help/input"
     ],
-    "landing": true
+    "landing": false
   },
   {
     "id": "hold",
@@ -154,6 +156,23 @@
     "caption": "Совмещённый элемент с порогом удержания в инспекторе.",
     "chapters": [
       "editor/tap-aim"
+    ],
+    "landing": false
+  },
+  {
+    "id": "origin",
+    "locale": "ru",
+    "path": "media/ru/origin.png",
+    "source": "application capture",
+    "capturedVersion": "0.3.0",
+    "verifiedVersion": "0.4.1",
+    "width": 2560,
+    "height": 1440,
+    "sha256": "163801c3324a846706182feeba4703f3a21f8bef335b796a58ef18f63cb86467",
+    "alt": "На тестовом экране 0.3.0 виден крест точки отсчёта. Выберите его положение до сохранения.",
+    "caption": "На тестовом экране 0.3.0 виден крест точки отсчёта. Выберите его положение до сохранения.",
+    "chapters": [
+      "game/tracking"
     ],
     "landing": false
   },
@@ -196,7 +215,7 @@
       "maintenance/config",
       "maintenance/rollback"
     ],
-    "landing": true
+    "landing": false
   },
   {
     "id": "ready",
@@ -256,7 +275,7 @@
       "display/language",
       "help/diagnostics"
     ],
-    "landing": true
+    "landing": false
   },
   {
     "id": "stick",
@@ -298,6 +317,40 @@
     ]
   },
   {
+    "id": "paused",
+    "locale": "ru",
+    "path": "media/shared/paused.png",
+    "source": "application capture",
+    "capturedVersion": "0.2.4",
+    "verifiedVersion": "0.4.1",
+    "width": 1280,
+    "height": 720,
+    "sha256": "2e6a2a67f73db63f886facc431388256154b0c1219994ad26d0e615e978b329d",
+    "alt": "В том же тестовом окне версии 0.2.4 управление приостановлено. Метки скрыты.",
+    "caption": "В том же тестовом окне версии 0.2.4 управление приостановлено. Метки скрыты.",
+    "chapters": [
+      "display/hints"
+    ],
+    "landing": false
+  },
+  {
+    "id": "physical",
+    "locale": "ru",
+    "path": "media/shared/physical.png",
+    "source": "application capture",
+    "capturedVersion": "0.2.4",
+    "verifiedVersion": "0.4.1",
+    "width": 1280,
+    "height": 720,
+    "sha256": "55786c88aa8f235b4e68e204d00cc575f33f690f297ac4f47e7374253562315c",
+    "alt": "Метки на стенде 0.2.4 при русской раскладке клавиатуры. Сравните подписи вокруг стика.",
+    "caption": "Метки на стенде 0.2.4 при русской раскладке клавиатуры. Сравните подписи вокруг стика.",
+    "chapters": [
+      "display/language"
+    ],
+    "landing": false
+  },
+  {
     "id": "portrait",
     "locale": "ru",
     "path": "media/shared/portrait.png",
@@ -319,7 +372,7 @@
     "locale": "ru",
     "path": "media/shared/presets.png",
     "source": "application capture",
-    "capturedVersion": "0.4.0",
+    "capturedVersion": "0.3.0",
     "verifiedVersion": "0.4.1",
     "width": 1920,
     "height": 1080,
@@ -331,6 +384,74 @@
       "game/controls"
     ],
     "landing": true
+  },
+  {
+    "id": "search",
+    "locale": "ru",
+    "path": "media/shared/search.png",
+    "source": "application capture",
+    "capturedVersion": "0.4.0",
+    "verifiedVersion": "0.4.1",
+    "width": 770,
+    "height": 758,
+    "sha256": "351e2d6593f2255d90f8306a5106189da09e3e3b59790e31416f72ae8af19142",
+    "alt": "Поиск по части названия оставил только Starr Touch Probe. Это тестовое приложение проекта.",
+    "caption": "Поиск по части названия оставил только Starr Touch Probe. Это тестовое приложение проекта.",
+    "chapters": [
+      "apps/catalog"
+    ],
+    "landing": false
+  },
+  {
+    "id": "smart",
+    "locale": "ru",
+    "path": "media/shared/smart.png",
+    "source": "application capture",
+    "capturedVersion": "0.2.7",
+    "verifiedVersion": "0.4.1",
+    "width": 1280,
+    "height": 720,
+    "sha256": "c4aef906b64b069fa4b79c6e69ab09e592295c04f5f6f8e0ae111323702ed468",
+    "alt": "Расположение элементов Smart на тестовом полотне в версии 0.2.7. Проверьте расстояние до правого края.",
+    "caption": "Расположение элементов Smart на тестовом полотне в версии 0.2.7. Проверьте расстояние до правого края.",
+    "chapters": [
+      "game/display"
+    ],
+    "landing": false
+  },
+  {
+    "id": "warning",
+    "locale": "ru",
+    "path": "media/shared/warning.png",
+    "source": "application capture",
+    "capturedVersion": "0.2.1",
+    "verifiedVersion": "0.4.1",
+    "width": 1280,
+    "height": 720,
+    "sha256": "453124e13885f4f5e80abf30d6027869e5b010f305408c0319354ea38b553d24",
+    "alt": "В версии 0.2.1 перед сохранением Starr предлагает вернуться к проверке раскладки.",
+    "caption": "В версии 0.2.1 перед сохранением Starr предлагает вернуться к проверке раскладки.",
+    "chapters": [
+      "editor/save"
+    ],
+    "landing": false
+  },
+  {
+    "id": "zoom",
+    "locale": "ru",
+    "path": "media/shared/zoom.png",
+    "source": "application capture",
+    "capturedVersion": "0.2.2",
+    "verifiedVersion": "0.4.1",
+    "width": 1280,
+    "height": 720,
+    "sha256": "83b5f6a4316d36f81c6c83726a30789a546f40e2ce4780c1a19096f859b8bfa1",
+    "alt": "Тестовое окно при масштабе 200% в версии 0.2.2. Значение видно в верхней строке.",
+    "caption": "Тестовое окно при масштабе 200% в версии 0.2.2. Значение видно в верхней строке.",
+    "chapters": [
+      "editor/canvas"
+    ],
+    "landing": false
   },
   {
     "id": "aim",
@@ -387,7 +508,7 @@
       "editor/canvas",
       "editor/save"
     ],
-    "landing": true
+    "landing": false
   },
   {
     "id": "compact",
@@ -400,8 +521,10 @@
     "height": 670,
     "sha256": "07c9cf461c4b46e02a7a47b2f5bfc75d2bcc4bd432cf4d1ecab7f6513fe5907b",
     "alt": "Compact panel",
-    "caption": "Compact panel",
-    "chapters": [],
+    "caption": "Collapse the panel for more room to drag markers.",
+    "chapters": [
+      "editor/open"
+    ],
     "landing": false
   },
   {
@@ -471,7 +594,7 @@
       "display/hints",
       "help/input"
     ],
-    "landing": true
+    "landing": false
   },
   {
     "id": "hold",
@@ -487,6 +610,23 @@
     "caption": "The combined control with its hold threshold in the inspector.",
     "chapters": [
       "editor/tap-aim"
+    ],
+    "landing": false
+  },
+  {
+    "id": "origin",
+    "locale": "en",
+    "path": "media/en/origin.png",
+    "source": "application capture",
+    "capturedVersion": "0.3.0",
+    "verifiedVersion": "0.4.1",
+    "width": 1920,
+    "height": 1080,
+    "sha256": "39e884c9cf24dd137953b0800b747d058a5c9783048e1129897e69e399b4aee1",
+    "alt": "The cross on the 0.3.0 test screen shows the aim origin. Adjust it before saving.",
+    "caption": "The cross on the 0.3.0 test screen shows the aim origin. Adjust it before saving.",
+    "chapters": [
+      "game/tracking"
     ],
     "landing": false
   },
@@ -529,7 +669,7 @@
       "maintenance/config",
       "maintenance/rollback"
     ],
-    "landing": true
+    "landing": false
   },
   {
     "id": "ready",
@@ -589,7 +729,7 @@
       "display/language",
       "help/diagnostics"
     ],
-    "landing": true
+    "landing": false
   },
   {
     "id": "stick",
@@ -631,6 +771,40 @@
     ]
   },
   {
+    "id": "paused",
+    "locale": "en",
+    "path": "media/shared/paused.png",
+    "source": "application capture",
+    "capturedVersion": "0.2.4",
+    "verifiedVersion": "0.4.1",
+    "width": 1280,
+    "height": 720,
+    "sha256": "2e6a2a67f73db63f886facc431388256154b0c1219994ad26d0e615e978b329d",
+    "alt": "Controls paused in the 0.2.4 test window. The labels disappear.",
+    "caption": "Controls paused in the 0.2.4 test window. The labels disappear.",
+    "chapters": [
+      "display/hints"
+    ],
+    "landing": false
+  },
+  {
+    "id": "physical",
+    "locale": "en",
+    "path": "media/shared/physical.png",
+    "source": "application capture",
+    "capturedVersion": "0.2.4",
+    "verifiedVersion": "0.4.1",
+    "width": 1280,
+    "height": 720,
+    "sha256": "55786c88aa8f235b4e68e204d00cc575f33f690f297ac4f47e7374253562315c",
+    "alt": "Starr 0.2.4 test window with a Russian keyboard layout. Compare the labels around the stick.",
+    "caption": "Starr 0.2.4 test window with a Russian keyboard layout. Compare the labels around the stick.",
+    "chapters": [
+      "display/language"
+    ],
+    "landing": false
+  },
+  {
     "id": "portrait",
     "locale": "en",
     "path": "media/shared/portrait.png",
@@ -652,7 +826,7 @@
     "locale": "en",
     "path": "media/shared/presets.png",
     "source": "application capture",
-    "capturedVersion": "0.4.0",
+    "capturedVersion": "0.3.0",
     "verifiedVersion": "0.4.1",
     "width": 1920,
     "height": 1080,
@@ -664,5 +838,73 @@
       "game/controls"
     ],
     "landing": true
+  },
+  {
+    "id": "search",
+    "locale": "en",
+    "path": "media/shared/search.png",
+    "source": "application capture",
+    "capturedVersion": "0.4.0",
+    "verifiedVersion": "0.4.1",
+    "width": 770,
+    "height": 758,
+    "sha256": "351e2d6593f2255d90f8306a5106189da09e3e3b59790e31416f72ae8af19142",
+    "alt": "Searching by name leaves only Starr Touch Probe, the project test app. The catalog shown here uses Russian.",
+    "caption": "Searching by name leaves only Starr Touch Probe, the project test app. The catalog shown here uses Russian.",
+    "chapters": [
+      "apps/catalog"
+    ],
+    "landing": false
+  },
+  {
+    "id": "smart",
+    "locale": "en",
+    "path": "media/shared/smart.png",
+    "source": "application capture",
+    "capturedVersion": "0.2.7",
+    "verifiedVersion": "0.4.1",
+    "width": 1280,
+    "height": 720,
+    "sha256": "c4aef906b64b069fa4b79c6e69ab09e592295c04f5f6f8e0ae111323702ed468",
+    "alt": "Smart markers on the 0.2.7 test canvas in Russian. Check the distance to the right edge.",
+    "caption": "Smart markers on the 0.2.7 test canvas in Russian. Check the distance to the right edge.",
+    "chapters": [
+      "game/display"
+    ],
+    "landing": false
+  },
+  {
+    "id": "warning",
+    "locale": "en",
+    "path": "media/shared/warning.png",
+    "source": "application capture",
+    "capturedVersion": "0.2.1",
+    "verifiedVersion": "0.4.1",
+    "width": 1280,
+    "height": 720,
+    "sha256": "453124e13885f4f5e80abf30d6027869e5b010f305408c0319354ea38b553d24",
+    "alt": "Starr 0.2.1 asks whether to go back and review the layout before saving. Shown in Russian.",
+    "caption": "Starr 0.2.1 asks whether to go back and review the layout before saving. Shown in Russian.",
+    "chapters": [
+      "editor/save"
+    ],
+    "landing": false
+  },
+  {
+    "id": "zoom",
+    "locale": "en",
+    "path": "media/shared/zoom.png",
+    "source": "application capture",
+    "capturedVersion": "0.2.2",
+    "verifiedVersion": "0.4.1",
+    "width": 1280,
+    "height": 720,
+    "sha256": "83b5f6a4316d36f81c6c83726a30789a546f40e2ce4780c1a19096f859b8bfa1",
+    "alt": "Test window at 200% in version 0.2.2. Look for the zoom value at the top of the Russian interface.",
+    "caption": "Test window at 200% in version 0.2.2. Look for the zoom value at the top of the Russian interface.",
+    "chapters": [
+      "editor/canvas"
+    ],
+    "landing": false
   }
 ]

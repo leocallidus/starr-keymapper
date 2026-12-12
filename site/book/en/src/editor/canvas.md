@@ -10,3 +10,5 @@ The canvas is the visible Android content area. If all markers miss by a similar
 4. Click the percentage or press `Ctrl+0`. At 100% the marker should still be over the same button.
 
 Save the layout and test a tap. Preview zoom leaves the [Android resolution](../game/display.md) unchanged.
+
+![Test window at 200% in version 0.2.2. Look for the zoom value at the top of the Russian interface.](MEDIA/zoom.png)

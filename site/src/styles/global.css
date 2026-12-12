@@ -1190,3 +1190,20 @@ body:has(dialog[open]) {
     scroll-behavior: auto !important;
   }
 }
+
+@media (prefers-reduced-motion: no-preference) {
+  .steps.ready .chosen .frame {
+    animation: appear 0.16s ease-out;
+  }
+  dialog[open]::backdrop {
+    animation: appear 0.12s ease-out;
+  }
+}
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}

@@ -35,6 +35,8 @@ const label = ru
       width="1120"
       height="670"
       src={folder + "tap.png"}
+      srcset={`${root}thumbs/${lang}/tap-480.webp 480w, ${root}thumbs/${lang}/tap-800.webp 800w, ${folder}tap.png 1120w`}
+      sizes="(max-width: 960px) 90vw, (max-width: 1480px) 48vw, 710px"
       alt={label}
     />
     <div class="hint" aria-hidden="true">
@@ -152,7 +154,7 @@ const label = ru
           {
             transform: [
               "translateY(0px)",
-              "translateY(4px)",
+              "translateY(2px)",
               "translateY(0px)",
             ],
           },
