@@ -1,5 +1,5 @@
 ---
-import { root } from "../lib/site";
+import { root, fixture } from "../lib/site";
 ---
 
 <!doctype html>
@@ -7,6 +7,13 @@ import { root } from "../lib/site";
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="canonical" href={new URL(root, Astro.site)} />
+    <link
+      rel="alternate"
+      hreflang="x-default"
+      href={new URL(root, Astro.site)}
+    />
+    {fixture && <meta name="robots" content="noindex" />}
     <title>Starr Keymapper · English / Русский</title>
     <link
       rel="alternate"

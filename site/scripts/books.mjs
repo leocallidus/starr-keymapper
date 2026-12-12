@@ -146,7 +146,17 @@ export function books(out, { current, fixture }) {
       index.push({
         title: p[l],
         href: link(p),
-        text: main.text().replace(/\s+/g, " ").trim(),
+        text: main
+          .clone()
+          .find("h1")
+          .remove()
+          .end()
+          .find("td,th,p,li,h2,h3")
+          .append(" ")
+          .end()
+          .text()
+          .replace(/\s+/g, " ")
+          .trim(),
       });
       const toc = pages
         .map((item, k) => {
@@ -166,6 +176,11 @@ export function books(out, { current, fixture }) {
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${p[l]} · ${title} Starr Keymapper</title><meta name="description" content="${description}">
 <link rel="canonical" href="${origin + link(p)}">
+<meta property="og:url" content="${origin + link(p)}">
+<meta property="og:type" content="article">
+<meta property="og:title" content="${escape(p[l])} · Starr Keymapper">
+<meta property="og:description" content="${description}">
+<meta property="og:image" content="${origin + (main.find("img").first().attr("src") || base + "media/" + l + "/preview.png")}">
 ${[l, other].map((k) => '<link rel="alternate" hreflang="' + k + '" href="' + origin + pathFor(k, p.id) + '">').join("")}
 ${fixture ? '<meta name="robots" content="noindex">' : ""}
 <link rel="icon" href="${base}icons/starr.svg"><link rel="stylesheet" href="${base}fonts/type.css"><link rel="stylesheet" href="${base}book.css">

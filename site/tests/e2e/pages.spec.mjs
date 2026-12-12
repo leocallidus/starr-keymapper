@@ -46,7 +46,7 @@ test("Android notice leaves packages and checksums accessible", async ({
       /^https:\/\/github.com\/.+\.pkg\.tar\.zst$/,
     );
     await page.locator("#pkg-arch summary").click();
-    await expect(page.locator("#pkg-arch details code")).toHaveText(
+    await expect(page.locator("#pkg-arch details code:last-of-type")).toHaveText(
       /^[0-9a-f]{64}$/,
     );
   } else {
@@ -142,4 +142,35 @@ test("Automated accessibility checks", async ({ page, browserName }) => {
       path,
     ).toEqual([]);
   }
+});
+test("Windows with blocked images and clipboard still has a direct URL", async ({
+  browser,
+  baseURL,
+}) => {
+  const page = await browser.newPage({
+    baseURL,
+    userAgent: "Mozilla/5.0 (Windows NT 10.0; Win64; x64)",
+  });
+  await page.route(/\.(png|svg|webp)$/, (r) => r.abort());
+  await page.addInitScript(() =>
+    Object.defineProperty(navigator, "clipboard", { value: undefined }),
+  );
+  await page.goto("./ru/");
+  await expect(page.locator(".conditions .other-os")).toBeVisible();
+  if (tag) {
+    const copy = page.locator("#pkg-arch [data-copy]").first();
+    await copy.click();
+    await expect(
+      page.locator("#pkg-arch .copy [role=status]").first(),
+    ).toHaveText(await copy.getAttribute("data-copy"));
+  }
+  await page.goto("./ru/changelog/v0.4.0-1/");
+  await page.locator(".locale summary").click();
+  await page.locator("[data-lang=en]").click();
+  await expect(page).toHaveURL(baseURL + "en/changelog/v0.4.0-1/");
+  await expect(page.locator(".pkg .action")).toHaveCount(0);
+  const response = await page.goto("./unknown/page/");
+  expect(response.status()).toBe(404);
+  await expect(page.locator('a[href$="ru/book/"]')).toBeVisible();
+  await page.close();
 });

@@ -34,6 +34,9 @@ const ru = lang === "ru",
         {ru ? "Текущая версия" : "Current version"} {current.tag} →
       </a>
     )}
+    {r.tag === current?.tag && (
+      <strong>{ru ? "Текущая версия" : "Current release"}</strong>
+    )}
     <p class="intro">{n.lead}</p>
     <Fragment set:html={n.html} />
     {r.historical && (
@@ -41,6 +44,38 @@ const ru = lang === "ru",
         {ru
           ? "Архивная запись. Публичных файлов этого выпуска нет."
           : "Historical note. No public downloads for this version."}
+      </p>
+    )}
+    {!r.historical && (
+      <section>
+        <h2>{ru ? "Перед обновлением" : "Before updating"}</h2>
+        <p>
+          {ru
+            ? "Сохраните копию раскладок и завершите работу в Android. Перезапуск пользовательской службы закроет все окна Android."
+            : "Back up layouts and save your Android work. Restarting the user service closes all Android windows."}
+        </p>
+        <p>
+          {ru ? "Совместимые пары DroidLoom" : "Supported DroidLoom pairs"} ·{" "}
+          {[
+            ...new Set(
+              r.packages.flatMap((p) => p.compatibility.map((c) => c.runtime)),
+            ),
+          ].join(" / ")}
+        </p>
+        <p>
+          {ru
+            ? "При несовпадении версии или контрольной суммы работает штатный ввод."
+            : "If version or checksum verification fails, DroidLoom uses standard input."}
+        </p>
+        <a class="textlink" href={b + "book/maintenance/config.html"}>
+          {ru ? "Сделать резервную копию" : "Make a backup"} →
+        </a>
+      </section>
+    )}
+    {current && r.tag !== current.tag && (
+      <p>
+        {ru ? "Руководство относится к версии" : "The handbook describes"}{" "}
+        {current.tag}.
       </p>
     )}
     <a class="textlink" href={b + "book/maintenance/update.html"}>

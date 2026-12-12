@@ -1,8 +1,8 @@
 # Starr Keymapper
 
-[Руководство на русском](README.md)
+[Руководство на русском](README.md) · [Download](https://leocallidus.github.io/starr-keymapper/en/#download) · [Handbook](https://leocallidus.github.io/starr-keymapper/en/book/) · [Changelog](https://leocallidus.github.io/starr-keymapper/en/changelog/) · [Website sources](site/README.en.md)
 
-Starr adds keyboard and mouse controls to Brawl Stars and other apps in DroidLoom on Arch Linux x86_64 with KDE Wayland. Version 0.4.1 supports the verified DroidLoom runtime and image pairs 0.1.0-64 and 0.1.0-63. The service uses standard DroidLoom controls if compatibility checks fail.
+Starr adds keyboard and mouse controls to Brawl Stars and other apps in DroidLoom on Arch Linux x86_64 with KDE Wayland. Version 0.4.1 supports the verified DroidLoom runtime and image pairs 0.1.0-64 and 0.1.0-63. The service uses standard DroidLoom controls if compatibility checks fail. [Test builds for Arch, Debian, Fedora and AppImage](https://github.com/leocallidus/starr-keymapper/releases/tag/v0.4.1-2-rc.1) are being verified separately.
 
 ## Installation
 

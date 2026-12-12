@@ -432,6 +432,7 @@ summary::-webkit-details-marker {
   opacity: 0;
 }
 .example figcaption {
+  min-height: 44px;
   display: flex;
   align-items: center;
   gap: 10px;
@@ -1206,4 +1207,23 @@ body:has(dialog[open]) {
   to {
     opacity: 1;
   }
+}
+
+@media (max-width: 950px) and (scripting: enabled) {
+  .top nav:not(.open) {
+    display: none;
+  }
+}
+
+.permanent {
+  font-size: 14px;
+  color: var(--sub);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+.variant details code {
+  margin: 8px 0;
+}
+.variant {
+  align-items: start;
 }

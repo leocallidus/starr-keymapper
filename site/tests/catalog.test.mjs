@@ -48,3 +48,48 @@ test("Refuse an incomplete, altered or unpublished release", () => {
     ),
   );
 });
+test("A complete release wins and withdrawing it restores the prior selection", () => {
+  const clone = structuredClone(data);
+  const published = structuredClone(release);
+  const pkg = clone.packages[0];
+  const original = published.assets.find((a) => a.name === pkg.fileName);
+  for (const [format, ext] of [
+    ["deb", "deb"],
+    ["rpm", "rpm"],
+    ["appimage", "AppImage"],
+  ]) {
+    const fileName = "starr-keymapper-0.4.1-1." + ext;
+    clone.packages.push({
+      ...pkg,
+      format,
+      fileName,
+      assetKey: format + "-x86_64",
+      installPageId: "install/" + format,
+    });
+    published.assets.push({
+      ...original,
+      name: fileName,
+      browser_download_url: original.browser_download_url.replace(
+        original.name,
+        fileName,
+      ),
+    });
+  }
+  const full = validate(clone, published, { packages: clone.packages });
+  const old = { ...full, tag: "v0.4.0-1" };
+  assert.equal(select([old, full]), full);
+  published.assets = published.assets.filter((a) => !a.name.endsWith(".rpm"));
+  assert.throws(() => validate(clone, published, { packages: clone.packages }));
+  const withdrawn = validate(clone, published, { packages: clone.packages }, [
+    {
+      tag: data.tag,
+      assetKey: "rpm-x86_64",
+      reason: { ru: "Отзыв", en: "Withdrawn" },
+    },
+  ]);
+  assert.equal(select([old, withdrawn]), old);
+  assert.equal(
+    withdrawn.packages.find((p) => p.format === "rpm").downloadUrl,
+    null,
+  );
+});

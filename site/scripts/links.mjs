@@ -21,6 +21,7 @@ let size = 0,
   js = 0;
 for (const f of files) {
   const path = "dist/" + f;
+  assert(!/\.(?:deb|rpm|AppImage|zst|log|env|tar\.gz)$/.test(f), f);
   size += statSync(path).size;
   if (f.startsWith("_astro/") && f.endsWith(".js"))
     js += gzipSync(readFileSync(path)).length;
@@ -29,7 +30,7 @@ for (const f of files) {
     $ = load(src);
   assert.equal($("h1").length, 1, f);
   assert(
-    !/MEDIA\/|SITE\/|{{[a-z]|\/home\/leo\/|localhost:\d+|127\.0\.0\.1:/.test(
+    !/MEDIA\/|SITE\/|{{[a-z]|\/home\/[^/]+\/|localhost:\d+|127\.0\.0\.1:/.test(
       src,
     ),
     f,
@@ -45,6 +46,16 @@ for (const f of files) {
     const id = $(e).attr("id");
     if (set.has(id)) errors.push(f + " duplicate #" + id);
     set.add(id);
+  });
+  $("img[srcset]").each((_, e) => {
+    for (const candidate of $(e).attr("srcset").split(",")) {
+      const resource = candidate.trim().split(/\s+/)[0];
+      assert(
+        resource.startsWith(base) &&
+          existsSync("dist/" + resource.slice(base.length)),
+        resource,
+      );
+    }
   });
   $("a[href],link[href],img[src],script[src]").each((_, e) => {
     const href = $(e).attr("href") || $(e).attr("src");

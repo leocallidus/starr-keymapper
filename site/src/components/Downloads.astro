@@ -123,17 +123,34 @@ const t = (a: string, b: string) => (ru ? a : b);
                       <summary>
                         SHA-256 <ChevronDown size={16} />
                       </summary>
+                      <code>{p.fileName}</code>
                       <code>{p.sha256}</code>
+                      {release?.sums && (
+                        <a class="textlink" href={release.sums}>
+                          SHA256SUMS
+                        </a>
+                      )}{" "}
+                      ·
                       <a class="textlink" href={b + "book/install/choose.html"}>
                         {t("Проверить файл", "Verify file")}
                       </a>
                     </details>
                     <div class="copy">
-                      <button hidden data-copy={p.downloadUrl}>
+                      <button
+                        hidden
+                        data-copy={p.downloadUrl}
+                        aria-label={
+                          t("Скопировать ссылку ", "Copy file link ") +
+                          p.fileName
+                        }
+                      >
                         <Copy size={15} />
                         {t("Скопировать ссылку", "Copy file link")}
                       </button>
                       <span role="status" />
+                      <a class="permanent" href={b + "#pkg-" + format}>
+                        {t("Актуальная версия", "Latest version")} ↗
+                      </a>
                     </div>
                   </div>
                 ),

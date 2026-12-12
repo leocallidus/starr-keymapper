@@ -30,6 +30,12 @@ def release(tag, dest):
         raise SystemExit('Wrong package version')
     info = json.loads(gh('release','view',tag,'--json','assets,isDraft,isPrerelease'))
     packages = plan['packages']
+    if plan.get('pilot') and tag != 'v0.4.1-1':
+        raise SystemExit('Only the first Arch release is a pilot')
+    if len({(p['format'], p['arch']) for p in packages}) != len(packages):
+        raise SystemExit('Duplicate package key')
+    if info['isPrerelease']:
+        raise SystemExit('The stable catalog excludes prereleases')
     formats = {p['format'] for p in packages}
     if formats != ({'arch'} if plan.get('pilot') else {'arch','rpm','deb','appimage'}):
         raise SystemExit('Incomplete platform set')

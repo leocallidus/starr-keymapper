@@ -59,12 +59,23 @@ jobs:
     needs: build
     runs-on: ubuntu-24.04
     permissions:
+      contents: read
       pages: write
       id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
+      - name: Check that the site source is still current
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          site_tree() {
+            gh api "repos/$GITHUB_REPOSITORY/contents/site?ref=$1" --jq 'map([.name,.sha]) | sort | @json'
+          }
+          built=$(site_tree "$GITHUB_SHA")
+          latest=$(site_tree main)
+          test -n "$latest" && test "$built" = "$latest"
       - name: Publish static tree
         id: deployment
         uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
