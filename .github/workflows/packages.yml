@@ -22,14 +22,14 @@ jobs:
       - name: Build checked Arch payload as an unprivileged user
         run: |
           docker run --rm -v "$PWD:/source:ro" -v "$PWD/dist:/out" -v "$RUNNER_TEMP/tools:/tools:ro" archlinux:base-devel bash -euc '
-            pacman -Syu --noconfirm --needed rust git gtk4 libxkbcommon mesa libdrm vulkan-headers wayland pkgconf noto-fonts fontconfig openssl squashfs-tools file desktop-file-utils
+            pacman -Syu --noconfirm --needed rust git gtk4 libxkbcommon mesa libdrm vulkan-headers wayland pkgconf noto-fonts fontconfig openssl squashfs-tools librsvg file desktop-file-utils
             useradd -m builder
             cp -r /source /home/builder/project
             chown -R builder /home/builder/project
             cd /home/builder/project/packaging/arch
             runuser -u builder -- env PKGDEST=/home/builder makepkg --nodeps --noconfirm
             cd /home/builder/project
-            runuser -u builder -- env APPIMAGE_EXTRACT_AND_RUN=1 PATH="/tools:$PATH" packaging/portable.sh /home/builder/*.pkg.tar.zst /tools/runtime-x86_64
+            runuser -u builder -- env PATH="/tools:$PATH" packaging/portable.sh /home/builder/*.pkg.tar.zst /tools/runtime-x86_64
             cp /home/builder/*.{AppImage,deb,rpm,pkg.tar.zst} /out/
           '
           cd dist

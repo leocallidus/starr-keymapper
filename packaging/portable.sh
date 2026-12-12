@@ -21,4 +21,16 @@ install -m755 "$root/packaging/appimage/AppRun" AppDir/
 name=org.starrkeymapper.Settings
 cp "AppDir/usr/share/applications/$name.desktop" AppDir/
 cp "AppDir/usr/share/icons/hicolor/scalable/apps/$name.svg" AppDir/
-ARCH=x86_64 appimagetool --runtime-file "$runtime" AppDir "$out/Starr-Keymapper-$release-x86_64.AppImage"
+rsvg-convert -w 256 -h 256 "AppDir/$name.svg" -o "AppDir/$name.png"
+ln -s "$name.png" AppDir/.DirIcon
+desktop-file-validate "AppDir/$name.desktop"
+
+# Type 2 uses the ELF runtime followed by the SquashFS filesystem.
+# Validate the actual embedded image before moving it into the output directory.
+mksquashfs AppDir payload.squashfs -noappend -all-root -comp zstd -no-progress
+cat "$runtime" payload.squashfs > candidate.AppImage
+chmod 755 candidate.AppImage
+test "$(./candidate.AppImage --appimage-offset)" = "$(stat -c %s "$runtime")"
+./candidate.AppImage --appimage-extract >/dev/null
+diff -qr AppDir squashfs-root
+mv candidate.AppImage "$out/Starr-Keymapper-$release-x86_64.AppImage"
