@@ -161,7 +161,16 @@ pub fn detect() -> (Presence, Vec<Application>) {
 }
 
 pub fn uses_stock_presenter() -> bool {
-    Command::new("/usr/lib/starr-keymapper/check-droidloom")
+    let checker = std::env::current_exe()
+        .ok()
+        .and_then(|path| {
+            path.parent()?
+                .parent()
+                .map(|usr| usr.join("lib/starr-keymapper/check-droidloom"))
+        })
+        .filter(|path| path.is_file())
+        .unwrap_or_else(|| "/usr/lib/starr-keymapper/check-droidloom".into());
+    Command::new(checker)
         .stdout(Stdio::null())
         .stderr(Stdio::null())
         .status()

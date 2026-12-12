@@ -1,0 +1,35 @@
+name: starr-keymapper
+arch: amd64
+platform: linux
+version: "${VERSION}"
+release: "${REVISION}"
+maintainer: "Starr Keymapper <96657015+leocallidus@users.noreply.github.com>"
+description: Keyboard and mouse controls for Android applications in DroidLoom
+homepage: https://leocallidus.github.io/starr-keymapper/
+license: GPL-3.0-or-later
+contents:
+  - src: ./usr
+    dst: /usr
+    type: tree
+overrides:
+  deb:
+    depends:
+      - droidloom-runtime
+      - droidloom-image
+      - libgtk-4-1 (>= 4.18)
+      - libgbm1
+      - libxkbcommon0
+      - fonts-noto-core
+      - fonts-noto-mono
+      - fontconfig
+  rpm:
+    depends:
+      - droidloom-runtime
+      - droidloom-image
+      - gtk4 >= 4.18
+      - mesa-libgbm
+      - libxkbcommon
+      - google-noto-sans-fonts
+      - google-noto-serif-fonts
+      - google-noto-sans-mono-fonts
+      - fontconfig

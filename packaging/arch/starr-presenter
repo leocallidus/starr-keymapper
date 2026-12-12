@@ -1,7 +1,8 @@
 #!/bin/sh
-if STARR_DROIDLOOM_VERSION=$(/usr/lib/starr-keymapper/check-droidloom); then
+here=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
+if STARR_DROIDLOOM_VERSION=$("$here/check-droidloom"); then
     export STARR_DROIDLOOM_VERSION
-    exec /usr/lib/starr-keymapper/droidloom-wayland "$@"
+    exec "$here/droidloom-wayland" "$@"
 fi
 case "${LANGUAGE:-${LC_ALL:-${LC_MESSAGES:-$LANG}}}" in
     ru*|RU*) echo 'Starr · Не удалось подтвердить совместимость DroidLoom. Включено штатное управление.' >&2 ;;

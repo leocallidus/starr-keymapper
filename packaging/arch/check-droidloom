@@ -1,18 +1,27 @@
 #!/bin/sh
-# Print the installed version only if the presenter can run on this pair.
-installed=$(/usr/bin/pacman -Q droidloom-runtime droidloom-image 2>/dev/null) || exit 1
-case "$installed" in
-    'droidloom-runtime 0.1.0-63
-droidloom-image 0.1.0-63')
-        version=0.1.0-63
-        manifest=/usr/share/starr-keymapper/droidloom-0.1.0-63.sha256
-        ;;
-    'droidloom-runtime 0.1.0-64
-droidloom-image 0.1.0-64')
-        version=0.1.0-64
-        manifest=/usr/share/starr-keymapper/droidloom.sha256
-        ;;
-    *) exit 1 ;;
-esac
-/usr/bin/sha256sum --check --status "$manifest" || exit 1
-printf '%s\n' "$version"
+# A package version alone cannot establish compatibility with the presenter.
+set -eu
+here=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
+data="$here/../../share/starr-keymapper"
+version_of() {
+    case "$manager" in
+      pacman) /usr/bin/pacman -Q "$1" | cut -d' ' -f2 ;;
+      dpkg) /usr/bin/dpkg-query -W -f='${db:Status-Status} ${Version}' "$1" | sed -n 's/^installed //p' ;;
+      rpm) /usr/bin/rpm -q --qf '%{VERSION}-%{RELEASE}' "$1" ;;
+    esac
+}
+for manager in pacman dpkg rpm; do
+    version=$(version_of droidloom-runtime 2>/dev/null) || continue
+    [ -n "$version" ] || continue
+    image=$(version_of droidloom-image 2>/dev/null) || exit 1
+    [ "$image" = "$version" ] || exit 1
+    case "$manager/$version" in
+        pacman/0.1.0-63) manifest="$data/droidloom-0.1.0-63.sha256" ;;
+        */0.1.0-64) manifest="$data/droidloom.sha256" ;;
+        *) exit 1 ;;
+    esac
+    /usr/bin/sha256sum --check --status "$manifest" || exit 1
+    printf '%s\n' "$version"
+    exit 0
+done
+exit 1

@@ -1,0 +1,40 @@
+name: Publish test builds
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        type: string
+        description: Draft tag vX.Y.Z-N-rc.K
+        required: true
+permissions:
+  contents: write
+concurrency: publish-starr
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - name: Verify the tested files and attach their sources
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.tag }}
+        run: |
+          set -euo pipefail
+          [[ $TAG =~ ^v([0-9]+\.[0-9]+\.[0-9]+-[1-9][0-9]*)-rc\.[1-9][0-9]*$ ]]
+          v=${BASH_REMATCH[1]}
+          dir="packaging/candidates/$TAG"
+          test "$(gh release view "$TAG" --json isDraft --jq .isDraft)" = true
+          git merge-base --is-ancestor "$TAG" HEAD
+          mkdir stage
+          gh release download "$TAG" --dir stage
+          test "$(find stage -type f | wc -l)" = 4
+          cp "$dir/SHA256SUMS" stage/
+          (cd stage; sha256sum --strict -c SHA256SUMS)
+          archive="starr-keymapper-$v-source.tar.gz"
+          git archive --format=tar.gz --prefix="starr-keymapper-$v/" -o "stage/$archive" "$TAG" Cargo.toml Cargo.lock crates integration assets/icons packaging LICENSE README.md README.en.md
+          (cd stage; sha256sum "$archive" >> SHA256SUMS)
+          gh release upload "$TAG" "stage/$archive" stage/SHA256SUMS
+          gh release edit "$TAG" --notes-file "$dir/notes.md" --prerelease --latest=false --draft=false

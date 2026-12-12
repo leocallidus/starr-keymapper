@@ -99,8 +99,24 @@ impl Overlay {
         [x, y]: [i32; 2],
         font_path: &str,
     ) -> Result<Self, String> {
-        let font = FontArc::try_from_vec(fs::read(font_path).map_err(|e| e.to_string())?)
+        let bytes = fs::read(font_path)
+            .or_else(|_| {
+                let name = font_path.rsplit('/').next().unwrap_or_default();
+                fs::read(format!("/usr/share/fonts/truetype/noto/{name}")).or_else(|_| {
+                    let pattern = match name {
+                        "NotoSans-Bold.ttf" => "Noto Sans:style=Bold",
+                        "NotoSansMono-Regular.ttf" => "Noto Sans Mono",
+                        "NotoSerif-Regular.ttf" => "Noto Serif",
+                        _ => "Noto Sans",
+                    };
+                    let fallback = std::process::Command::new("fc-match")
+                        .args(["-f", "%{file}", pattern])
+                        .output()?;
+                    fs::read(String::from_utf8_lossy(&fallback.stdout).trim())
+                })
+            })
             .map_err(|e| e.to_string())?;
+        let font = FontArc::try_from_vec(bytes).map_err(|e| e.to_string())?;
         let ratio = (2560.0 / f64::from(display[0].max(display[1]))).min(1.0);
         let resolution = display.map(|value| (f64::from(value) * ratio).round().max(1.0) as u32);
         let [w, h] = resolution.map(|n| n as i32);

@@ -1,0 +1,43 @@
+#!/bin/sh
+set -eu
+root=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
+base="$HOME/.local/share/starr-keymapper/appimage"
+unit="${XDG_CONFIG_HOME:-$HOME/.config}/systemd/user/droidloom.service.d"
+conf="$unit/78-starr-appimage.conf"
+marker='# Managed by Starr Keymapper AppImage'
+fail(){ echo "$*" >&2; exit 1; }
+check_owner(){
+    if [ -e "$conf" ] && [ "$(head -n 1 "$conf")" != "$marker" ]; then
+        fail "Existing drop-in belongs to another installation: $conf"
+    fi
+}
+case ${1-} in
+  --check) exec "$root/usr/lib/starr-keymapper/check-droidloom" ;;
+  --connect)
+    check_owner
+    [ ! -e /usr/lib/starr-keymapper/starr-presenter ] || fail 'Remove the system package first.'
+    "$root/usr/lib/starr-keymapper/check-droidloom" || fail 'Unsupported DroidLoom pair'
+    mkdir -p "$unit" "$base"
+    target=$(mktemp -d "$base/bundle.XXXXXX")
+    cp -R "$root/usr" "$target/"
+    ln -s "$target" "$target.next"
+    mv -Tf "$target.next" "$base/current"
+    tmp=$(mktemp "$unit/.starr.XXXXXX")
+    printf '%s\n' "$marker" '[Service]' 'ExecStart=' 'ExecStart="%h/.local/share/starr-keymapper/appimage/current/usr/lib/starr-keymapper/starr-presenter"' >"$tmp"
+    mv -f "$tmp" "$conf"
+    systemctl --user daemon-reload
+    echo 'Connected. Save your Android work, then run systemctl --user restart droidloom.service.'
+    ;;
+  --disconnect)
+    check_owner
+    if [ -f "$conf" ]; then rm -- "$conf"; fi
+    systemctl --user daemon-reload
+    if [ -L "$base/current" ]; then unlink "$base/current"; fi
+    for bundle in "$base"/bundle.??????; do
+        if [ -f "$bundle/usr/lib/starr-keymapper/starr-presenter" ]; then rm -rf -- "$bundle"; fi
+    done
+    echo 'Disconnected. Save your Android work, then run systemctl --user restart droidloom.service.'
+    ;;
+  *) export XDG_DATA_DIRS="$root/usr/share:${XDG_DATA_DIRS:-/usr/local/share:/usr/share}"
+     exec "$root/usr/bin/starr-keymapper" "$@" ;;
+esac
