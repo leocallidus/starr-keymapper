@@ -29,8 +29,8 @@ jobs:
             cd /home/builder/project/packaging/arch
             runuser -u builder -- env PKGDEST=/home/builder makepkg --nodeps --noconfirm
             cd /home/builder/project
-            runuser -u builder -- env PATH="/tools:$PATH" packaging/portable.sh /home/builder/*.pkg.tar.zst /tools/runtime-x86_64
-            cp /home/builder/*.{AppImage,deb,rpm,pkg.tar.zst} /out/
+            runuser -u builder -- env PATH="/tools:$PATH" packaging/portable.sh /home/builder/starr-keymapper-[0-9]*.pkg.tar.zst /tools/runtime-x86_64
+            cp /home/builder/*.{AppImage,deb,rpm} /home/builder/starr-keymapper-[0-9]*.pkg.tar.zst /out/
           '
           cd dist
           sha256sum * > SHA256SUMS

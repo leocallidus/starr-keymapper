@@ -1,10 +1,18 @@
 #!/usr/bin/env bash
 # Build the other formats from exactly the same tested payload as makepkg.
 set -euo pipefail
+if (( $# != 2 )); then
+  echo 'Expected one Arch package and one AppImage runtime' >&2
+  exit 2
+fi
 root=$(cd "$(dirname "$0")/.." && pwd)
 source_file=$(realpath "$1")
 out=$(dirname "$source_file")
 runtime=$(realpath "${2:?Pass path to AppImage runtime-x86_64}")
+if [[ $(od -An -tx1 -N4 "$runtime" | tr -d '[:space:]') != 7f454c46 ]]; then
+  echo 'Expected an ELF runtime' >&2
+  exit 2
+fi
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
 cd "$tmp"
