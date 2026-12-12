@@ -1,0 +1,33 @@
+starr_restart_commands() {
+  printf '%s\n' '  systemctl --user daemon-reload'
+  printf '%s\n' '  systemctl --user restart droidloom.service'
+}
+
+post_install() {
+  case "${LANGUAGE:-${LC_ALL:-${LC_MESSAGES:-$LANG}}}" in
+    ru*|RU*)
+      printf '%s\n' 'Starr Keymapper · Закройте окна Android и перезапустите пользовательский сервис DroidLoom.'
+      starr_restart_commands
+      printf '%s\n' 'В окне игры нажмите Ctrl+Shift+F9. Язык можно поменять в настройках Starr.'
+      printf '%s\n' 'На неподдерживаемой версии DroidLoom останется штатное управление.'
+      ;;
+    *)
+      printf '%s\n' 'Starr Keymapper · Close Android windows and restart your DroidLoom user service.'
+      starr_restart_commands
+      printf '%s\n' 'Press Ctrl+Shift+F9 in the game window. You can change the language in Starr settings.'
+      printf '%s\n' 'Unsupported DroidLoom versions keep the standard controls.'
+      ;;
+  esac
+}
+
+post_upgrade() {
+  post_install
+}
+
+post_remove() {
+  case "${LANGUAGE:-${LC_ALL:-${LC_MESSAGES:-$LANG}}}" in
+    ru*|RU*) printf '%s\n' 'Чтобы вернуть штатное управление DroidLoom, перезапустите пользовательский сервис.' ;;
+    *) printf '%s\n' 'Restart your user service to restore standard DroidLoom controls.' ;;
+  esac
+  starr_restart_commands
+}

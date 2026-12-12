@@ -1,0 +1,598 @@
+use std::collections::HashMap;
+
+use crate::{
+    geometry::Point,
+    mapper::{Contact, Edge, Nanos, Output, Role, Target},
+    profile::{Action, F8, LEFT, Physical, TAB},
+    profiles::{Element, ElementKind, Layout, Shape},
+};
+
+const PULSE: Nanos = 35_000_000;
+const SLOTS: [Role; 2] = [Role::Movement, Role::Attack];
+
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum Owner {
+    Native,
+    Blocked,
+    Mapped(usize, Action),
+}
+
+#[derive(Clone, Copy)]
+struct Touch {
+    slot: Role,
+    point: Point,
+}
+
+#[derive(Clone, Copy)]
+enum Gesture {
+    Moving(Touch),
+    Tap(Touch, Nanos),
+    Waiting,
+    TapOrAim(Nanos),
+    // Keep the last projected origin for this contact only. A complete
+    // visual occlusion must not move an in-flight throw to the fallback.
+    Aiming(Touch, Point),
+}
+
+impl Gesture {
+    fn touch(self) -> Option<Touch> {
+        match self {
+            Self::Moving(touch) | Self::Tap(touch, _) | Self::Aiming(touch, _) => Some(touch),
+            Self::Waiting | Self::TapOrAim(_) => None,
+        }
+    }
+
+    fn aiming(self) -> bool {
+        matches!(self, Self::Waiting | Self::TapOrAim(_) | Self::Aiming(..))
+    }
+}
+
+#[derive(Default)]
+pub struct MultiMapper {
+    target: Option<Target>,
+    linear_aim: bool,
+    elements: Vec<Element>,
+    index: HashMap<Physical, (usize, Action)>,
+    held: HashMap<Physical, Owner>,
+    // Ordered by the arriving Wayland edges, including aims waiting at neutral.
+    active: Vec<(usize, Gesture)>,
+    cursor: Option<Point>,
+    player: Option<Point>,
+    mouse_reserved: bool,
+    rejected: u64,
+}
+
+impl MultiMapper {
+    pub fn install(&mut self, layout: &Layout, out: &mut Vec<Output>) {
+        self.set_target(None, out);
+        self.linear_aim = layout.package != crate::GAME_PACKAGE;
+        self.elements = layout
+            .elements
+            .iter()
+            .filter(|e| e.enabled)
+            .cloned()
+            .collect();
+        self.index.clear();
+        for (i, element) in self.elements.iter().enumerate() {
+            for slot in element.shape.slots() {
+                if let Some(key) = element.shape.binding(*slot).and_then(|b| b.physical()) {
+                    self.index.insert(key, (i, *slot));
+                }
+            }
+        }
+    }
+
+    pub fn target(&self) -> Option<Target> {
+        self.target
+    }
+    pub fn rejected(&self) -> u64 {
+        self.rejected
+    }
+
+    pub fn contacts(&self) -> usize {
+        self.active
+            .iter()
+            .filter(|(_, g)| g.touch().is_some())
+            .count()
+    }
+
+    pub fn has_contacts(&self) -> bool {
+        self.active.iter().any(|(_, g)| g.touch().is_some())
+    }
+
+    pub fn set_target(&mut self, target: Option<Target>, out: &mut Vec<Output>) {
+        if self.target != target {
+            self.reset(out);
+            self.player = None;
+            self.target = target;
+        }
+    }
+
+    pub fn reset(&mut self, out: &mut Vec<Output>) {
+        if self.has_contacts() || self.mouse_reserved {
+            self.emit(Contact::Cancel, out);
+        }
+        self.mouse_reserved = false;
+        self.active.clear();
+        self.cursor = None;
+        for owner in self.held.values_mut() {
+            if matches!(owner, Owner::Mapped(..)) {
+                *owner = Owner::Blocked;
+            }
+        }
+    }
+
+    pub fn keyboard_enter(&mut self, held: impl IntoIterator<Item = Physical>) {
+        self.held.retain(|key, _| key.0 >= LEFT.0);
+        self.held
+            .extend(held.into_iter().map(|key| (key, Owner::Blocked)));
+    }
+
+    // The local editor claims only fresh presses. Existing owners keep the tail.
+    pub fn claim(&mut self, key: Physical, edge: Edge) -> bool {
+        if edge == Edge::Press && !self.held.contains_key(&key) {
+            self.held.insert(key, Owner::Blocked);
+            return true;
+        }
+        false
+    }
+
+    pub fn seen(&self, key: Physical) -> bool {
+        self.held.contains_key(&key)
+    }
+
+    pub fn toggle_press(&mut self, edge: Edge, eligible: bool, modified: bool) -> (bool, bool) {
+        if edge == Edge::Release {
+            return (self.held.remove(&F8) == Some(Owner::Blocked), false);
+        }
+        if let Some(owner) = self.held.get(&F8) {
+            return (*owner == Owner::Blocked, false);
+        }
+        if eligible && !modified && self.claim(F8, edge) {
+            return (true, true);
+        }
+        if edge == Edge::Press {
+            self.held.insert(F8, Owner::Native);
+        }
+        (false, false)
+    }
+
+    pub fn consume_click(&mut self) -> bool {
+        self.claim(LEFT, Edge::Press)
+    }
+
+    // A native click gets one of the two contacts. Retire held aim/tap-or-aim
+    // without confirming it, and keep an existing movement when possible.
+    pub fn begin_mouse(&mut self, out: &mut Vec<Output>) {
+        self.mouse_reserved = true;
+        if self.contacts() == SLOTS.len() {
+            self.cancel_and_restore(out);
+        } else {
+            self.cancel_aims(out);
+        }
+    }
+
+    pub fn end_mouse(&mut self) {
+        self.mouse_reserved = false;
+    }
+
+    fn emit(&self, contact: Contact, out: &mut Vec<Output>) {
+        if let Some(target) = self.target {
+            out.push(Output {
+                route: target.route,
+                contact,
+            });
+        }
+    }
+
+    fn position(&self, element: usize) -> Option<usize> {
+        self.active.iter().position(|(id, _)| *id == element)
+    }
+
+    fn slot(&self) -> Option<Role> {
+        if self.mouse_reserved && self.has_contacts() {
+            return None;
+        }
+        SLOTS.into_iter().find(|slot| {
+            self.active
+                .iter()
+                .all(|(_, g)| g.touch().is_none_or(|t| t.slot != *slot))
+        })
+    }
+
+    fn group_available(&self, element: usize) -> bool {
+        let Some(group) = &self.elements[element].group_id else {
+            return true;
+        };
+        !self
+            .active
+            .iter()
+            .any(|(i, _)| *i != element && self.elements[*i].group_id.as_ref() == Some(group))
+    }
+
+    pub fn deadline(&self) -> Option<Nanos> {
+        self.active
+            .iter()
+            .filter_map(|(_, g)| match g {
+                Gesture::Tap(_, deadline) | Gesture::TapOrAim(deadline) => Some(*deadline),
+                _ => None,
+            })
+            .min()
+    }
+
+    pub fn tick(&mut self, now: Nanos, out: &mut Vec<Output>) {
+        let mut i = 0;
+        let mut aim_started = false;
+        while i < self.active.len() {
+            match self.active[i].1 {
+                Gesture::Tap(touch, deadline) if now >= deadline => {
+                    self.active.remove(i);
+                    self.emit(Contact::Up(touch.slot, touch.point), out);
+                    continue;
+                }
+                Gesture::TapOrAim(deadline) if now >= deadline => {
+                    self.active[i].1 = Gesture::Waiting;
+                    aim_started = true;
+                }
+                _ => {}
+            }
+            i += 1;
+        }
+        if aim_started {
+            self.update_aims(out);
+        }
+    }
+
+    fn tap(&mut self, element: usize, now: Nanos, out: &mut Vec<Output>) -> bool {
+        let Some((target, slot)) = self
+            .target
+            .zip(self.slot().filter(|_| self.position(element).is_none()))
+        else {
+            return false;
+        };
+        let point = target.canvas.position(self.elements[element].shape.point());
+        self.active.push((
+            element,
+            Gesture::Tap(Touch { slot, point }, now.saturating_add(PULSE)),
+        ));
+        self.emit(Contact::Down(slot, point), out);
+        true
+    }
+
+    fn movement(&mut self, element: usize, out: &mut Vec<Output>) -> bool {
+        let Some(target) = self.target else {
+            return false;
+        };
+        let Shape::MoveStick { center, radius, .. } = self.elements[element].shape else {
+            return false;
+        };
+        let held = |action| {
+            self.elements[element]
+                .shape
+                .binding(action)
+                .and_then(|binding| binding.physical())
+                .and_then(|key| self.held.get(&key))
+                .is_some_and(|owner| *owner == Owner::Mapped(element, action)) as u8
+                as f64
+        };
+        let dx = held(Action::Right) - held(Action::Left);
+        let dy = held(Action::Down) - held(Action::Up);
+        let len = dx.hypot(dy);
+        let active = self.position(element);
+        if len == 0.0 {
+            if let Some(i) = active {
+                let (_, g) = self.active.remove(i);
+                let touch = g.touch().unwrap();
+                self.emit(Contact::Up(touch.slot, touch.point), out);
+            }
+            return true;
+        }
+        let center = target.canvas.position(center);
+        let r = radius * target.canvas.short();
+        let point = [center[0] + dx / len * r, center[1] + dy / len * r];
+        let slot = if let Some(i) = active {
+            let previous = self.active[i].1.touch().unwrap();
+            if previous.point == point {
+                return true;
+            }
+            self.active[i].1 = Gesture::Moving(Touch { point, ..previous });
+            previous.slot
+        } else {
+            let Some(slot) = self.slot().filter(|_| self.group_available(element)) else {
+                return false;
+            };
+            self.active
+                .push((element, Gesture::Moving(Touch { slot, point })));
+            self.emit(Contact::Down(slot, center), out);
+            slot
+        };
+        self.emit(Contact::Move(slot, point), out);
+        true
+    }
+
+    fn block(&mut self, element: usize) {
+        for owner in self.held.values_mut() {
+            if matches!(*owner, Owner::Mapped(id, _) if id == element) {
+                *owner = Owner::Blocked;
+            }
+        }
+    }
+
+    fn cancel_aims(&mut self, out: &mut Vec<Output>) {
+        if self
+            .active
+            .iter()
+            .any(|(_, g)| matches!(g, Gesture::Aiming(..)))
+        {
+            self.cancel_and_restore(out);
+        } else {
+            let mut i = 0;
+            while i < self.active.len() {
+                if self.active[i].1.aiming() {
+                    let (element, _) = self.active.remove(i);
+                    self.block(element);
+                } else {
+                    i += 1;
+                }
+            }
+        }
+    }
+
+    fn cancel_and_restore(&mut self, out: &mut Vec<Output>) {
+        self.emit(Contact::Cancel, out);
+        let mut active = std::mem::take(&mut self.active);
+        for (element, gesture) in &active {
+            if !matches!(gesture, Gesture::Moving(_)) {
+                self.block(*element);
+            }
+        }
+        active.retain(|(_, g)| matches!(g, Gesture::Moving(_)));
+        for (element, _) in active.drain(..) {
+            if !self.movement(element, out) {
+                self.block(element);
+            }
+        }
+    }
+
+    pub fn aiming(&self) -> bool {
+        self.active
+            .iter()
+            .any(|(_, g)| matches!(g, Gesture::Aiming(..) | Gesture::Waiting))
+    }
+
+    pub fn crossing_center(&self, cursor: Point) -> bool {
+        let Some(target) = self.target else {
+            return false;
+        };
+        self.active.iter().any(|(_, g)| {
+            let Gesture::Aiming(_, origin) = g else {
+                return false;
+            };
+            crate::aim::neutral(target.canvas, *origin, cursor)
+        })
+    }
+
+    // Android CANCEL retires the entire contact set. Keep ownership of held
+    // aim buttons on this route, but never turn a cancelled hold into a tap.
+    fn suspend_aims(&mut self, restore_movement: bool, out: &mut Vec<Output>) {
+        if self.has_contacts() {
+            self.emit(Contact::Cancel, out);
+        }
+        let mut previous = std::mem::take(&mut self.active);
+        for (element, gesture) in previous.drain(..) {
+            match gesture {
+                Gesture::Moving(_) if restore_movement => {
+                    if !self.movement(element, out) {
+                        self.block(element);
+                    }
+                }
+                Gesture::Aiming(..) | Gesture::Waiting => {
+                    self.active.push((element, Gesture::Waiting))
+                }
+                Gesture::TapOrAim(_) if restore_movement => self.active.push((element, gesture)),
+                _ => self.block(element),
+            }
+        }
+        if !restore_movement {
+            for owner in self.held.values_mut() {
+                if matches!(owner, Owner::Mapped(_, action) if *action != Action::Aim) {
+                    *owner = Owner::Blocked;
+                }
+            }
+        }
+    }
+
+    fn update_aims(&mut self, out: &mut Vec<Output>) {
+        let Some(target) = self.target else {
+            return;
+        };
+        let Some(cursor) = self.cursor else {
+            return;
+        };
+        let mut i = 0;
+        while i < self.active.len() {
+            let (element, gesture) = self.active[i];
+            i += 1;
+            if !matches!(gesture, Gesture::Waiting | Gesture::Aiming(..)) {
+                continue;
+            }
+            let shape = &self.elements[element].shape;
+            let (origin, radius, sensitivity) = shape.aim_geometry().unwrap();
+            let center = target.canvas.position(shape.point());
+            let origin = self.player.unwrap_or_else(|| match gesture {
+                Gesture::Aiming(_, previous) => previous,
+                _ => target.canvas.position(origin),
+            });
+            let project = if self.linear_aim {
+                crate::aim::linear
+            } else {
+                crate::aim::displacement
+            };
+            let Some([dx, dy]) = project(target.canvas, origin, cursor, radius, sensitivity) else {
+                if matches!(gesture, Gesture::Aiming(..)) {
+                    self.suspend_aims(true, out);
+                    return;
+                }
+                continue;
+            };
+            let point = [center[0] + dx, center[1] + dy];
+            let slot = if let Some(touch) = gesture.touch() {
+                if touch.point == point {
+                    self.active[i - 1].1 = Gesture::Aiming(touch, origin);
+                    continue;
+                }
+                touch.slot
+            } else if let Some(slot) = self.slot() {
+                self.emit(Contact::Down(slot, center), out);
+                slot
+            } else {
+                self.rejected += 1;
+                self.active.remove(i - 1);
+                self.block(element);
+                i -= 1;
+                continue;
+            };
+            self.active[i - 1].1 = Gesture::Aiming(Touch { point, slot }, origin);
+            self.emit(Contact::Move(slot, point), out);
+        }
+    }
+
+    pub fn player(&self) -> Option<Point> {
+        self.player
+    }
+
+    /// Reproject a held aim even when the pointer itself has not moved.
+    pub fn set_player(&mut self, point: Option<Point>, out: &mut Vec<Output>) {
+        self.sample(self.cursor, point, out);
+    }
+
+    pub fn cursor(&mut self, point: Option<Point>, out: &mut Vec<Output>) {
+        self.sample(point, self.player, out);
+    }
+
+    /// Apply both coordinates before generating any contact. A transient
+    /// projection of the new cursor against the previous frame could cancel
+    /// the gesture or commit a throw at the wrong distance.
+    pub fn sample(&mut self, point: Option<Point>, player: Option<Point>, out: &mut Vec<Output>) {
+        let Some(target) = self.target else {
+            return;
+        };
+        let next = point.filter(|p| target.canvas.normalize(*p).is_some());
+        let player = player.filter(|p| target.canvas.normalize(*p).is_some());
+        if self.cursor == next && self.player == player {
+            return;
+        }
+        self.player = player;
+        if self.cursor.is_some() && next.is_none() && !self.mouse_reserved {
+            self.suspend_aims(false, out);
+            self.cursor = None;
+            return;
+        }
+        self.cursor = next;
+        self.update_aims(out);
+    }
+
+    pub fn button(
+        &mut self,
+        key: Physical,
+        edge: Edge,
+        now: Nanos,
+        modified: bool,
+        native_touch: bool,
+        out: &mut Vec<Output>,
+    ) -> bool {
+        self.tick(now, out);
+        if edge == Edge::Release {
+            let Some(owner) = self.held.remove(&key) else {
+                return self.target.is_some();
+            };
+            if let Owner::Mapped(element, action) = owner {
+                match action {
+                    Action::Aim => {
+                        if let Some(i) = self.position(element) {
+                            let (_, gesture) = self.active.remove(i);
+                            match gesture {
+                                Gesture::Aiming(touch, _) => {
+                                    self.emit(Contact::Move(touch.slot, touch.point), out);
+                                    self.emit(Contact::Up(touch.slot, touch.point), out);
+                                }
+                                Gesture::TapOrAim(_) => {
+                                    if !self.tap(element, now, out) {
+                                        self.rejected += 1;
+                                    }
+                                }
+                                Gesture::Waiting | Gesture::Tap(..) => {}
+                                Gesture::Moving(_) => unreachable!(),
+                            }
+                        }
+                    }
+                    Action::Quick => {}
+                    _ => {
+                        if !self.movement(element, out) {
+                            self.block(element);
+                        }
+                    }
+                }
+            }
+            return owner != Owner::Native;
+        }
+        if let Some(owner) = self.held.get(&key) {
+            return *owner != Owner::Native;
+        }
+        if edge == Edge::Repeat {
+            return self.target.is_some();
+        }
+        let mut owner = Owner::Native;
+        if self.target.is_some() && !modified {
+            if key == TAB && self.active.iter().any(|(_, g)| g.aiming()) {
+                self.cancel_aims(out);
+                owner = Owner::Blocked;
+            } else if let Some((element, action)) = self.index.get(&key).copied() {
+                owner = Owner::Blocked;
+                let kind = self.elements[element].shape.kind();
+                if !native_touch
+                    && (!self.mouse_reserved || kind == ElementKind::Move)
+                    && self.group_available(element)
+                {
+                    self.held.insert(key, Owner::Mapped(element, action));
+                    let admitted = match kind {
+                        ElementKind::Move => self.movement(element, out),
+                        ElementKind::Tap => self.tap(element, now, out),
+                        ElementKind::TapAim => {
+                            let Shape::TapAim { hold_ms, .. } = self.elements[element].shape else {
+                                unreachable!()
+                            };
+                            if self.position(element).is_none() {
+                                self.active.push((
+                                    element,
+                                    Gesture::TapOrAim(
+                                        now.saturating_add(u64::from(hold_ms) * 1_000_000),
+                                    ),
+                                ));
+                                true
+                            } else {
+                                false
+                            }
+                        }
+                        ElementKind::Aim => {
+                            if self.cursor.is_some() && self.position(element).is_none() {
+                                self.active.push((element, Gesture::Waiting));
+                                self.update_aims(out);
+                                return true;
+                            }
+                            false
+                        }
+                    };
+                    if admitted {
+                        owner = Owner::Mapped(element, action);
+                    }
+                }
+                if owner == Owner::Blocked {
+                    self.rejected += 1;
+                }
+            }
+        }
+        self.held.insert(key, owner);
+        owner != Owner::Native
+    }
+}

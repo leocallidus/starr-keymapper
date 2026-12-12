@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Starr Keymapper
+Comment=Keyboard and mouse controls for apps in DroidLoom
+Comment[ru]=Управление приложениями в DroidLoom
+Exec=starr-keymapper
+Icon=org.starrkeymapper.Settings
+Terminal=false
+StartupNotify=true
+Categories=Settings;

@@ -1,0 +1,10 @@
+#!/bin/sh
+if STARR_DROIDLOOM_VERSION=$(/usr/lib/starr-keymapper/check-droidloom); then
+    export STARR_DROIDLOOM_VERSION
+    exec /usr/lib/starr-keymapper/droidloom-wayland "$@"
+fi
+case "${LANGUAGE:-${LC_ALL:-${LC_MESSAGES:-$LANG}}}" in
+    ru*|RU*) echo 'Starr · Не удалось подтвердить совместимость DroidLoom. Включено штатное управление.' >&2 ;;
+    *) echo 'Starr · Could not verify DroidLoom compatibility. Using standard controls.' >&2 ;;
+esac
+exec /usr/bin/droidloom-wayland "$@"

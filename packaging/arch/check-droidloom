@@ -1,0 +1,18 @@
+#!/bin/sh
+# Print the installed version only if the presenter can run on this pair.
+installed=$(/usr/bin/pacman -Q droidloom-runtime droidloom-image 2>/dev/null) || exit 1
+case "$installed" in
+    'droidloom-runtime 0.1.0-63
+droidloom-image 0.1.0-63')
+        version=0.1.0-63
+        manifest=/usr/share/starr-keymapper/droidloom-0.1.0-63.sha256
+        ;;
+    'droidloom-runtime 0.1.0-64
+droidloom-image 0.1.0-64')
+        version=0.1.0-64
+        manifest=/usr/share/starr-keymapper/droidloom.sha256
+        ;;
+    *) exit 1 ;;
+esac
+/usr/bin/sha256sum --check --status "$manifest" || exit 1
+printf '%s\n' "$version"

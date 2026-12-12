@@ -1,0 +1,1530 @@
+diff --git a/Cargo.lock b/Cargo.lock
+index d43cf5c..13caf7f 100644
+--- a/Cargo.lock
++++ b/Cargo.lock
+@@ -18,6 +18,57 @@ version = "0.1.10"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+ checksum = "366ffbaa4442f4684d91e2cd7c5ea7c4ed8add41959a31447066e279e432b618"
+ 
++[[package]]
++name = "accesskit"
++version = "0.24.1"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "d3b7f7f85a7e5f68090000ed7622545829afd484d210358702ae4cb97dd0c320"
++dependencies = [
++ "uuid",
++]
++
++[[package]]
++name = "accesskit_atspi_common"
++version = "0.19.1"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "023da0e5097f46df7092d5280b02efb9bbf8d93298daeced42652463e357d636"
++dependencies = [
++ "accesskit",
++ "accesskit_consumer",
++ "atspi-common",
++ "phf",
++ "serde",
++ "zvariant",
++]
++
++[[package]]
++name = "accesskit_consumer"
++version = "0.38.0"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "5d10a236f96f87d70732e44520046785431ef01d5bcd6b041317bfadd2f88245"
++dependencies = [
++ "accesskit",
++ "hashbrown 0.16.1",
++]
++
++[[package]]
++name = "accesskit_unix"
++version = "0.22.1"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "03e156ed3802e35eefe894ef2671bc6c889303d8a7e110b5e1b48f504b91362f"
++dependencies = [
++ "accesskit",
++ "accesskit_atspi_common",
++ "async-channel",
++ "async-executor",
++ "async-task",
++ "atspi",
++ "futures-lite",
++ "futures-util",
++ "serde",
++ "zbus",
++]
++
+ [[package]]
+ name = "adler2"
+ version = "2.0.1"
+@@ -232,12 +283,55 @@ version = "1.1.2"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+ checksum = "1505bd5d3d116872e7271a6d4e16d81d0c8570876c8de68093a09ac269d8aac0"
+ 
++[[package]]
++name = "atspi"
++version = "0.29.0"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "c77886257be21c9cd89a4ae7e64860c6f0eefca799bb79127913052bd0eefb3d"
++dependencies = [
++ "atspi-common",
++ "atspi-proxies",
++]
++
++[[package]]
++name = "atspi-common"
++version = "0.13.0"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "20c5617155740c98003016429ad13fe43ce7a77b007479350a9f8bf95a29f63d"
++dependencies = [
++ "enumflags2",
++ "serde",
++ "static_assertions",
++ "zbus",
++ "zbus-lockstep",
++ "zbus-lockstep-macros",
++ "zbus_names",
++ "zvariant",
++]
++
++[[package]]
++name = "atspi-proxies"
++version = "0.13.0"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "2230e48787ed3eb4088996eab66a32ca20c0b67bbd4fd6cdfe79f04f1f04c9fc"
++dependencies = [
++ "atspi-common",
++ "serde",
++ "zbus",
++]
++
+ [[package]]
+ name = "autocfg"
+ version = "1.5.1"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+ checksum = "f2032f911046de80f0a198e0901378627c33f59ea0ac00e363d481118bd70a53"
+ 
++[[package]]
++name = "base64"
++version = "0.22.1"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "72b3254f16251a8381aa12e40e3c4d2f0199f8c6508fbecb9d91f575e0fbb8c6"
++
+ [[package]]
+ name = "bitflags"
+ version = "2.13.1"
+@@ -681,7 +775,7 @@ version = "0.1.0"
+ dependencies = [
+  "clap",
+  "droidloom-contracts",
+- "quick-xml",
++ "quick-xml 0.39.4",
+  "serde_json",
+  "tempfile",
+ ]
+@@ -916,6 +1010,9 @@ dependencies = [
+ name = "droidloom-wayland"
+ version = "0.1.0"
+ dependencies = [
++ "ab_glyph",
++ "accesskit",
++ "accesskit_unix",
+  "ash",
+  "async-channel",
+  "async-io",
+@@ -937,15 +1034,19 @@ dependencies = [
+  "sctk-adwaita",
+  "serde",
+  "serde_json",
++ "sha2",
+  "smithay-client-toolkit",
++ "starr-core",
+  "tempfile",
+  "thiserror",
++ "tiny-skia",
+  "url",
+  "wayland-client",
+  "wayland-protocols",
+  "wayland-protocols-wlr",
+  "wayland-scanner",
+  "wayland-server",
++ "xkbcommon",
+  "zbus",
+ ]
+ 
+@@ -1045,6 +1146,12 @@ dependencies = [
+  "miniz_oxide",
+ ]
+ 
++[[package]]
++name = "foldhash"
++version = "0.2.0"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "77ce24cb58228fbb8aa041425bb1050850ac19177686ea6e0f41a70416f56fdb"
++
+ [[package]]
+ name = "form_urlencoded"
+ version = "1.2.2"
+@@ -1079,6 +1186,17 @@ dependencies = [
+  "pin-project-lite",
+ ]
+ 
++[[package]]
++name = "futures-macro"
++version = "0.3.33"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "2d6d3cde68c518367be28956066ddfef33813991b77a55005a69dae04bf3b10b"
++dependencies = [
++ "proc-macro2",
++ "quote",
++ "syn 2.0.119",
++]
++
+ [[package]]
+ name = "futures-task"
+ version = "0.3.33"
+@@ -1092,6 +1210,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
+ checksum = "a77a90a256fce34da66415271e30f94ee91c57b04b8a2c042d9cf3220179deaa"
+ dependencies = [
+  "futures-core",
++ "futures-macro",
+  "futures-task",
+  "pin-project-lite",
+  "slab",
+@@ -1142,6 +1261,15 @@ dependencies = [
+  "r-efi",
+ ]
+ 
++[[package]]
++name = "hashbrown"
++version = "0.16.1"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "841d1cc9bed7f9236f321df977030373f4a4163ae1a7dbfe1a51a2c1a51d9100"
++dependencies = [
++ "foldhash",
++]
++
+ [[package]]
+ name = "hashbrown"
+ version = "0.17.1"
+@@ -1275,7 +1403,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
+ checksum = "d466e9454f08e4a911e14806c24e16fba1b4c121d1ea474396f396069cf949d9"
+ dependencies = [
+  "equivalent",
+- "hashbrown",
++ "hashbrown 0.17.1",
+ ]
+ 
+ [[package]]
+@@ -1424,6 +1552,49 @@ version = "2.3.2"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+ checksum = "9b4f627cb1b25917193a259e49bdad08f671f8d9708acfd5fe0a8c1455d87220"
+ 
++[[package]]
++name = "phf"
++version = "0.13.1"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "c1562dc717473dbaa4c1f85a36410e03c047b2e7df7f45ee938fbef64ae7fadf"
++dependencies = [
++ "phf_macros",
++ "phf_shared",
++ "serde",
++]
++
++[[package]]
++name = "phf_generator"
++version = "0.13.1"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "135ace3a761e564ec88c03a77317a7c6b80bb7f7135ef2544dbe054243b89737"
++dependencies = [
++ "fastrand",
++ "phf_shared",
++]
++
++[[package]]
++name = "phf_macros"
++version = "0.13.1"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "812f032b54b1e759ccd5f8b6677695d5268c588701effba24601f6932f8269ef"
++dependencies = [
++ "phf_generator",
++ "phf_shared",
++ "proc-macro2",
++ "quote",
++ "syn 2.0.119",
++]
++
++[[package]]
++name = "phf_shared"
++version = "0.13.1"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "e57fef6bc5981e38c2ce2d63bfa546861309f875b8a75f092d1d54ae2d64f266"
++dependencies = [
++ "siphasher",
++]
++
+ [[package]]
+ name = "pin-project-lite"
+ version = "0.2.17"
+@@ -1488,6 +1659,16 @@ dependencies = [
+  "unicode-ident",
+ ]
+ 
++[[package]]
++name = "quick-xml"
++version = "0.38.4"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "b66c2058c55a409d601666cffe35f04333cf1013010882cec174a7467cd4e21c"
++dependencies = [
++ "memchr",
++ "serde",
++]
++
+ [[package]]
+ name = "quick-xml"
+ version = "0.39.4"
+@@ -1659,6 +1840,12 @@ version = "0.3.9"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+ checksum = "703d5c7ef118737c72f1af64ad2f6f8c5e1921f818cdcb97b8fe6fc69bf66214"
+ 
++[[package]]
++name = "siphasher"
++version = "1.0.4"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "33f4fe9184a62d842c9ef383018f3306d8ba224fd9d836f56d7288308847c256"
++
+ [[package]]
+ name = "slab"
+ version = "0.4.12"
+@@ -1705,6 +1892,23 @@ version = "1.2.1"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+ checksum = "6ce2be8dc25455e1f91df71bfa12ad37d7af1092ae736f3a6cd0e37bc7810596"
+ 
++[[package]]
++name = "starr-core"
++version = "0.1.0"
++dependencies = [
++ "base64",
++ "libc",
++ "serde",
++ "serde_json",
++ "tempfile",
++]
++
++[[package]]
++name = "static_assertions"
++version = "1.1.0"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "a2eb9349b6444b326872e140eb1cf5e7c522154d69e7a0ffb0fb81c06b37543f"
++
+ [[package]]
+ name = "strict-num"
+ version = "0.1.1"
+@@ -2102,7 +2306,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
+ checksum = "9c324a910fd86ebdc364a3e61ec1f11737d3b1d6c273c0239ee8ff4bc0d24b4a"
+ dependencies = [
+  "proc-macro2",
+- "quick-xml",
++ "quick-xml 0.39.4",
+  "quote",
+ ]
+ 
+@@ -2319,6 +2523,30 @@ dependencies = [
+  "zvariant",
+ ]
+ 
++[[package]]
++name = "zbus-lockstep"
++version = "0.5.2"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "6998de05217a084b7578728a9443d04ea4cd80f2a0839b8d78770b76ccd45863"
++dependencies = [
++ "zbus_xml",
++ "zvariant",
++]
++
++[[package]]
++name = "zbus-lockstep-macros"
++version = "0.5.2"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "10da05367f3a7b7553c8cdf8fa91aee6b64afebe32b51c95177957efc47ca3a0"
++dependencies = [
++ "proc-macro2",
++ "quote",
++ "syn 2.0.119",
++ "zbus-lockstep",
++ "zbus_xml",
++ "zvariant",
++]
++
+ [[package]]
+ name = "zbus_macros"
+ version = "5.18.0"
+@@ -2345,6 +2573,18 @@ dependencies = [
+  "zvariant",
+ ]
+ 
++[[package]]
++name = "zbus_xml"
++version = "5.1.0"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "441a0064125265655bccc3a6af6bef56814d9277ac83fce48b1cd7e160b80eac"
++dependencies = [
++ "quick-xml 0.38.4",
++ "serde",
++ "zbus_names",
++ "zvariant",
++]
++
+ [[package]]
+ name = "zerofrom"
+ version = "0.1.7"
+diff --git a/graphics/droidloom-wayland/Cargo.toml b/graphics/droidloom-wayland/Cargo.toml
+index 03401d7..3c6b886 100644
+--- a/graphics/droidloom-wayland/Cargo.toml
++++ b/graphics/droidloom-wayland/Cargo.toml
+@@ -7,7 +7,17 @@ rust-version = "1.87"
+ license.workspace = true
+ repository.workspace = true
+ 
++[features]
++starr-probe = ["starr-core/probe"]
++
+ [dependencies]
++ab_glyph = "0.2.32"
++tiny-skia = { version = "0.12.0", default-features = false, features = ["std", "simd"] }
++starr-core = { path = "../../starr-core" }
++sha2 = "0.10.9"
++xkbcommon = "0.8.0"
++accesskit = "0.24.1"
++accesskit_unix = "0.22.0"
+ droidloom-timing = { path = "../../runtime/droidloom-timing" }
+ droidloom-contracts = { path = "../../runtime/droidloom-contracts" }
+ droidloom-cpu-placement = { path = "../../runtime/droidloom-cpu-placement" }
+diff --git a/graphics/droidloom-wayland/src/frame_timeline_test.rs b/graphics/droidloom-wayland/src/frame_timeline_test.rs
+index 404add7..03e3199 100644
+--- a/graphics/droidloom-wayland/src/frame_timeline_test.rs
++++ b/graphics/droidloom-wayland/src/frame_timeline_test.rs
+@@ -297,6 +297,7 @@ fn scene_and_composed_feedback_share_idempotent_teardown_accounting() {
+     let mut scenes = vec![SceneFeedback {
+         proxy: fixture.feedback[0].clone(),
+         scene: 77,
++        starr_content: false,
+         lane_frames: Vec::new(),
+         configure_serial: 8,
+         grant: Some(scene),
+diff --git a/graphics/droidloom-wayland/src/input.rs b/graphics/droidloom-wayland/src/input.rs
+index 349d120..c837fe5 100644
+--- a/graphics/droidloom-wayland/src/input.rs
++++ b/graphics/droidloom-wayland/src/input.rs
+@@ -115,6 +115,72 @@ impl DirectInput {
+         self.enqueue_with(record, Some(duplicate))
+     }
+ 
++    /// Starr never admits a touch into a pending presenter queue. Once the
++    /// kernel accepts a record it is ordered before the next record or EOF.
++    pub fn starr_send(&mut self, route: Route, time: u64, event: InputEvent) -> Result<(), String> {
++        self.starr_send_scaled(route, (1, 1), time, event)
++    }
++
++    pub fn starr_send_scaled(
++        &mut self,
++        route: Route,
++        scale: (u32, u32),
++        time: u64,
++        event: InputEvent,
++    ) -> Result<(), String> {
++        self.starr_immediate()?;
++        if let InputEvent::Touch {
++            action, pointer_id, ..
++        } = event
++            && matches!(action, TouchAction::Motion | TouchAction::Up)
++            && !self
++                .pointers
++                .get(&(route.display, pointer_id))
++                .is_some_and(|(_, original)| *original == route)
++        {
++            return self.fail("Starr contact lost its original route");
++        }
++        self.send(route, scale, 0, time, event)?;
++        self.starr_immediate()
++    }
++
++    pub fn starr_generation(&self) -> Option<u64> {
++        self.socket.as_ref().map(|_| self.generation)
++    }
++
++    pub fn starr_cancel(&mut self, route: Route, time: u64) -> Result<(), String> {
++        self.starr_immediate()?;
++        if let Some(id) = self
++            .pointers
++            .values()
++            .find_map(|(id, owner)| (*owner == route).then_some(*id))
++        {
++            let record = encode_touch(
++                route.display,
++                route.task,
++                time,
++                TouchAction::Cancel as u8,
++                id,
++                0,
++                0,
++                0,
++                route.incarnation,
++            )
++            .map_err(|error| error.to_string())?;
++            self.enqueue(record)?;
++            self.pointers.retain(|_, (_, owner)| *owner != route);
++        }
++        self.starr_immediate()
++    }
++
++    fn starr_immediate(&mut self) -> Result<(), String> {
++        self.flush()?;
++        if self.socket.is_none() || !self.queue.is_empty() {
++            return self.fail("Starr contact cannot be sent immediately; retiring input");
++        }
++        Ok(())
++    }
++
+     pub fn disconnect(&mut self) {
+         self.socket = None; // EOF makes InputFlinger cancel held input.
+         self.queue.clear();
+@@ -271,6 +337,16 @@ impl DirectInput {
+                 vertical_fixed,
+                 horizontal_fixed,
+             } => {
++                // This Android image rewrites injected mouse and touchscreen
++                // events to the same device per display. A scroll can replace
++                // the held gesture's down time and make even CANCEL invalid.
++                if self
++                    .pointers
++                    .keys()
++                    .any(|(display, _)| *display == route.display)
++                {
++                    return Ok(());
++                }
+                 let (x, y) = match (
+                     scale_fixed(x_fixed, scale.0, scale.1),
+                     scale_fixed(y_fixed, scale.0, scale.1),
+@@ -437,6 +513,53 @@ mod tests {
+         );
+     }
+ 
++    #[test]
++    fn starr_backpressure_drops_all_unsent_transitions_and_disconnects() {
++        let (mut input, receiver) = connected();
++        small_send_buffer(&input);
++        let id = u32::MAX - 1;
++        input
++            .starr_send(route(), 1, touch(id, TouchAction::Down))
++            .unwrap();
++        assert_eq!(sample(&receiver).action, TouchAction::Down as u8);
++        for serial in 2..80 {
++            input.send(route(), (1, 1), serial, serial, key()).unwrap();
++        }
++        assert!(!input.queue.is_empty());
++        assert!(
++            input
++                .starr_send(route(), 100, touch(id, TouchAction::Up))
++                .is_err()
++        );
++        assert!(input.fd().is_none() && input.pointers.is_empty() && input.queue.is_empty());
++        while let Ok(record) = receiver.receive_record() {
++            assert!(matches!(decode(&record.bytes), Ok(Record::Input(event))
++                if matches!(event.payload, Payload::Key { .. })));
++        }
++    }
++
++    #[test]
++    fn starr_cancel_keeps_original_incarnation_even_on_shared_display() {
++        let (mut input, receiver) = connected();
++        let other = Route {
++            task: 88,
++            incarnation: 9,
++            ..route()
++        };
++        input
++            .starr_send(route(), 1, touch(1, TouchAction::Down))
++            .unwrap();
++        input
++            .starr_send(other, 2, touch(2, TouchAction::Down))
++            .unwrap();
++        sample(&receiver);
++        sample(&receiver);
++        input.starr_cancel(route(), 3).unwrap();
++        let cancel = sample(&receiver);
++        assert_eq!((cancel.task, cancel.incarnation), (42, 7));
++        assert_eq!(input.pointers.len(), 1);
++    }
++
+     #[test]
+     fn handoff_transfers_the_writer_and_does_not_retain_a_composer_duplicate() {
+         let (composer, host) = SeqPacket::pair().unwrap();
+@@ -574,6 +697,66 @@ mod tests {
+         );
+     }
+ 
++    #[test]
++    fn scroll_is_skipped_during_touch_only_on_the_same_display() {
++        let (mut input, receiver) = connected();
++        receiver.set_nonblocking(true).unwrap();
++        let owner = route();
++        let neighbor = Route {
++            task: 43,
++            incarnation: 8,
++            ..owner
++        };
++        let other_display = Route {
++            display: owner.display + 1,
++            ..neighbor
++        };
++        let scroll = InputEvent::Scroll {
++            x_fixed: 0,
++            y_fixed: 0,
++            vertical_fixed: 1 << 16,
++            horizontal_fixed: 0,
++        };
++        let mouse = u32::MAX;
++        let movement = u32::MAX - 1;
++        input
++            .send(owner, (1, 1), 0, 100, touch(mouse, TouchAction::Down))
++            .unwrap();
++        input
++            .send(owner, (1, 1), 0, 101, touch(movement, TouchAction::Down))
++            .unwrap();
++        input.send(neighbor, (1, 1), 0, 102, scroll).unwrap();
++        input.send(other_display, (1, 1), 0, 103, scroll).unwrap();
++        input
++            .send(owner, (1, 1), 0, 104, touch(mouse, TouchAction::Up))
++            .unwrap();
++        input.send(owner, (1, 1), 0, 105, scroll).unwrap();
++        input
++            .send(owner, (1, 1), 0, 106, touch(movement, TouchAction::Up))
++            .unwrap();
++        input.send(neighbor, (1, 1), 0, 107, scroll).unwrap();
++
++        assert_eq!(sample(&receiver).timestamp, 100);
++        assert_eq!(sample(&receiver).timestamp, 101);
++        let parallel = sample(&receiver);
++        assert_eq!(
++            (u32::try_from(parallel.display).unwrap(), parallel.timestamp),
++            (other_display.display, 103)
++        );
++        assert!(matches!(parallel.payload, Payload::Scroll { .. }));
++        assert_eq!(sample(&receiver).timestamp, 104);
++        assert_eq!(sample(&receiver).timestamp, 106);
++        let resumed = sample(&receiver);
++        assert_eq!(
++            (u32::try_from(resumed.display).unwrap(), resumed.timestamp),
++            (owner.display, 107)
++        );
++        assert!(matches!(resumed.payload, Payload::Scroll { .. }));
++        assert!(
++            matches!(receiver.receive_record(), Err(IpcError::Io(e)) if e.kind() == std::io::ErrorKind::WouldBlock)
++        );
++    }
++
+     #[test]
+     fn fractional_scale_pointer_ids_and_original_incarnations_survive_focus_changes() {
+         let (mut input, receiver) = connected();
+diff --git a/graphics/droidloom-wayland/src/layers.rs b/graphics/droidloom-wayland/src/layers.rs
+--- a/graphics/droidloom-wayland/src/layers.rs
++++ b/graphics/droidloom-wayland/src/layers.rs
+@@ -1,5 +1,7 @@
+ //! Direct Android layers on synchronized Wayland subsurfaces. No pixel copies
+ //! or rendering occur here. The SHM buffers represent constant colors.
++#[path = "starr_ring.rs"]
++pub(super) mod starr_ring;
+ use super::*;
+ use droidloom_denial_ipc::SeqPacket;
+ use droidloom_surface_bridge::lane;
+@@ -38,7 +40,9 @@
+     buffer: Option<wl_buffer::WlBuffer>,
+     lanes: Vec<Lane>,
+     ticket: Option<u64>,
+-    /// The DMA-BUF planes, kept only when the fences ride on them.
++    starr_mapping: Option<Option<starr_ring::Mapping>>,
++    starr_frame: Option<u64>,
++    /// Planes for implicit sync or the game window's foot-ring tracker.
+     planes: Vec<OwnedFd>,
+ }
+ 
+@@ -173,6 +177,71 @@
+         Ok(())
+     }
+ 
++    fn project(
++        &self,
++        geometry: Geometry,
++        zoom: starr_core::viewport::Zoom,
++        logical: [u32; 2],
++        compositor: &smithay_client_toolkit::compositor::CompositorState,
++    ) -> Result<(), PresenterError> {
++        let (destination, source, alpha) = if zoom.magnified() {
++            if let Some((destination, crop)) = zoom.clip_layer(geometry.destination, logical) {
++                let mut source = [0.0; 4];
++                for axis in 0..2 {
++                    let start = f64::from(geometry.source[axis]);
++                    let span = f64::from(geometry.source[axis + 2]);
++                    // Wayland uses 24.8 for source. Round inwards, keeping an
++                    // already-valid source rectangle within the original buffer.
++                    let first = (start + crop.origin[axis] * span).ceil();
++                    let end = (start + (crop.origin[axis] + crop.size[axis]) * span)
++                        .floor()
++                        .min(start + span);
++                    if end <= first {
++                        self.project_hidden(geometry);
++                        return Ok(());
++                    }
++                    source[axis] = first / 256.0;
++                    source[axis + 2] = (end - first) / 256.0;
++                }
++                (destination, source, geometry.alpha)
++            } else {
++                self.project_hidden(geometry);
++                return Ok(());
++            }
++        } else {
++            (
++                geometry.destination,
++                geometry.source.map(|x| f64::from(x) / 256.0),
++                geometry.alpha,
++            )
++        };
++        let [dx, dy, dw, dh] = destination;
++        let [sx, sy, sw, sh] = source;
++        self.role.set_position(dx, dy);
++        self.viewport.set_destination(dw, dh);
++        self.viewport.set_source(sx, sy, sw, sh);
++        self.alpha.set_multiplier(alpha);
++        if geometry.opaque {
++            let region = Region::new(compositor)?;
++            region.add(0, 0, dw, dh);
++            self.surface.set_opaque_region(Some(region.wl_region()));
++        } else {
++            self.surface.set_opaque_region(None);
++        }
++        Ok(())
++    }
++
++    fn project_hidden(&self, geometry: Geometry) {
++        // Keep the buffer and its synchronization attached. Only its
++        // presentation changes as the editor pans back into this layer.
++        let [sx, sy, sw, sh] = geometry.source.map(|x| f64::from(x) / 256.0);
++        self.role.set_position(0, 0);
++        self.viewport.set_destination(1, 1);
++        self.viewport.set_source(sx, sy, sw, sh);
++        self.alpha.set_multiplier(0);
++        self.surface.set_opaque_region(None);
++    }
++
+     /// Show `clear`, a transparent pixel, instead of unmapping: a compositor
+     /// may show a newly mapped surface's first buffer a frame late, and an
+     /// empty full-window layer reads as a black flash.
+@@ -657,6 +726,33 @@
+     Rejected,
+ }
+ impl Stream {
++    pub(super) fn top_surface(&self) -> Option<&wl_surface::WlSurface> {
++        if !self.active {
++            return None;
++        }
++        self.last_layers
++            .iter()
++            .rev()
++            .find_map(|layer| self.views.get(&layer.id).map(|view| &view.surface))
++    }
++
++    pub(super) fn project_editor(
++        &self,
++        zoom: starr_core::viewport::Zoom,
++        logical: [u32; 2],
++        compositor: &smithay_client_toolkit::compositor::CompositorState,
++    ) -> Result<(), PresenterError> {
++        if self.active {
++            for view in self.views.values() {
++                if let Some(geometry) = view.geometry {
++                    view.project(geometry, zoom, logical, compositor)?;
++                    view.surface.commit();
++                }
++            }
++        }
++        Ok(())
++    }
++
+     /// A frame grant this stream's task was offered: the vsync of every app
+     /// that draws on a lane of it, and of none that has stopped, so a lane's
+     /// socket holds few of them however long its app does not read. One an
+@@ -705,6 +801,7 @@
+ }
+ 
+ pub(super) struct Stream {
++    starr_game: bool,
+     requests: SeqPacket,
+     events: SeqPacket,
+     buffers: BTreeMap<u64, Source>,
+@@ -1311,6 +1408,7 @@
+         // Releases are bounded by MAX_BUFFERS, far below the socket send queue.
+         events.set_nonblocking(true)?;
+         task.layers = Some(Stream {
++            starr_game: task.package == starr_core::GAME_PACKAGE,
+             requests,
+             events,
+             buffers: BTreeMap::new(),
+@@ -1818,14 +1916,17 @@
+             metadata.fourcc,
+             zwp_linux_buffer_params_v1::Flags::empty(),
+         );
++        let keep_plane = stream.starr_game && starr_ring::supported(&metadata);
+         stream.buffers.insert(
+             id,
+             Source {
++                starr_mapping: None,
++                starr_frame: None,
+                 metadata,
+                 buffer: None,
+                 lanes: vec![timeline],
+                 ticket: None,
+-                planes: if self.sync_manager.is_none() {
++                planes: if self.sync_manager.is_none() || keep_plane {
+                     fds
+                 } else {
+                     Vec::new()
+@@ -2517,20 +2618,32 @@
+         // commit solely for timing, and bound callbacks independently of credits.
+         // A scene with lane frames is observed too: their apps are told when
+         // the display showed them.
++        let starr_content = self.starr.tracks_fps(&task.package)
++            && staged.iter().any(|(layer, _)| {
++                layer.buffer != 0
++                    && layer.alpha != 0
++                    && stream
++                        .views
++                        .get(&layer.id)
++                        .is_none_or(|view| view.content != Some(Content::new(layer)))
++            });
++        let protocol_feedback = target_grant.is_some()
++            || !stream.lane_frames.is_empty()
++            || scene.is_some()
++                && self
++                    .endpoint
++                    .as_ref()
++                    .is_some_and(|e| e.scene_presentation());
+         let feedback_layer = if target_grant.is_some()
+             || task.scene_feedback.len() < MAX_SCENE_FEEDBACK
+-                && (!stream.lane_frames.is_empty()
+-                    || scene.is_some()
+-                        && self
+-                            .endpoint
+-                            .as_ref()
+-                            .is_some_and(|e| e.scene_presentation()))
++                && (starr_content || protocol_feedback)
+         {
+             staged
+                 .iter()
+                 .rev()
+                 .find(|(layer, _)| {
+                     layer.alpha != 0
++                        && (protocol_feedback || layer.buffer != 0)
+                         && stream
+                             .views
+                             .get(&layer.id)
+@@ -2618,17 +2731,25 @@
+                 l.damage,
+                 |v, geometry_changed| {
+                     if feedback_layer == Some(l.id) {
+-                        let proxy = self.presentation_time.feedback(&v.surface, qh)?;
+-                        task.scene_feedback.push(SceneFeedback {
+-                            grant: target_grant.map(|g| g.identity),
+-                            latch_ns: target_grant.map_or(0, |g| g.latch_ns),
+-                            target_ns: target_grant.map_or(0, |g| g.presentation_ns),
+-                            reserved_ns: target_grant.map_or(0, |g| g.reserved_ns),
+-                            proxy,
+-                            scene: scene.unwrap_or(0),
+-                            lane_frames: std::mem::take(&mut lane_frames),
+-                            configure_serial: task.configure_serial,
+-                        });
++                        let requested = self.presentation_time.feedback(&v.surface, qh);
++                        let proxy = if protocol_feedback {
++                            Some(requested?)
++                        } else {
++                            requested.ok()
++                        };
++                        if let Some(proxy) = proxy {
++                            task.scene_feedback.push(SceneFeedback {
++                                grant: target_grant.map(|g| g.identity),
++                                latch_ns: target_grant.map_or(0, |g| g.latch_ns),
++                                target_ns: target_grant.map_or(0, |g| g.presentation_ns),
++                                reserved_ns: target_grant.map_or(0, |g| g.reserved_ns),
++                                proxy,
++                                scene: scene.unwrap_or(0),
++                                starr_content,
++                                lane_frames: std::mem::take(&mut lane_frames),
++                                configure_serial: task.configure_serial,
++                            });
++                        }
+                     }
+                     // A new ticket for the read this view shows relabels it. Any
+                     // other new ticket is a new read of the allocation.
+@@ -2651,9 +2772,6 @@
+                     }
+                     if geometry_changed {
+                         v.role.place_above(&previous);
+-                        let [dx, dy, dw, dh] = geometry.destination;
+-                        v.role.set_position(dx, dy);
+-                        v.viewport.set_destination(dw, dh);
+                         if let Some(manager) = &self.layer_globals.placement {
+                             let placement = v
+                                 .placement
+@@ -2661,24 +2779,11 @@
+                             let [x, y, w, h] = geometry.pixels;
+                             placement.set_rectangle(x, y, w, h, width, height);
+                         }
+-                        v.alpha.set_multiplier(geometry.alpha);
+-                        if geometry.opaque {
+-                            let r = Region::new(&self.compositor)?;
+-                            r.add(0, 0, dw, dh);
+-                            v.surface.set_opaque_region(Some(r.wl_region()));
+-                        } else {
+-                            v.surface.set_opaque_region(None);
+-                        }
+                         v.surface.set_buffer_transform(
+                             wl_output::Transform::try_from(geometry.transform)
+                                 .map_err(|_| PresenterError::Configuration("layer transform"))?,
+                         );
+-                        v.viewport.set_source(
+-                            f64::from(geometry.source[0]) / 256.0,
+-                            f64::from(geometry.source[1]) / 256.0,
+-                            f64::from(geometry.source[2]) / 256.0,
+-                            f64::from(geometry.source[3]) / 256.0,
+-                        );
++                        v.project(geometry, task.starr_zoom, [lw, lh], &self.compositor)?;
+                     }
+                     if l.buffer == 0 {
+                         if let Some(sync) = v.sync.take() {
+@@ -2764,6 +2869,12 @@
+                             }
+                             v.surface.attach(b.buffer.as_ref(), 0, 0);
+                             b.ticket = Some(l.ticket);
++                            b.starr_frame = (stream.starr_game
++                                && l.alpha != 0 && l.transform == 0
++                                && l.destination == [0, 0, width as i32, height as i32]
++                                && l.source == [0, 0, width << 8, height << 8]
++                                && (b.metadata.width, b.metadata.height) == size)
++                                .then_some(l.ticket);
+                             if l.ticket & LANE_BIT == 0 {
+                                 stream.last_ticket = stream.last_ticket.max(l.ticket);
+                             }
+@@ -2863,6 +2974,7 @@
+                     task.scene_feedback.push(SceneFeedback {
+                         proxy: self.presentation_time.feedback(&root, qh)?,
+                         scene: scene.unwrap_or(0),
++                        starr_content: false,
+                         lane_frames: std::mem::take(&mut lane_frames),
+                         configure_serial: task.configure_serial,
+                         grant: Some(grant.identity),
+@@ -2876,6 +2988,7 @@
+                 }
+             }
+         }
++        self.starr.stack_overlay(object, &previous);
+         root.commit();
+         self.activation.mapped(object, &root);
+         if !stream.active && droidloom_timing::traced(droidloom_timing::Diagnostic::Audit) {
+diff --git a/graphics/droidloom-wayland/src/main.rs b/graphics/droidloom-wayland/src/main.rs
+index b1a7d35..0070a88 100644
+--- a/graphics/droidloom-wayland/src/main.rs
++++ b/graphics/droidloom-wayland/src/main.rs
+@@ -28,6 +28,10 @@ mod presentation_audit;
+ mod readiness;
+ mod resize;
+ mod scroll;
++mod starr;
++mod starr_accessible;
++mod starr_editor;
++mod starr_overlay;
+ mod text_input;
+ mod title_bar;
+ mod titles;
+@@ -267,6 +271,7 @@ struct FrameFeedback {
+ struct SceneFeedback {
+     proxy: WpPresentationFeedback,
+     scene: u64,
++    starr_content: bool,
+     /// Layer, frame and presenter arrival time (zero if unavailable).
+     lane_frames: Vec<(u64, u64, u64)>,
+     configure_serial: u32,
+@@ -317,6 +322,9 @@ struct TaskWindow {
+     content_opaque: bool,
+     applied_opaque: Option<bool>,
+     composed_root: bool,
++    starr_zoom: starr_core::viewport::Zoom,
++    starr_fps: starr_core::fps::FrameRate,
++    starr_composed_size: [u32; 2],
+     /// The task shows the one it opened over through its gaps, as a dialog
+     /// does: its layers go over a clear root instead of the backing.
+     see_through: bool,
+@@ -436,6 +444,7 @@ fn clear_contact_state(
+ }
+ 
+ struct App {
++    starr: starr::Starr,
+     activation: activation::Activation,
+     layer_globals: layers::Globals,
+     colour: colour::Colour,
+@@ -1271,6 +1280,9 @@ impl App {
+                 content_opaque: false,
+                 applied_opaque: None,
+                 composed_root: false,
++                starr_zoom: starr_core::viewport::Zoom::default(),
++                starr_fps: starr_core::fps::FrameRate::default(),
++                starr_composed_size: [0; 2],
+                 see_through: false,
+                 presentation_audit: droidloom_timing::traced(droidloom_timing::Diagnostic::Audit)
+                     .then(presentation_audit::Audit::default),
+@@ -1378,6 +1390,9 @@ impl App {
+             return Ok(());
+         }
+ 
++        if self.focused == Some(object) {
++            self.starr_suspend();
++        }
+         self.abort_timeline_work(object, frame_timeline::Terminal::Configure)?;
+         self.retire_host_targets(object)?;
+         let serial = self
+@@ -1862,6 +1877,12 @@ impl App {
+         };
+         surface.attach(target.wayland.as_ref(), 0, 0);
+         task.composed_root = true;
++        task.starr_composed_size = [target.metadata.width, target.metadata.height];
++        if task.starr_zoom.magnified()
++            && let Some(viewport) = &task.viewport
++        {
++            starr::project_root(viewport, task.starr_zoom, task.starr_composed_size);
++        }
+         let hide = task.suspended && task.hide_due.take().is_some();
+         if layers_hidden {
+             // Android damage compares app frames, not our constant root backing.
+@@ -2470,6 +2491,7 @@ impl App {
+     }
+ 
+     fn clear_contacts(&mut self) {
++        self.starr_forget_mouse();
+         clear_contact_state(
+             &mut self.pointer_contact,
+             &mut self.touch_contacts,
+@@ -2478,6 +2500,9 @@ impl App {
+     }
+ 
+     fn retire_contacts(&mut self, object: Option<TaskObjectId>) {
++        if object.is_none() || object == self.focused {
++            self.starr_suspend();
++        }
+         if let Some(object) = object {
+             let route = self.tasks.get(&object).and_then(|task| task.input_route);
+             if let Some(route) = route {
+@@ -2615,7 +2640,7 @@ impl App {
+                 action: TouchAction::Cancel,
+                 ..
+             }
+-        ) && self.clipboard.blocked()
++        ) && (self.clipboard.blocked() || self.starr.clipboard_deadline().is_some())
+             && self.clipboard_inputs.len() < 512
+         {
+             self.clipboard_inputs.push_back((object, event, timestamp));
+@@ -2724,9 +2749,12 @@ impl App {
+     }
+ 
+     fn update_text_input(&mut self) {
++        self.text_input.update_starr(self.starr_text());
+         let task = self
+             .focused
+-            .filter(|object| Some(*object) == self.text_input.entered)
++            .filter(|object| {
++                Some(*object) == self.text_input.entered && !self.starr_editing(Some(*object))
++            })
+             .and_then(|object| self.tasks.get(&object))
+             .filter(|task| !task.closing && task.window.is_some())
+             .and_then(|task| task.android_task);
+@@ -2831,6 +2859,7 @@ impl App {
+         if self.focused == object {
+             return Ok(());
+         }
++        self.starr_suspend();
+         if let Some(previous) = self.focused
+             && let Some(task) = self.tasks.get_mut(&previous)
+         {
+@@ -3068,22 +3097,25 @@ impl WindowHandler for App {
+         let package = task.package.clone();
+         let previous = task.resize.logical_size(task.logical_size);
+         let mut bounds = configure.suggested_bounds;
+-        let (requested_width, requested_height) =
+-            match self.tasks.get_mut(&object).and_then(|task| task.title_bar.as_mut()) {
+-                Some(bar) => {
+-                    let content = bar.content(&configure);
+-                    bounds = bounds.map(|bounds| bar.bounds(bounds));
+-                    content
+-                }
+-                None => (
+-                    configure.new_size.0.map(NonZeroU32::get),
+-                    configure.new_size.1.map(NonZeroU32::get),
+-                ),
+-            };
++        let (requested_width, requested_height) = match self
++            .tasks
++            .get_mut(&object)
++            .and_then(|task| task.title_bar.as_mut())
++        {
++            Some(bar) => {
++                let content = bar.content(&configure);
++                bounds = bounds.map(|bounds| bar.bounds(bounds));
++                content
++            }
++            None => (
++                configure.new_size.0.map(NonZeroU32::get),
++                configure.new_size.1.map(NonZeroU32::get),
++            ),
++        };
+         let size = previous.map_or_else(
+             || {
+-                let bounds = bounds
+-                    .and_then(|(width, height)| LogicalSize::new(width, height).ok());
++                let bounds =
++                    bounds.and_then(|(width, height)| LogicalSize::new(width, height).ok());
+                 self.window_policy.resolve_initial(
+                     &package,
+                     requested_width,
+@@ -3333,6 +3365,9 @@ impl PresentationTimeHandler for App {
+                 let refresh =
+                     presentation_refresh_period(refresh, self.tasks[&object].refresh_millihz)?;
+                 let timestamp = presentation_timestamp_nanos(time.tv_sec, time.tv_nsec)?;
++                if observed.starr_content {
++                    self.starr_presented(object, timestamp);
++                }
+                 if observed.scene != 0 {
+                     self.endpoint
+                         .as_mut()
+@@ -3405,6 +3440,7 @@ impl PresentationTimeHandler for App {
+             };
+             let frame = completed.frame;
+             let timestamp_nanos = presentation_timestamp_nanos(time.tv_sec, time.tv_nsec)?;
++            self.starr_presented(object, timestamp_nanos);
+             let zero_copy = matches!(
+                 flags,
+                 WEnum::Value(kind) if kind.contains(wp_presentation_feedback::Kind::ZeroCopy)
+@@ -3620,6 +3656,7 @@ impl SeatHandler for App {
+                     })
+                     .is_some_and(|data| data.seat() == &seat) =>
+             {
++                self.starr_pointer_lost();
+                 self.retire_contacts(None);
+                 self.input_timestamps.remove(input_time::Device::Pointer);
+                 self.pointer = None;
+@@ -3666,6 +3703,7 @@ impl KeyboardHandler for App {
+         if let Err(error) = self.set_focus(object) {
+             self.fail(&error);
+         }
++        self.starr_enter(_raw);
+     }
+ 
+     fn leave(
+@@ -3702,6 +3740,9 @@ impl KeyboardHandler for App {
+         {
+             self.activation.input(serial, data.seat(), surface);
+         }
++        if self.starr_key(&event, starr_core::mapper::Edge::Press) {
++            return;
++        }
+         if let Some(object) = self.focused
+             && let Err(error) = self
+                 .input_time(input_time::Device::Keyboard, event.time)
+@@ -3730,6 +3771,9 @@ impl KeyboardHandler for App {
+         event: KeyEvent,
+     ) {
+         self.clipboard.serial(serial);
++        if self.starr_key(&event, starr_core::mapper::Edge::Repeat) {
++            return;
++        }
+         if let Some(object) = self.focused
+             && let Err(error) = self
+                 .input_time(input_time::Device::Keyboard, event.time)
+@@ -3758,6 +3802,9 @@ impl KeyboardHandler for App {
+         event: KeyEvent,
+     ) {
+         self.clipboard.serial(serial);
++        if self.starr_key(&event, starr_core::mapper::Edge::Release) {
++            return;
++        }
+         if let Some(object) = self.focused
+             && let Err(error) = self
+                 .input_time(input_time::Device::Keyboard, event.time)
+@@ -3788,6 +3835,13 @@ impl KeyboardHandler for App {
+         layout: u32,
+     ) {
+         // The active group: switching layouts on the host switches Android's.
++        self.starr_modifiers(
++            _modifiers.ctrl,
++            _modifiers.alt,
++            _modifiers.shift,
++            _modifiers.logo,
++            layout,
++        );
+         self.keyboard_group = layout;
+         let hint = self.keyboard_groups.get(layout as usize).copied();
+         self.text_input.set_keyboard_layout(hint);
+@@ -3800,7 +3854,9 @@ impl KeyboardHandler for App {
+         _keyboard: &wl_keyboard::WlKeyboard,
+         keymap: smithay_client_toolkit::seat::keyboard::Keymap<'_>,
+     ) {
+-        self.keyboard_groups = keyboard_layout::groups(&keymap.as_string());
++        let source = keymap.as_string();
++        self.keyboard_groups = keyboard_layout::groups(&source);
++        self.starr_keymap(source);
+         let hint = self
+             .keyboard_groups
+             .get(self.keyboard_group as usize)
+@@ -3845,10 +3901,13 @@ impl PointerHandler for App {
+             {
+                 self.clipboard.serial(serial);
+             }
++            let object = self.task_for_surface(&event.surface);
++            if self.starr_pointer(object, event) {
++                continue;
++            }
+             if self.title_bar_event(conn, qh, _pointer, event) {
+                 continue;
+             }
+-            let object = self.task_for_surface(&event.surface);
+             match event.kind {
+                 PointerEventKind::Press { button, time, .. } if button == LEFT_BUTTON => {
+                     if self.pointer_contact.is_some() {
+@@ -3861,11 +3920,9 @@ impl PointerHandler for App {
+                         pointer_id: u32::MAX,
+                         position_fixed: (x_fixed, y_fixed),
+                     };
+-                    let sent =
+-                        self.input_time(input_time::Device::Pointer, time)
+-                            .and_then(|time| {
+-                                self.send_input(object, contact.event(TouchAction::Down), time)
+-                            });
++                    let sent = self
++                        .input_time(input_time::Device::Pointer, time)
++                        .and_then(|time| self.starr_send_mouse(contact, TouchAction::Down, time));
+                     match sent {
+                         Err(error) => self.fail(&error),
+                         Ok(true) => self.pointer_contact = Some(contact),
+@@ -3881,15 +3938,9 @@ impl PointerHandler for App {
+                         contact.position_fixed =
+                             self.fixed_position(contact.object, event.position);
+                     }
+-                    let sent =
+-                        self.input_time(input_time::Device::Pointer, time)
+-                            .and_then(|time| {
+-                                self.send_input(
+-                                    contact.object,
+-                                    contact.event(TouchAction::Motion),
+-                                    time,
+-                                )
+-                            });
++                    let sent = self
++                        .input_time(input_time::Device::Pointer, time)
++                        .and_then(|time| self.starr_send_mouse(contact, TouchAction::Motion, time));
+                     match sent {
+                         Err(error) => self.fail(&error),
+                         Ok(true) => self.pointer_contact = Some(contact),
+@@ -3904,15 +3955,9 @@ impl PointerHandler for App {
+                         contact.position_fixed =
+                             self.fixed_position(contact.object, event.position);
+                     }
+-                    if let Err(error) =
+-                        self.input_time(input_time::Device::Pointer, time)
+-                            .and_then(|time| {
+-                                self.send_input(
+-                                    contact.object,
+-                                    contact.event(TouchAction::Up),
+-                                    time,
+-                                )
+-                            })
++                    if let Err(error) = self
++                        .input_time(input_time::Device::Pointer, time)
++                        .and_then(|time| self.starr_send_mouse(contact, TouchAction::Up, time))
+                     {
+                         self.fail(&error);
+                     }
+@@ -3954,6 +3999,9 @@ impl TouchHandler for App {
+         if self.touch.as_ref() != Some(_touch) {
+             return;
+         }
++        if self.starr_has_contacts() || self.starr_editing(self.task_for_surface(&surface)) {
++            return;
++        }
+         if id < 0 || self.touch_contacts.contains_key(&id) {
+             self.retire_contacts(None);
+         }
+@@ -4092,7 +4140,7 @@ smithay_client_toolkit::delegate_dmabuf!(App);
+ wayland_client::delegate_dispatch!(App: [WpPresentationFeedback: smithay_client_toolkit::presentation_time::PresentationTimeData] => PresentationTimeState);
+ smithay_client_toolkit::delegate_seat!(App);
+ smithay_client_toolkit::delegate_keyboard!(App);
+-smithay_client_toolkit::delegate_pointer!(App);
++smithay_client_toolkit::delegate_pointer!(App, pointer: []);
+ smithay_client_toolkit::delegate_touch!(App);
+ smithay_client_toolkit::delegate_registry!(App);
+ 
+@@ -4214,6 +4262,7 @@ fn run() -> Result<(), PresenterError> {
+         );
+     }
+     let mut app = App {
++        starr: starr::Starr::new(),
+         activation: activation::Activation::new(&globals, &qh, host_grants),
+         layer_globals: layers::Globals {
+             subcompositor: globals.bind(&qh, 1..=1, ())?,
+@@ -4309,6 +4358,7 @@ fn run_presenter_loop(
+     let mut layer_tasks = Vec::new();
+     loop {
+         event_queue.dispatch_pending(&mut app)?;
++        app.starr_pump_input();
+         app.task_work.notify_fallback(Instant::now());
+         app.unmap_requested_tasks()?;
+         if let Some(error) = app.fatal.take() {
+@@ -4323,8 +4373,9 @@ fn run_presenter_loop(
+         app.pump_content_threads();
+         app.drain_layers(&qh, &mut layer_tasks)?;
+         app.pump_text_input();
++        app.starr_pump();
+         app.clipboard.pump(&qh);
+-        if !app.clipboard.blocked() {
++        if !app.clipboard.blocked() && app.starr.clipboard_deadline().is_none() {
+             while let Some((object, input, timestamp)) = app.clipboard_inputs.pop_front() {
+                 if app.tasks.contains_key(&object) {
+                     if let Err(error) = app.send_input(object, input, timestamp) {
+@@ -4335,6 +4386,10 @@ fn run_presenter_loop(
+         }
+         app.unmap_requested_tasks()?;
+         app.release_ready_frames()?;
++        app.starr_draw(&qh);
++        app.starr_draw_controls(&qh);
++        app.starr_draw_fps(&qh);
++        app.starr_pump_input();
+         poll_sources(
+             conn,
+             &mut event_queue,
+@@ -4444,6 +4499,13 @@ fn poll_sources(
+             revents: 0,
+         });
+     }
++    if let Some(fd) = app.starr.fd() {
++        descriptors.push(libc::pollfd {
++            fd,
++            events: libc::POLLIN,
++            revents: 0,
++        });
++    }
+     owners.resize(descriptors.len(), readiness::Source::Other);
+     for object in &app.task_work.streams {
+         let Some(stream) = app.tasks.get(object).and_then(|t| t.layers.as_ref()) else {
+@@ -4497,6 +4559,8 @@ fn poll_sources(
+         .chain(stall_deadline)
+         .chain(hide_deadline)
+         .chain(idle_targets_deadline)
++        .chain(app.starr.deadline(now))
++        .chain(app.starr.clipboard_deadline())
+         .min();
+     let timeout = if app.task_work.pending() {
+         0 // Flush Wayland first, then service work queued during this turn.
+diff --git a/graphics/droidloom-wayland/src/text_input.rs b/graphics/droidloom-wayland/src/text_input.rs
+index 05a9d4c..7640881 100644
+--- a/graphics/droidloom-wayland/src/text_input.rs
++++ b/graphics/droidloom-wayland/src/text_input.rs
+@@ -77,6 +77,7 @@ pub(super) struct TextInput {
+     pub entered: Option<TaskObjectId>,
+     editor: Option<Editor>,
+     enabled: Option<Editor>,
++    starr: Option<(u64, u8, String)>,
+     serial: u32,
+     lifecycle_serial: u32,
+     edit: Edit,
+@@ -95,6 +96,7 @@ impl TextInput {
+             panel.destroy();
+         }
+         self.entered = None;
++        self.update_starr(None);
+         self.update(None);
+         if let Some(resource) = self.resource.take() {
+             resource.destroy();
+@@ -127,6 +129,7 @@ impl TextInput {
+             entered: None,
+             editor: None,
+             enabled: None,
++            starr: None,
+             serial: 0,
+             lifecycle_serial: 0,
+             edit: Edit::default(),
+@@ -161,7 +164,9 @@ impl TextInput {
+     }
+ 
+     fn dismiss(&mut self, serial: u32) {
+-        let Some(editor) = self.enabled.clone() else { return };
++        let Some(editor) = self.enabled.clone() else {
++            return;
++        };
+         if !self.serial_in_lifecycle(serial)
+             || !self
+                 .editor
+@@ -269,13 +274,65 @@ impl TextInput {
+         self.update(None);
+     }
+ 
++    pub(super) fn starr_editor(&self, task: u64) -> bool {
++        self.editor
++            .as_ref()
++            .is_some_and(|editor| editor.active && editor.task == task)
++    }
++
++    pub(super) fn update_starr(&mut self, desired: Option<(u64, u8, String)>) {
++        if self.starr == desired {
++            return;
++        }
++        let previous = self.starr.take();
++        if previous.is_none() && desired.is_some() {
++            self.update(None);
++        }
++        let Some(resource) = &self.resource else {
++            return;
++        };
++        if let Some((id, field, value)) = &desired {
++            if previous
++                .as_ref()
++                .is_none_or(|(old, old_field, _)| old != id || old_field != field)
++            {
++                if previous.is_some() {
++                    resource.disable();
++                    resource.commit();
++                    self.serial = self.serial.wrapping_add(1);
++                }
++                resource.enable();
++                resource.set_content_type(
++                    zwp_text_input_v3::ContentHint::None,
++                    zwp_text_input_v3::ContentPurpose::Normal,
++                );
++                self.edit = Edit::default();
++            }
++            let cursor = value.len() as i32;
++            resource.set_surrounding_text(value.clone(), cursor, cursor);
++        } else {
++            resource.disable();
++            self.edit = Edit::default();
++        }
++        resource.commit();
++        self.serial = self.serial.wrapping_add(1);
++        self.starr = desired;
++    }
++
+     pub fn update(&mut self, focused_task: Option<u64>) {
+-        let desired = self.editor.as_ref().filter(|editor| {
+-            editor.active
+-                && editor.task != 0
+-                && Some(editor.task) == focused_task
+-                && self.entered.is_some()
+-        }).cloned();
++        if self.starr.is_some() {
++            return;
++        }
++        let desired = self
++            .editor
++            .as_ref()
++            .filter(|editor| {
++                editor.active
++                    && editor.task != 0
++                    && Some(editor.task) == focused_task
++                    && self.entered.is_some()
++            })
++            .cloned();
+         if desired == self.enabled {
+             return;
+         }
+@@ -317,8 +374,9 @@ impl TextInput {
+             self.lifecycle_serial = self.serial;
+         }
+         if droidloom_timing::traced(droidloom_timing::Diagnostic::Input) {
++            let session = desired.as_ref().map(|editor| editor.session);
+             eprintln!(
+-                "Droidloom text-input editor={desired:?} focused_task={focused_task:?} serial={} touch_age_ms={:?}",
++                "Droidloom text-input session={session:?} focused_task={focused_task:?} serial={} touch_age_ms={:?}",
+                 self.serial,
+                 self.last_touch.map(|touch| touch.elapsed().as_millis())
+             );
+@@ -327,7 +385,9 @@ impl TextInput {
+ 
+     fn done(&mut self, serial: u32) {
+         let mut edit = std::mem::take(&mut self.edit);
+-        let Some(editor) = self.enabled.as_ref() else { return };
++        let Some(editor) = self.enabled.as_ref() else {
++            return;
++        };
+         if !self.serial_in_lifecycle(serial)
+             || !self
+                 .editor
+@@ -491,6 +551,7 @@ impl Dispatch<ZwpTextInputV3, ()> for App {
+             }
+             zwp_text_input_v3::Event::Leave { .. } => {
+                 state.text_input.entered = None;
++                state.text_input.update_starr(None);
+                 state.text_input.update(None);
+             }
+             zwp_text_input_v3::Event::CommitString { text } => state.text_input.edit.commit = text,
+@@ -504,7 +565,24 @@ impl Dispatch<ZwpTextInputV3, ()> for App {
+                 state.text_input.edit.before = before_length;
+                 state.text_input.edit.after = after_length;
+             }
+-            zwp_text_input_v3::Event::Done { serial } => state.text_input.done(serial),
++            zwp_text_input_v3::Event::Done { serial } => {
++                if let Some((id, field, surrounding)) = &state.text_input.starr {
++                    let edit = std::mem::take(&mut state.text_input.edit);
++                    if serial == state.text_input.serial {
++                        let surrounding = surrounding.clone();
++                        state.starr_ime(
++                            *id,
++                            *field,
++                            &surrounding,
++                            edit.before,
++                            edit.commit.as_deref(),
++                            edit.preedit.as_deref(),
++                        );
++                    }
++                } else {
++                    state.text_input.done(serial);
++                }
++            }
+             _ => {}
+         }
+     }
+@@ -693,16 +771,19 @@ mod tests {
+         assert_eq!(content_type(0x2_0002).0, H::empty());
+         assert_eq!(
+             content_type(0x2_c001),
+-            (H::AutoCapitalization | H::Spellcheck | H::Multiline, P::Normal)
++            (
++                H::AutoCapitalization | H::Spellcheck | H::Multiline,
++                P::Normal
++            )
+         );
+         assert_eq!(
+             content_type(0x2_4001),
+-            (H::AutoCapitalization | H::Spellcheck | H::Multiline, P::Normal)
+-        );
+-        assert_eq!(
+-            content_type(0x8_4001),
+-            (H::AutoCapitalization, P::Normal)
++            (
++                H::AutoCapitalization | H::Spellcheck | H::Multiline,
++                P::Normal
++            )
+         );
++        assert_eq!(content_type(0x8_4001), (H::AutoCapitalization, P::Normal));
+         assert_eq!(content_type(0x2001), (H::Titlecase, P::Normal));
+         assert_eq!(content_type(0x1001), (H::Uppercase, P::Normal));
+         assert_eq!(content_type(0x8001), (H::Spellcheck, P::Normal));
