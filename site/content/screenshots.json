@@ -1,0 +1,668 @@
+[
+  {
+    "id": "aim",
+    "locale": "ru",
+    "path": "media/ru/aim.png",
+    "source": "Starr overlay renderer",
+    "capturedVersion": "0.4.1",
+    "verifiedVersion": "0.4.1",
+    "width": 1120,
+    "height": 670,
+    "sha256": "53cd2ce40f16b25355d75290baae840f6e18855c70b803598ef7687ea3361968",
+    "alt": "Крест отмечает точку отсчёта, а круг отмечает стик.",
+    "caption": "Крест отмечает точку отсчёта, а круг отмечает стик.",
+    "chapters": [
+      "editor/aim",
+      "game/tracking"
+    ],
+    "landing": false
+  },
+  {
+    "id": "apps",
+    "locale": "ru",
+    "path": "media/ru/apps.png",
+    "source": "application capture",
+    "capturedVersion": "0.4.0",
+    "verifiedVersion": "0.4.1",
+    "width": 770,
+    "height": 758,
+    "sha256": "39da8cec1b28943a8b3e79bb282f286875ad29d785bc788097e2b18865021506",
+    "alt": "Каталог Android в Starr. В списке есть Settings с идентификатором com.android.settings.",
+    "caption": "Каталог Android в Starr. В списке есть Settings с идентификатором com.android.settings.",
+    "chapters": [
+      "start/droidloom",
+      "start/first-run",
+      "apps/catalog",
+      "maintenance/update",
+      "help/startup"
+    ],
+    "landing": true
+  },
+  {
+    "id": "canvas",
+    "locale": "ru",
+    "path": "media/ru/canvas.png",
+    "source": "Starr overlay renderer",
+    "capturedVersion": "0.4.1",
+    "verifiedVersion": "0.4.1",
+    "width": 1120,
+    "height": 670,
+    "sha256": "b56cbfae90c6a997d95e45d2f2eecfd98fdfc540709c8e00f2708143bc7e0d50",
+    "alt": "Проверка границ в редакторе. Укажите углы самого изображения Android.",
+    "caption": "Проверка границ в редакторе. Укажите углы самого изображения Android.",
+    "chapters": [
+      "editor/canvas",
+      "editor/save"
+    ],
+    "landing": true
+  },
+  {
+    "id": "compact",
+    "locale": "ru",
+    "path": "media/ru/compact.png",
+    "source": "Starr overlay renderer",
+    "capturedVersion": "0.4.1",
+    "verifiedVersion": "0.4.1",
+    "width": 1120,
+    "height": 670,
+    "sha256": "3ececa1fde5f2f075fa7fe5d896bc88bc3d0bbb9f1973064a733f93864a702c7",
+    "alt": "Компактная панель",
+    "caption": "Компактная панель",
+    "chapters": [],
+    "landing": false
+  },
+  {
+    "id": "copy",
+    "locale": "ru",
+    "path": "media/ru/copy.png",
+    "source": "Starr overlay renderer",
+    "capturedVersion": "0.4.1",
+    "verifiedVersion": "0.4.1",
+    "width": 1120,
+    "height": 670,
+    "sha256": "d7a4089f94ddb7eb008f138e59348a44a08999345dc8e3352b04af939e52a059",
+    "alt": "После вставки проверьте привязки новой копии.",
+    "caption": "После вставки проверьте привязки новой копии.",
+    "chapters": [
+      "editor/edit"
+    ],
+    "landing": false
+  },
+  {
+    "id": "dock",
+    "locale": "ru",
+    "path": "media/ru/dock.png",
+    "source": "Starr overlay renderer",
+    "capturedVersion": "0.4.1",
+    "verifiedVersion": "0.4.1",
+    "width": 1120,
+    "height": 670,
+    "sha256": "eed7bccb3dd7ccf37fa9ce506fc4b9e69e2063e665a16a0e74a3984ac05d3241",
+    "alt": "Закрепление панели",
+    "caption": "Панель перенесена влево, чтобы открыть правую часть полотна.",
+    "chapters": [
+      "editor/open"
+    ],
+    "landing": false
+  },
+  {
+    "id": "fps",
+    "locale": "ru",
+    "path": "media/ru/fps.png",
+    "source": "Starr overlay renderer",
+    "capturedVersion": "0.4.1",
+    "verifiedVersion": "0.4.1",
+    "width": 1120,
+    "height": 670,
+    "sha256": "53745bdf43eb09b9197cf21bd7fbb72b4a3e89e9fc56771bffad6d294d66d38b",
+    "alt": "Счётчик FPS",
+    "caption": "Выбор положения, фона и шрифта счётчика.",
+    "chapters": [
+      "display/fps"
+    ],
+    "landing": false
+  },
+  {
+    "id": "hints",
+    "locale": "ru",
+    "path": "media/ru/hints.png",
+    "source": "Starr overlay renderer",
+    "capturedVersion": "0.4.1",
+    "verifiedVersion": "0.4.1",
+    "width": 1120,
+    "height": 670,
+    "sha256": "e3a5480440cc1e753922cf7453578ed3b5429baad3551cc05134dcba5f12f24c",
+    "alt": "Подписи включённых клавиш без панели редактора.",
+    "caption": "Подписи включённых клавиш без панели редактора.",
+    "chapters": [
+      "display/hints",
+      "help/input"
+    ],
+    "landing": true
+  },
+  {
+    "id": "hold",
+    "locale": "ru",
+    "path": "media/ru/hold.png",
+    "source": "Starr overlay renderer",
+    "capturedVersion": "0.4.1",
+    "verifiedVersion": "0.4.1",
+    "width": 1120,
+    "height": 670,
+    "sha256": "17b59a4a6cafb510cf25fffb3ad523280f649e26eb53e9786c6a83f45c1a7d3f",
+    "alt": "Совмещённый элемент с порогом удержания в инспекторе.",
+    "caption": "Совмещённый элемент с порогом удержания в инспекторе.",
+    "chapters": [
+      "editor/tap-aim"
+    ],
+    "landing": false
+  },
+  {
+    "id": "preview",
+    "locale": "ru",
+    "path": "media/ru/preview.png",
+    "source": "sample player",
+    "capturedVersion": "0.4.1",
+    "verifiedVersion": "0.4.1",
+    "width": 1120,
+    "height": 670,
+    "sha256": "39e83107ff849d2b43872ed81e880959430db17a57f71a8d6c8ef2d6ab2d6b3f",
+    "alt": "Редактор поверх учебного плеера",
+    "caption": "Редактор Starr поверх учебного плеера. В инспекторе выбрано быстрое касание.",
+    "chapters": [
+      "start/intro",
+      "start/first-tap"
+    ],
+    "landing": true,
+    "target": [
+      0.358,
+      0.64
+    ]
+  },
+  {
+    "id": "profiles",
+    "locale": "ru",
+    "path": "media/ru/profiles.png",
+    "source": "Starr overlay renderer",
+    "capturedVersion": "0.4.1",
+    "verifiedVersion": "0.4.1",
+    "width": 1120,
+    "height": 670,
+    "sha256": "7aa8991596798884a1ec3ed86cb94dbe362f69a689b4cfd7ed3363177936e493",
+    "alt": "Меню раскладок внутри Android-окна.",
+    "caption": "Меню раскладок внутри Android-окна.",
+    "chapters": [
+      "layouts/local",
+      "maintenance/config",
+      "maintenance/rollback"
+    ],
+    "landing": true
+  },
+  {
+    "id": "ready",
+    "locale": "ru",
+    "path": "media/ru/ready.png",
+    "source": "sample player",
+    "capturedVersion": "0.4.1",
+    "verifiedVersion": "0.4.1",
+    "width": 1120,
+    "height": 670,
+    "sha256": "d9c84de920b7c22acc6ecf7727b9b4e468275e72364f6bb84194bbfe199dddbd",
+    "alt": "Плеер до касания",
+    "caption": "Плеер до касания",
+    "chapters": [],
+    "landing": true,
+    "target": [
+      0.358,
+      0.64
+    ]
+  },
+  {
+    "id": "result",
+    "locale": "ru",
+    "path": "media/ru/result.png",
+    "source": "sample player",
+    "capturedVersion": "0.4.1",
+    "verifiedVersion": "0.4.1",
+    "width": 1120,
+    "height": 670,
+    "sha256": "bd5e926f01abd087d43a0445be8dbb3a24bdde94eab8937c3f5c4852b7955b6f",
+    "alt": "Плеер после касания",
+    "caption": "В демонстрации после касания кнопка воспроизведения сменилась кнопкой паузы.",
+    "chapters": [
+      "start/first-tap"
+    ],
+    "landing": true,
+    "target": [
+      0.358,
+      0.64
+    ]
+  },
+  {
+    "id": "settings",
+    "locale": "ru",
+    "path": "media/ru/settings.png",
+    "source": "application capture",
+    "capturedVersion": "0.3.0",
+    "verifiedVersion": "0.4.1",
+    "width": 690,
+    "height": 703,
+    "sha256": "d000ab61ca3fbfb9b3cc5f4b05344a28466c4670cd85291fa458e98822433288",
+    "alt": "Окно настроек с выбором языка и раскладки. Снимок версии 0.3.0.",
+    "caption": "Окно настроек с выбором языка и раскладки. Снимок версии 0.3.0.",
+    "chapters": [
+      "install/arch",
+      "layouts/transfer",
+      "display/language",
+      "help/diagnostics"
+    ],
+    "landing": true
+  },
+  {
+    "id": "stick",
+    "locale": "ru",
+    "path": "media/ru/stick.png",
+    "source": "Starr overlay renderer",
+    "capturedVersion": "0.4.1",
+    "verifiedVersion": "0.4.1",
+    "width": 1120,
+    "height": 670,
+    "sha256": "93645efd4ab655504955fae05d87d7e8dac4168df22e50c4584ce8f93d4c67bf",
+    "alt": "Стик выбран в списке. Круг слева показывает центр и радиус.",
+    "caption": "Стик выбран в списке. Круг слева показывает центр и радиус.",
+    "chapters": [
+      "editor/stick",
+      "editor/bindings"
+    ],
+    "landing": false
+  },
+  {
+    "id": "tap",
+    "locale": "ru",
+    "path": "media/ru/tap.png",
+    "source": "Starr overlay renderer",
+    "capturedVersion": "0.4.1",
+    "verifiedVersion": "0.4.1",
+    "width": 1120,
+    "height": 670,
+    "sha256": "c6f510d8cee5877c20fdbcc46a24ea213e76c28f20fbb9dbff78129c78e9fbc0",
+    "alt": "Настройки тапа",
+    "caption": "В инспекторе выбран элемент «Быстрое касание», назначенный на пробел.",
+    "chapters": [
+      "editor/tap"
+    ],
+    "landing": true,
+    "target": [
+      0.358,
+      0.64
+    ]
+  },
+  {
+    "id": "portrait",
+    "locale": "ru",
+    "path": "media/shared/portrait.png",
+    "source": "application capture",
+    "capturedVersion": "0.4.0",
+    "verifiedVersion": "0.4.1",
+    "width": 610,
+    "height": 958,
+    "sha256": "b83c3c8d0a9293701bde7bf1159ec02cfc3e3a7d1cb081acc74b0087763c6607",
+    "alt": "Вертикальное окно",
+    "caption": "Редактор в портретном окне Settings. Часть команд сокращена.",
+    "chapters": [
+      "apps/windows"
+    ],
+    "landing": true
+  },
+  {
+    "id": "presets",
+    "locale": "ru",
+    "path": "media/shared/presets.png",
+    "source": "application capture",
+    "capturedVersion": "0.4.0",
+    "verifiedVersion": "0.4.1",
+    "width": 1920,
+    "height": 1080,
+    "sha256": "5a0f84894ca6be698e08b03a62e2437c304d1e02723d793c2937f974d1ab76bd",
+    "alt": "Встроенные раскладки",
+    "caption": "Список встроенных раскладок на английском языке.",
+    "chapters": [
+      "layouts/smart",
+      "game/controls"
+    ],
+    "landing": true
+  },
+  {
+    "id": "aim",
+    "locale": "en",
+    "path": "media/en/aim.png",
+    "source": "Starr overlay renderer",
+    "capturedVersion": "0.4.1",
+    "verifiedVersion": "0.4.1",
+    "width": 1120,
+    "height": 670,
+    "sha256": "3cdbf1490b532423643396afc562c569c538edde3170a4b67cc20cd8b3481b2a",
+    "alt": "The cross identifies the origin and the circle identifies the stick.",
+    "caption": "The cross identifies the origin and the circle identifies the stick.",
+    "chapters": [
+      "editor/aim",
+      "game/tracking"
+    ],
+    "landing": false
+  },
+  {
+    "id": "apps",
+    "locale": "en",
+    "path": "media/en/apps.png",
+    "source": "application capture",
+    "capturedVersion": "0.4.0",
+    "verifiedVersion": "0.4.1",
+    "width": 770,
+    "height": 758,
+    "sha256": "2993a28a6824612f656fb0092e231affc4514f0a8b81a63184f87f3cc221e9a2",
+    "alt": "The Android catalog in Starr lists Settings with package ID com.android.settings.",
+    "caption": "The Android catalog in Starr lists Settings with package ID com.android.settings.",
+    "chapters": [
+      "start/droidloom",
+      "start/first-run",
+      "apps/catalog",
+      "maintenance/update",
+      "help/startup"
+    ],
+    "landing": true
+  },
+  {
+    "id": "canvas",
+    "locale": "en",
+    "path": "media/en/canvas.png",
+    "source": "Starr overlay renderer",
+    "capturedVersion": "0.4.1",
+    "verifiedVersion": "0.4.1",
+    "width": 1120,
+    "height": 670,
+    "sha256": "5346388c7a9257e663bbdd3beecb1205fdb496e6fa296cd7f753b9e43c137be1",
+    "alt": "Canvas calibration in the editor. Select the corners of the Android image.",
+    "caption": "Canvas calibration in the editor. Select the corners of the Android image.",
+    "chapters": [
+      "editor/canvas",
+      "editor/save"
+    ],
+    "landing": true
+  },
+  {
+    "id": "compact",
+    "locale": "en",
+    "path": "media/en/compact.png",
+    "source": "Starr overlay renderer",
+    "capturedVersion": "0.4.1",
+    "verifiedVersion": "0.4.1",
+    "width": 1120,
+    "height": 670,
+    "sha256": "07c9cf461c4b46e02a7a47b2f5bfc75d2bcc4bd432cf4d1ecab7f6513fe5907b",
+    "alt": "Compact panel",
+    "caption": "Compact panel",
+    "chapters": [],
+    "landing": false
+  },
+  {
+    "id": "copy",
+    "locale": "en",
+    "path": "media/en/copy.png",
+    "source": "Starr overlay renderer",
+    "capturedVersion": "0.4.1",
+    "verifiedVersion": "0.4.1",
+    "width": 1120,
+    "height": 670,
+    "sha256": "88e91445f5347ee41d768edbb522932d3903c5f56b4b04559916549cd7b6690a",
+    "alt": "Inspect the new copy after pasting.",
+    "caption": "Inspect the new copy after pasting.",
+    "chapters": [
+      "editor/edit"
+    ],
+    "landing": false
+  },
+  {
+    "id": "dock",
+    "locale": "en",
+    "path": "media/en/dock.png",
+    "source": "Starr overlay renderer",
+    "capturedVersion": "0.4.1",
+    "verifiedVersion": "0.4.1",
+    "width": 1120,
+    "height": 670,
+    "sha256": "b2b6ca70e83d611e085bcc29ecbe4075084edd719bbdd633627b27f2cc57556a",
+    "alt": "Panel docking",
+    "caption": "The panel has moved left to reveal the right side of the canvas.",
+    "chapters": [
+      "editor/open"
+    ],
+    "landing": false
+  },
+  {
+    "id": "fps",
+    "locale": "en",
+    "path": "media/en/fps.png",
+    "source": "Starr overlay renderer",
+    "capturedVersion": "0.4.1",
+    "verifiedVersion": "0.4.1",
+    "width": 1120,
+    "height": 670,
+    "sha256": "8c4886c936948f0cddfd559f13205a953792f56f3497bd31e71b3c9df7a388be",
+    "alt": "FPS counter",
+    "caption": "Position, background and typeface controls for the counter.",
+    "chapters": [
+      "display/fps"
+    ],
+    "landing": false
+  },
+  {
+    "id": "hints",
+    "locale": "en",
+    "path": "media/en/hints.png",
+    "source": "Starr overlay renderer",
+    "capturedVersion": "0.4.1",
+    "verifiedVersion": "0.4.1",
+    "width": 1120,
+    "height": 670,
+    "sha256": "6befbfc2c00787f60844fce51d7297212f3c709dd8a2741c1fc93f903baa8e7b",
+    "alt": "Enabled key labels with the editor closed.",
+    "caption": "Enabled key labels with the editor closed.",
+    "chapters": [
+      "display/hints",
+      "help/input"
+    ],
+    "landing": true
+  },
+  {
+    "id": "hold",
+    "locale": "en",
+    "path": "media/en/hold.png",
+    "source": "Starr overlay renderer",
+    "capturedVersion": "0.4.1",
+    "verifiedVersion": "0.4.1",
+    "width": 1120,
+    "height": 670,
+    "sha256": "d0a2a6dacb002c9970aa67fb9da38869b3b743a9da364a7db4f34f33fe485651",
+    "alt": "The combined control with its hold threshold in the inspector.",
+    "caption": "The combined control with its hold threshold in the inspector.",
+    "chapters": [
+      "editor/tap-aim"
+    ],
+    "landing": false
+  },
+  {
+    "id": "preview",
+    "locale": "en",
+    "path": "media/en/preview.png",
+    "source": "sample player",
+    "capturedVersion": "0.4.1",
+    "verifiedVersion": "0.4.1",
+    "width": 1120,
+    "height": 670,
+    "sha256": "410f69013ab5f9d9ea674c24d8fac065474ce291ec79139ef7b860bc1c8c2108",
+    "alt": "Editor over a sample player",
+    "caption": "The Starr editor over a sample player with Quick tap selected in the inspector.",
+    "chapters": [
+      "start/intro",
+      "start/first-tap"
+    ],
+    "landing": true,
+    "target": [
+      0.358,
+      0.64
+    ]
+  },
+  {
+    "id": "profiles",
+    "locale": "en",
+    "path": "media/en/profiles.png",
+    "source": "Starr overlay renderer",
+    "capturedVersion": "0.4.1",
+    "verifiedVersion": "0.4.1",
+    "width": 1120,
+    "height": 670,
+    "sha256": "6a2d148810116231bd32906f5d4a8e6ad2402f16e3e4dbd011e14e18f6391107",
+    "alt": "The layout menu inside the Android window.",
+    "caption": "The layout menu inside the Android window.",
+    "chapters": [
+      "layouts/local",
+      "maintenance/config",
+      "maintenance/rollback"
+    ],
+    "landing": true
+  },
+  {
+    "id": "ready",
+    "locale": "en",
+    "path": "media/en/ready.png",
+    "source": "sample player",
+    "capturedVersion": "0.4.1",
+    "verifiedVersion": "0.4.1",
+    "width": 1120,
+    "height": 670,
+    "sha256": "d9c84de920b7c22acc6ecf7727b9b4e468275e72364f6bb84194bbfe199dddbd",
+    "alt": "Player before tap",
+    "caption": "Player before tap",
+    "chapters": [],
+    "landing": true,
+    "target": [
+      0.358,
+      0.64
+    ]
+  },
+  {
+    "id": "result",
+    "locale": "en",
+    "path": "media/en/result.png",
+    "source": "sample player",
+    "capturedVersion": "0.4.1",
+    "verifiedVersion": "0.4.1",
+    "width": 1120,
+    "height": 670,
+    "sha256": "bd5e926f01abd087d43a0445be8dbb3a24bdde94eab8937c3f5c4852b7955b6f",
+    "alt": "Player after tap",
+    "caption": "In the example, tapping Play changes the button to Pause.",
+    "chapters": [
+      "start/first-tap"
+    ],
+    "landing": true,
+    "target": [
+      0.358,
+      0.64
+    ]
+  },
+  {
+    "id": "settings",
+    "locale": "en",
+    "path": "media/en/settings.png",
+    "source": "application capture",
+    "capturedVersion": "0.3.0",
+    "verifiedVersion": "0.4.1",
+    "width": 690,
+    "height": 703,
+    "sha256": "a01d9390698cfa95a2422763ac91099204744f8150bb16d8813cbce9e1af0654",
+    "alt": "Settings with language and layout selectors in version 0.3.0.",
+    "caption": "Settings with language and layout selectors in version 0.3.0.",
+    "chapters": [
+      "install/arch",
+      "layouts/transfer",
+      "display/language",
+      "help/diagnostics"
+    ],
+    "landing": true
+  },
+  {
+    "id": "stick",
+    "locale": "en",
+    "path": "media/en/stick.png",
+    "source": "Starr overlay renderer",
+    "capturedVersion": "0.4.1",
+    "verifiedVersion": "0.4.1",
+    "width": 1120,
+    "height": 670,
+    "sha256": "0b4b6174037128c3ba95269577fd6c6a8953b2368c32bda3ad419cb7ad017be2",
+    "alt": "The selected movement stick and its centre and radius on the left.",
+    "caption": "The selected movement stick and its centre and radius on the left.",
+    "chapters": [
+      "editor/stick",
+      "editor/bindings"
+    ],
+    "landing": false
+  },
+  {
+    "id": "tap",
+    "locale": "en",
+    "path": "media/en/tap.png",
+    "source": "Starr overlay renderer",
+    "capturedVersion": "0.4.1",
+    "verifiedVersion": "0.4.1",
+    "width": 1120,
+    "height": 670,
+    "sha256": "ac77e3d0efca0323be76d61825819f8ddbe382e2016b524c4b28d02372ad02de",
+    "alt": "Tap settings",
+    "caption": "Quick tap is selected and bound to Space.",
+    "chapters": [
+      "editor/tap"
+    ],
+    "landing": true,
+    "target": [
+      0.358,
+      0.64
+    ]
+  },
+  {
+    "id": "portrait",
+    "locale": "en",
+    "path": "media/shared/portrait.png",
+    "source": "application capture",
+    "capturedVersion": "0.4.0",
+    "verifiedVersion": "0.4.1",
+    "width": 610,
+    "height": 958,
+    "sha256": "b83c3c8d0a9293701bde7bf1159ec02cfc3e3a7d1cb081acc74b0087763c6607",
+    "alt": "Portrait window",
+    "caption": "The portrait Settings window with compact controls, shown in Russian.",
+    "chapters": [
+      "apps/windows"
+    ],
+    "landing": true
+  },
+  {
+    "id": "presets",
+    "locale": "en",
+    "path": "media/shared/presets.png",
+    "source": "application capture",
+    "capturedVersion": "0.4.0",
+    "verifiedVersion": "0.4.1",
+    "width": 1920,
+    "height": 1080,
+    "sha256": "5a0f84894ca6be698e08b03a62e2437c304d1e02723d793c2937f974d1ab76bd",
+    "alt": "Built-in layouts",
+    "caption": "The built-in layouts in the editor.",
+    "chapters": [
+      "layouts/smart",
+      "game/controls"
+    ],
+    "landing": true
+  }
+]

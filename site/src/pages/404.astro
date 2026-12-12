@@ -1,0 +1,50 @@
+---
+import { root } from "../lib/site";
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="robots" content="noindex" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>404 · Starr Keymapper</title>
+  </head>
+  <body>
+    <main>
+      <img width="60" src={root + "icons/starr.svg"} alt="Starr Keymapper" />
+      <h1>404</h1>
+      {["en", "ru"].map((l) => (
+        <div lang={l}>
+          <p>{l === "ru" ? "Такой страницы нет" : "Page not found"}</p>
+          <a href={root + l + "/"}>{l === "ru" ? "Главная" : "Home"}</a> ·{" "}
+          <a href={root + l + "/book/"}>
+            {l === "ru" ? "Руководство" : "Handbook"}
+          </a>{" "}
+          ·{" "}
+          <a href={root + l + "/#download"}>
+            {l === "ru" ? "Скачать" : "Download"}
+          </a>
+        </div>
+      ))}
+    </main>
+  </body>
+</html>
+<style>
+  body {
+    background: #f4f6f9;
+    font: 18px system-ui;
+  }
+  main {
+    max-width: 38rem;
+    margin: 12vh auto;
+    padding: 1rem;
+  }
+  h1 {
+    font-size: 5em;
+    margin: 0;
+  }
+  a {
+    color: #5534d9;
+  }
+</style>

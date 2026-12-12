@@ -1,0 +1,12 @@
+[book]
+title = "Starr Keymapper"
+language = "en"
+
+[build]
+create-missing = false
+
+[output.html]
+no-section-label = true
+
+[output.html.search]
+enable = false

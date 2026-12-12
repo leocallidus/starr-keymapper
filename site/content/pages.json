@@ -1,0 +1,231 @@
+{
+  "parts": [
+    {
+      "from": 0,
+      "ru": "Подготовка и установка",
+      "en": "Getting started"
+    },
+    {
+      "from": 10,
+      "ru": "Приложения и редактор",
+      "en": "Apps and editor"
+    },
+    {
+      "from": 21,
+      "ru": "Раскладки и управление",
+      "en": "Layouts and controls"
+    },
+    {
+      "from": 31,
+      "ru": "Обслуживание и справка",
+      "en": "Maintenance and reference"
+    }
+  ],
+  "pages": [
+    {
+      "id": "start/intro",
+      "ru": "Первое знакомство",
+      "en": "Meet Starr"
+    },
+    {
+      "id": "start/compatibility",
+      "ru": "Проверка системы",
+      "en": "System requirements"
+    },
+    {
+      "id": "start/droidloom",
+      "ru": "Подготовка DroidLoom",
+      "en": "Set up DroidLoom"
+    },
+    {
+      "id": "install/choose",
+      "ru": "Файл и контрольная сумма",
+      "en": "Choose and verify a file"
+    },
+    {
+      "id": "install/arch",
+      "ru": "Установка на Arch Linux",
+      "en": "Install on Arch Linux"
+    },
+    {
+      "id": "install/deb",
+      "ru": "Debian 13 и .deb",
+      "en": "Debian 13 and .deb"
+    },
+    {
+      "id": "install/rpm",
+      "ru": "Fedora 44 и .rpm",
+      "en": "Fedora 44 and .rpm"
+    },
+    {
+      "id": "install/appimage",
+      "ru": "Запуск AppImage",
+      "en": "Run the AppImage"
+    },
+    {
+      "id": "start/first-run",
+      "ru": "Первый запуск",
+      "en": "First launch"
+    },
+    {
+      "id": "start/first-tap",
+      "ru": "Первое касание",
+      "en": "Your first tap"
+    },
+    {
+      "id": "apps/catalog",
+      "ru": "Добавление приложений",
+      "en": "Manage apps"
+    },
+    {
+      "id": "apps/windows",
+      "ru": "Окна и фокус",
+      "en": "Windows and focus"
+    },
+    {
+      "id": "editor/open",
+      "ru": "Панель редактора",
+      "en": "Editor panel"
+    },
+    {
+      "id": "editor/canvas",
+      "ru": "Полотно и масштаб",
+      "en": "Canvas and zoom"
+    },
+    {
+      "id": "editor/stick",
+      "ru": "Стик движения",
+      "en": "Movement stick"
+    },
+    {
+      "id": "editor/tap",
+      "ru": "Тап в одной точке",
+      "en": "Tap one point"
+    },
+    {
+      "id": "editor/aim",
+      "ru": "Ручной прицел",
+      "en": "Manual aim"
+    },
+    {
+      "id": "editor/tap-aim",
+      "ru": "Короткое нажатие и удержание",
+      "en": "Tap and hold"
+    },
+    {
+      "id": "editor/bindings",
+      "ru": "Клавиши, группы и конфликты",
+      "en": "Bindings, groups and conflicts"
+    },
+    {
+      "id": "editor/edit",
+      "ru": "Копирование и правки",
+      "en": "Copy and edit"
+    },
+    {
+      "id": "editor/save",
+      "ru": "Сохранение черновика",
+      "en": "Save a draft"
+    },
+    {
+      "id": "layouts/local",
+      "ru": "Локальные раскладки",
+      "en": "Local layouts"
+    },
+    {
+      "id": "layouts/smart",
+      "ru": "Пресеты Smart",
+      "en": "Smart presets"
+    },
+    {
+      "id": "layouts/transfer",
+      "ru": "Импорт и экспорт",
+      "en": "Import and export"
+    },
+    {
+      "id": "game/display",
+      "ru": "Размер игрового окна",
+      "en": "Game surface size"
+    },
+    {
+      "id": "game/controls",
+      "ru": "Клавиши Smart",
+      "en": "Smart bindings"
+    },
+    {
+      "id": "game/tracking",
+      "ru": "Точка отсчёта и распознавание",
+      "en": "Origin and tracking"
+    },
+    {
+      "id": "display/hints",
+      "ru": "Подсказки клавиш",
+      "en": "Key hints"
+    },
+    {
+      "id": "display/fps",
+      "ru": "Счётчик FPS",
+      "en": "FPS counter"
+    },
+    {
+      "id": "display/language",
+      "ru": "Язык и клавиатура",
+      "en": "Language and keyboard"
+    },
+    {
+      "id": "reference/shortcuts",
+      "ru": "Сочетания клавиш",
+      "en": "Keyboard shortcuts"
+    },
+    {
+      "id": "maintenance/config",
+      "ru": "Резервная копия настроек",
+      "en": "Back up settings"
+    },
+    {
+      "id": "maintenance/update",
+      "ru": "Обновить Starr",
+      "en": "Update Starr"
+    },
+    {
+      "id": "maintenance/rollback",
+      "ru": "Вернуться к старой версии",
+      "en": "Roll back"
+    },
+    {
+      "id": "maintenance/remove",
+      "ru": "Удалить Starr",
+      "en": "Remove Starr"
+    },
+    {
+      "id": "help/startup",
+      "ru": "Starr не видит приложение",
+      "en": "Startup and missing apps"
+    },
+    {
+      "id": "help/input",
+      "ru": "Клавиша не вызывает касание",
+      "en": "A key does nothing"
+    },
+    {
+      "id": "help/diagnostics",
+      "ru": "Собрать диагностику",
+      "en": "Collect diagnostics"
+    },
+    {
+      "id": "reference/privacy",
+      "ru": "Данные на диске и в браузере",
+      "en": "Local data and privacy"
+    },
+    {
+      "id": "reference/build",
+      "ru": "Собрать из исходников",
+      "en": "Build from source"
+    },
+    {
+      "id": "reference/glossary",
+      "ru": "Термины и версии",
+      "en": "Glossary and versions"
+    }
+  ]
+}

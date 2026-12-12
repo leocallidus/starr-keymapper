@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 1,
+  "tag": "v0.4.1-1",
+  "version": "0.4.1",
+  "revision": 1,
+  "sourceCommit": "86d9e7d2947d27247c38c86014d00e89abd50bb8",
+  "packages": [
+    {
+      "format": "arch",
+      "arch": "x86_64",
+      "fileName": "starr-keymapper-0.4.1-1-x86_64.pkg.tar.zst",
+      "sha256": "b2cd0283de76308f65f69fcb520b56e467bc90b078b14e3221fa34c59d3b8a91",
+      "compatibility": [
+        {
+          "distribution": "Arch Linux",
+          "session": "KDE Plasma Wayland",
+          "runtime": "0.1.0-64",
+          "image": "0.1.0-64"
+        },
+        {
+          "distribution": "Arch Linux",
+          "session": "KDE Plasma Wayland",
+          "runtime": "0.1.0-63",
+          "image": "0.1.0-63"
+        }
+      ],
+      "bytes": 4340421,
+      "assetKey": "arch-x86_64",
+      "installPageId": "install/arch",
+      "status": "available"
+    }
+  ],
+  "sourceArchive": "starr-keymapper-0.4.1-1-source.tar.gz",
+  "checksums": "SHA256SUMS",
+  "notes": {
+    "ru": "notes.ru.md",
+    "en": "notes.en.md"
+  }
+}

@@ -1,0 +1,17 @@
+# Glossary and versions
+
+| Term | Meaning |
+|---|---|
+| [DroidLoom](../start/droidloom.md) | Runs Android apps on Linux. Runtime starts the system, image supplies its contents |
+| [Presenter](../help/startup.md) | Displays the Android window. Starr's version adds controls |
+| [Canvas](../editor/canvas.md) | App area used as the reference for saved positions |
+| [Slot](../layouts/local.md) | Storage for one layout |
+| [Tap](../editor/tap.md) | A touch at a chosen point |
+| [Stick](../editor/stick.md) | Movement control area |
+
+## Which versions work together?
+| Starr | DroidLoom pair on Arch |
+|---|---|
+| 0.4.1-1 | 0.1.0-64 or 0.1.0-63 |
+
+Both components must match. There are no Windows or macOS packages. Layouts depend on button positions, so check them after rotating the window. Consult the [changelog](SITE/changelog/) and [system requirements](../start/compatibility.md). For help, [describe the issue](../help/diagnostics.md).

@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 670">
+  <title>Evening express</title>
+  <defs>
+    <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#6e53c2"/><stop offset=".31" stop-color="#ed889e"/><stop offset=".59" stop-color="#ffc579"/><stop offset="1" stop-color="#f36552"/></linearGradient>
+    <linearGradient id="water" x2="0" y2="1"><stop stop-color="#ffac83"/><stop offset="1" stop-color="#59468b"/></linearGradient>
+    <path id="pine" d="M0 0l-11 38 6-2-12 25 7-3-14 30 19-4v15H5V84l19 4-14-30 7 3L5 36l6 2Z"/>
+    <path id="bird" d="M0 0q11 0 16 6Q22-5 37-6 23 0 17 12Z"/>
+    <pattern id="light" width="68" height="9" patternUnits="userSpaceOnUse"><path d="M12 2h48M3 7h27" stroke="#ffe597" stroke-width="2"/></pattern>
+    <g id="car"><path d="M0 0h105q7 0 7 8v22H-6V6Z" fill="#ee8258"/><path d="M-5 16h116v4H-5" fill="#302759"/><path d="M1 6h11v9H1zm15 0h11v9H16zm14 0h11v9H30zm15 0h11v9H45zm15 0h11v9H60zm15 0h11v9H75zm15 0h11v9H90z" fill="#ffeaac"/><path d="M-6 25h118v6H-6zM0-3h102v3H0z" fill="#342657"/></g>
+  </defs>
+  <path fill="url(#sky)" d="M0 0h1120v670H0z"/>
+  <g fill="#ffd7a3" opacity=".8"><path d="M0 182l101-2 68 6 84-2 112 8H0zM402 127l181-6 37 4 88 1 101 7H364zM602 218l211-15 80 7 227-24v34H604zM69 245l257-12 85 10z"/></g>
+  <circle cx="401" cy="266" r="115" fill="#fff2b0"/>
+  <path d="M237 277h328v4H237zm24 14h297v6H261zm8 18h263v8H269z" fill="#ffc47f"/>
+  <g fill="#442d63"><use href="#bird" transform="translate(516 165) scale(.8)"/><use href="#bird" transform="translate(552 139) scale(.55)"/><use href="#bird" transform="translate(490 141) scale(.35)"/></g>
+  <path fill="#d86a73" d="M0 172l180 92 32-2 66 44 31-2 49 24 99-26 60-30 32 4 68-30 49-7 130-64 110 86 214-32v288H0Z"/>
+  <path fill="#995080" d="M0 200l107 57 77 19 89 47 28-2 70 42 125-24 112-66 37 3 98-30 59-40 226-60 92-13v300H0Z"/>
+  <path fill="#5c4185" d="M0 163l53 53 24 7 36 42 78 35 79 65 75 13 228-12 79-39 84-25 90-52 147-50 147-36v305H0z"/>
+  <path fill="url(#water)" d="M0 375h1120v295H0Z"/>
+  <path d="M315 375h135l31 7-54 2 131 15-92 4 24 5-59 13 95 14-148 16 165 12-36 6 53 34-221 19-70-53 34-2-61-18 105-31-80-9 12-13 104-9z" fill="url(#light)"/>
+  <path fill="#342d60" d="M0 243l95 49 63 48 155 43 40 14H0zm1120-59L927 267l-110 54-66 7-73 26-231 30 260 4 219 52 194-4Z"/>
+  <path fill="#251e4c" fill-rule="evenodd" d="M475 350h645v165H475zm17 133h93v-55a46.5 46.5 0 00-93 0zm114 0h98v-55a49 49 0 00-98 0zm120 0h94v-55a47 47 0 00-94 0z"/>
+  <use href="#car" x="642" y="316"/><use href="#car" x="765" y="316"/><use href="#car" x="887" y="316"/>
+  <path d="M538 343l21-18q11-9 31-9h42v32h-94z" fill="#ff9966"/><path d="M544 339l16-13h26l-6 12z" fill="#261b44"/><path d="M531 343h16" stroke="#fff1ba" stroke-width="5"/>
+  <path d="M609 357v-101m115 101v-113m128 113v-99M598 270h24m90-14h26m-198 14q164-12 193-14t212 10" stroke="#372556" fill="none" stroke-width="4"/>
+  <path fill="#241f48" d="M0 330l99 54 65 22 99 32 46 21 93 47 60 41 226-68 100-70 170-9 162-65v335H0Z"/>
+  <g fill="#18182f"><use href="#pine" transform="translate(43 122) scale(4)"/><use href="#pine" transform="translate(109 233) scale(2.4)"/><use href="#pine" transform="translate(159 285) scale(2.1)"/><use href="#pine" transform="translate(217 355) scale(1.3)"/><use href="#pine" transform="translate(699 405) scale(1.25)"/><use href="#pine" transform="translate(765 324) scale(2.1)"/><use href="#pine" transform="translate(866 243) scale(3.2)"/><use href="#pine" transform="translate(930 250) scale(3.4)"/><use href="#pine" transform="translate(1065 60) scale(5.5)"/>
+  <path d="M0 343l195 94 99 51 84 19 101 59 342-107 299-170v381H0Z"/></g>
+  <path d="M104 574h602" stroke="#625578" stroke-width="5" stroke-linecap="round"/><path d="M104 574h186" stroke="#ffac62" stroke-width="5" stroke-linecap="round"/><circle cx="290" cy="574" r="8" fill="#fff7eb"/>
+  <g fill="#fff"><path d="M257 411l-23 18 23 18zm-31 0h6v36h-6zM545 411l23 18-23 18zm31 0h-6v36h6z"/><circle cx="401" cy="429" r="50"/></g>
+  <path d="M388 407l35 22-35 22z" fill="#191733"/>
+</svg>

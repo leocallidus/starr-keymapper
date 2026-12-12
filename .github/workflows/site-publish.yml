@@ -1,0 +1,81 @@
+name: Publish Pages
+on:
+  push:
+    branches: [main]
+    paths: ['site/**', '.github/workflows/site-*.yml']
+  workflow_dispatch:
+    inputs:
+      expected:
+        description: Expected stable tag, optional
+        type: string
+permissions:
+  contents: read
+concurrency:
+  group: starr-pages
+  cancel-in-progress: false
+jobs:
+  check:
+    if: github.ref == 'refs/heads/main'
+    uses: ./.github/workflows/site-check.yml
+  build:
+    needs: check
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: read
+    timeout-minutes: 12
+    defaults:
+      run:
+        working-directory: site
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: site/.node-version
+          cache: npm
+          cache-dependency-path: site/package-lock.json
+      - uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
+        id: pages
+      - run: npm ci
+      - name: Fetch mdBook and validate the stable release catalog
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EXPECTED_TAG: ${{ inputs.expected }}
+          RELEASE_REPO: ${{ github.repository }}
+          SITE_ORIGIN: ${{ steps.pages.outputs.origin }}
+          SITE_BASE: ${{ steps.pages.outputs.base_path }}/
+        run: |
+          bash scripts/mdbook.sh
+          npm run build
+          npm test
+          node_modules/.bin/playwright install --with-deps chromium
+          npm run test:e2e -- --project=chromium
+      - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+        with:
+          path: site/dist
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Publish static tree
+        id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
+      - name: Verify published revision
+        env:
+          PAGE: ${{ steps.deployment.outputs.page_url }}
+        run: |
+          for i in {1..20}; do
+            if curl -fsSL "${PAGE%/}/version.json?rev=$GITHUB_SHA" | jq -e --arg sha "$GITHUB_SHA" '.commit == $sha and .fixture == false'; then
+              exit 0
+            fi
+            sleep 10
+          done
+          exit 1

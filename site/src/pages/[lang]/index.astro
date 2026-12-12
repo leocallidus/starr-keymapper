@@ -1,0 +1,340 @@
+---
+import screenshots from "../../../content/screenshots.json";
+import Shell from "../../layouts/Shell.astro";
+import Example from "../../components/Example.astro";
+import Downloads from "../../components/Downloads.astro";
+import { languages } from "../../lib/platform";
+import { current, notes, date, home, root } from "../../lib/site";
+import {
+  Download,
+  ArrowRight,
+  ArrowUpRight,
+  BookOpen,
+  ChevronDown,
+  Expand,
+  ChevronRight,
+} from "@lucide/astro";
+export function getStaticPaths() {
+  return languages.map((lang) => ({ params: { lang } }));
+}
+const { lang } = Astro.params;
+const ru = lang === "ru",
+  t = (ruText: string, enText: string) => (ru ? ruText : enText);
+const dimensions = (id: string) => {
+  const entry = screenshots.find((x) => x.id === id && x.locale === lang)!;
+  return { width: entry.width, height: entry.height };
+};
+const base = home(lang),
+  media = root + "media/" + lang + "/",
+  book = base + "book/";
+const intro = t(
+  "Назначайте клавиши на экранные кнопки прямо в окне DroidLoom. Сохраните свою раскладку для каждого приложения.",
+  "Map keys to touch controls right in your DroidLoom window. Keep a separate layout for every app.",
+);
+const stages = [
+  [
+    t("Выберите приложение", "Choose an app"),
+    t(
+      "В Starr откройте «Добавить приложение…». Найдите нужное по имени или идентификатору пакета и нажмите «Добавить».",
+      "Select “Add app…” in Starr. Find an app by name or package ID and choose “Add”.",
+    ),
+    "apps",
+    "apps/catalog",
+  ],
+  [
+    t("Расположите метки", "Place the markers"),
+    t(
+      "В окне Android нажмите Ctrl+Shift+F9. Перетащите «Быстрое касание» на нужную кнопку. В инспекторе выберите пробел.",
+      "Press Ctrl+Shift+F9 in the Android window. Drag Quick tap onto a button and assign Space in the inspector.",
+    ),
+    "preview",
+    "editor/tap",
+  ],
+  [
+    t("Нажмите F8", "Press F8"),
+    t(
+      "Сохраните раскладку и включите управление клавишей F8. Теперь пробел коснётся кнопки. Нажмите F8 ещё раз для паузы.",
+      "Save the layout and press F8 to enable controls. Space now taps the button. Press F8 again to pause.",
+    ),
+    "result",
+    "start/first-tap",
+  ],
+];
+const faq = [
+  [
+    t("Обязательно устанавливать DroidLoom?", "Do I need DroidLoom?"),
+    t(
+      "Да. DroidLoom запускает Android-приложения в Linux. Starr добавляет управление в их окна. Сначала убедитесь, что приложение открывается без Starr.",
+      "Yes. DroidLoom runs Android apps on Linux. Starr adds controls inside those windows. Check that the app opens in DroidLoom first.",
+    ),
+    "start/droidloom",
+  ],
+  [
+    t("Какой пакет выбрать?", "Which file should I get?"),
+    t(
+      "Проверьте дистрибутив и архитектуру. Для Arch Linux x86_64 выберите .pkg.tar.zst. В списке загрузок указаны проверенные версии DroidLoom.",
+      "Check your distribution and architecture. For Arch Linux x86_64 choose .pkg.tar.zst. Each download lists its tested DroidLoom versions.",
+    ),
+    "install/choose",
+  ],
+  [
+    t("Почему F8 не действует?", "Why doesn’t F8 work?"),
+    t(
+      "Выйдите из поля ввода и вернитесь в окно нужного приложения. Если редактор не открывается, проверьте состояние DroidLoom в Starr.",
+      "Leave the text field and focus the correct Android window. If the editor won’t open, check the DroidLoom status in Starr.",
+    ),
+    "help/input",
+  ],
+  [
+    t(
+      "Что будет с раскладками после удаления приложения из Starr?",
+      "What happens to layouts when I remove an app from Starr?",
+    ),
+    t(
+      "Они останутся на компьютере. Когда вы снова добавите приложение с тем же идентификатором, Starr вернёт его раскладки.",
+      "They stay on your computer. When you add the same package again, Starr restores its layouts.",
+    ),
+    "maintenance/config",
+  ],
+];
+const recent = current && notes(current.tag, lang);
+---
+
+<Shell
+  lang={lang}
+  title={t(
+    "Starr Keymapper · Управление Android на Linux",
+    "Starr Keymapper · Android controls on Linux",
+  )}
+  description={intro}
+>
+  <section class="hero wrap">
+    <div class="message">
+      <div class="edition">
+        <span class="live"></span>
+        {current ? (
+          <a href={base + "changelog/" + current.tag + "/"}>
+            Starr Keymapper {current.tag}
+          </a>
+        ) : (
+          t("Для Linux", "For Linux")
+        )}
+      </div>
+      <h1>
+        {t("Управляйте Android", "Control Android")}
+        <br />
+        {t("с клавиатуры", "with your keyboard")}
+        <br />
+        {t("и мыши", "and mouse")}
+        <span>.</span>
+      </h1>
+      <p>{intro}</p>
+      <div class="actions">
+        <a class="action" href="#download">
+          <Download size={20} />
+          {current ? (
+            <>
+              <span class="only-linux">
+                {t("Скачать для Linux", "Download for Linux")}
+              </span>
+              <span class="other-os">
+                {t("Все пакеты Linux", "View Linux packages")}
+              </span>
+            </>
+          ) : (
+            t("Проверить доступность", "Check availability")
+          )}
+        </a>
+        <a class="more" href={book + "start/first-tap.html"}>
+          {t("С чего начать", "Get started")} <ArrowRight size={19} />
+        </a>
+      </div>
+      <div class="conditions">
+        <strong class="other-os">
+          {t(
+            "Starr Keymapper доступен только на Linux.",
+            "Starr Keymapper is available only on Linux.",
+          )}
+        </strong>
+        <a href={book + "start/compatibility.html"}>
+          Linux x86_64 · KDE Plasma · Wayland <ArrowUpRight size={15} />
+        </a>
+      </div>
+    </div>
+    <Example lang={lang} />
+  </section>
+  <section class="walk" id="demo">
+    <div class="wrap">
+      <p class="eyebrow">01 / {t("Как работает", "How it works")}</p>
+      <h2>{t("От клавиши до касания", "From a keypress to a tap")}</h2>
+      <div class="steps">
+        {stages.map(([title, desc, shot, chapter], i) => (
+          <article class:list={["step", { chosen: i === 0 }]}>
+            <h3>
+              <span>{"0" + (i + 1)}</span>
+              <b>{title}</b>
+              <button hidden aria-pressed={i === 0}>
+                {title}
+              </button>
+            </h3>
+            <div class="details">
+              <p>{desc}</p>
+              <a class="textlink" href={book + chapter + ".html"}>
+                {t("Открыть главу", "Read chapter")} →
+              </a>
+            </div>
+            <a class="frame" data-zoom={title} href={media + shot + ".png"}>
+              <img
+                {...dimensions(shot)}
+                loading="lazy"
+                src={media + shot + ".png"}
+                alt={title}
+              />
+              <Expand />
+            </a>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+  <section class="wrap flexibility">
+    <div>
+      <p class="eyebrow">02 / {t("Раскладки", "Layouts")}</p>
+      <h2>{t("Свои клавиши для каждого окна", "Your keys, app by app")}</h2>
+      <p>
+        {t(
+          "Поставьте метки в портретном или альбомном окне. При переходе между приложениями Starr приостановит управление, чтобы касание не попало в другое окно.",
+          "Place markers in portrait or landscape windows. When you switch apps, Starr pauses controls so your taps stay in the right window.",
+        )}
+      </p>
+      <a class="textlink" href={book + "apps/windows.html"}>
+        {t("Настроить второе приложение", "Set up another app")} →
+      </a>
+      <h3>
+        Smart FullHD <span> / </span> Smart 2K
+      </h3>
+      <p>
+        {t(
+          "Для Brawl Stars есть готовые раскладки под два размера полотна. Встроенный вариант сохранится, даже если вы передвинете метки и сохраните свою копию.",
+          "Brawl Stars comes with layouts for two canvas sizes. Adjust the markers and save a personal copy while keeping the original preset.",
+        )}
+      </p>
+      <a class="textlink" href={book + "layouts/smart.html"}>
+        {t("Выбрать размер полотна", "Choose a canvas size")} →
+      </a>
+    </div>
+    <div class="pair">
+      {[
+        ["presets", "Smart FullHD"],
+        ["portrait", t("Портретное окно", "Portrait window")],
+      ].map(([id, title]) => (
+        <a href={root + "media/shared/" + id + ".png"} data-zoom={title}>
+          <img
+            {...dimensions(id)}
+            src={root + "media/shared/" + id + ".png"}
+            loading="lazy"
+            alt={title}
+          />
+        </a>
+      ))}
+    </div>
+  </section>
+  <Downloads lang={lang} />
+  {recent && current && (
+    <section class="news">
+      <div class="wrap">
+        <div>
+          <p class="eyebrow">
+            {t("Что нового", "What’s new")} · {date(current.publishedAt, lang)}
+          </p>
+          <h2>{recent.title}</h2>
+          <p>{recent.lead}</p>
+        </div>
+        <div class="newslinks">
+          <a href={base + "changelog/" + current.tag + "/"}>
+            {t("Читать о версии", "Release notes")} {current.tag}{" "}
+            <ArrowRight size={18} />
+          </a>
+          <a href={base + "changelog/"}>
+            {t("Все изменения", "All changes")} <ArrowUpRight size={18} />
+          </a>
+        </div>
+      </div>
+    </section>
+  )}
+  <section class="wrap handbook">
+    <div>
+      <BookOpen size={42} />
+      <h2>{t("Руководство", "Handbook")}</h2>
+      <p>
+        {t(
+          "Установите Starr, настройте касания и узнайте, как восстановить штатный ввод. Каждую операцию можно повторить по шагам.",
+          "Install Starr, fine-tune your taps and learn to restore standard controls. Follow the illustrated steps at your own pace.",
+        )}
+      </p>
+      <a class="action" href={book}>
+        {t("Открыть книгу", "Open handbook")} <ArrowRight size={18} />
+      </a>
+    </div>
+    <div class="reading">
+      {[
+        ["install/choose", t("Начать с установки", "Start with installation")],
+        ["start/first-tap", t("Первое касание", "Your first tap")],
+        ["help/startup", t("Не открывается редактор", "Editor won’t open")],
+        [
+          "maintenance/remove",
+          t("Вернуть штатный ввод", "Restore standard input"),
+        ],
+      ].map(([path, label], i) => (
+        <a href={book + path + ".html"}>
+          <span>0{i + 1}</span>
+          {label}
+          <ChevronRight size={20} />
+        </a>
+      ))}
+    </div>
+  </section>
+  <section class="wrap faq">
+    <h2>{t("Частые вопросы", "Common questions")}</h2>
+    <div>
+      {faq.map(([q, a, path]) => (
+        <details>
+          <summary>
+            {q}
+            <ChevronDown size={20} />
+          </summary>
+          <p>{a}</p>
+          <a class="textlink" href={book + path + ".html"}>
+            {t("Подробнее", "Learn more")} →
+          </a>
+        </details>
+      ))}
+    </div>
+  </section>
+</Shell>
+<script>
+  const steps = document.querySelectorAll<HTMLElement>(".step");
+  for (const step of steps) {
+    step.querySelector("button")!.onclick = () => {
+      for (const el of steps) {
+        el.classList.toggle("chosen", el === step);
+        el.querySelector("button")!.setAttribute(
+          "aria-pressed",
+          String(el === step),
+        );
+      }
+    };
+  }
+  const desktop = matchMedia("(min-width:761px)");
+  function updateSteps() {
+    document
+      .querySelector(".steps")!
+      .classList.toggle("ready", desktop.matches);
+    for (const step of steps) {
+      step.querySelector("button")!.hidden = !desktop.matches;
+      step.querySelector("b")!.hidden = desktop.matches;
+    }
+  }
+  desktop.addEventListener("change", updateSteps);
+  updateSteps();
+</script>

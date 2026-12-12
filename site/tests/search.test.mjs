@@ -1,0 +1,38 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { search } from "../public/search.js";
+for (const lang of ["en", "ru"])
+  test("Local search · " + lang, () => {
+    const items = JSON.parse(
+      readFileSync("dist/" + lang + "/book/search.json"),
+    );
+    const cases = {
+      F8: "help/input",
+      "Ctrl+Shift+F9": "editor/open",
+      "profiles-v2.json": "maintenance/config",
+      ".AppImage": "install/appimage",
+      "0.1.0-64": "start/compatibility",
+      ...(lang === "ru"
+        ? {
+            полотно: "editor/canvas",
+            "штатный presenter": "help/startup",
+            пробел: "start/first-tap",
+            счётчик: "display/fps",
+            счетчик: "display/fps",
+          }
+        : {
+            canvas: "editor/canvas",
+            "standard presenter": "help/startup",
+            Space: "start/first-tap",
+            FPS: "display/fps",
+          }),
+    };
+    for (const [query, id] of Object.entries(cases))
+      assert(
+        search(items, query)
+          .slice(0, 5)
+          .some((item) => item.href.endsWith(id + ".html")),
+        query + " → " + id,
+      );
+  });

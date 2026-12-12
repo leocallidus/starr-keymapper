@@ -1,0 +1,63 @@
+---
+import Shell from "../../../layouts/Shell.astro";
+import Downloads from "../../../components/Downloads.astro";
+import { languages } from "../../../lib/platform";
+import { home, list, date, current, notes } from "../../../lib/site";
+export function getStaticPaths() {
+  return languages.flatMap((lang) =>
+    list.map((r, i) => ({ params: { lang, tag: r.tag }, props: { r, i } })),
+  );
+}
+const { lang, tag } = Astro.params;
+const { r, i } = Astro.props;
+const n = notes(tag, lang);
+const ru = lang === "ru",
+  b = home(lang);
+---
+
+<Shell
+  lang={lang}
+  title={tag + " · " + n.title + " · Starr Keymapper"}
+  path={"changelog/" + tag + "/"}
+  description={n.lead}
+>
+  <article class="wrap history">
+    <a class="textlink" href={b + "changelog/"}>
+      ← {ru ? "Все изменения" : "All changes"}
+    </a>
+    <h1>{n.title}</h1>
+    <p>
+      {tag} · <time datetime={r.publishedAt}>{date(r.publishedAt, lang)}</time>
+    </p>
+    {r.tag !== current?.tag && current && (
+      <a href={b + "#download"} class="textlink">
+        {ru ? "Текущая версия" : "Current version"} {current.tag} →
+      </a>
+    )}
+    <p class="intro">{n.lead}</p>
+    <Fragment set:html={n.html} />
+    {r.historical && (
+      <p>
+        {ru
+          ? "Архивная запись. Публичных файлов этого выпуска нет."
+          : "Historical note. No public downloads for this version."}
+      </p>
+    )}
+    <a class="textlink" href={b + "book/maintenance/update.html"}>
+      {ru ? "Как обновиться" : "Updating Starr"} →
+    </a>
+    <div class="links">
+      {list[i + 1] && (
+        <a href={b + "changelog/" + list[i + 1].tag + "/"}>
+          ← {list[i + 1].tag}
+        </a>
+      )}
+      {i > 0 && (
+        <a href={b + "changelog/" + list[i - 1].tag + "/"}>
+          {list[i - 1].tag} →
+        </a>
+      )}
+    </div>
+  </article>
+  {!r.historical && <Downloads lang={lang} release={r} archive />}
+</Shell>

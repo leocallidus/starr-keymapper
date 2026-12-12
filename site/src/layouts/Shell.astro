@@ -1,0 +1,177 @@
+---
+import { root, home, git, current, fixture } from "../lib/site";
+import { desktopLinux, type Lang } from "../lib/platform";
+import { siGithub } from "simple-icons";
+import { Menu, ArrowUpRight, Globe, X } from "@lucide/astro";
+import "../styles/global.css";
+interface Props {
+  lang: Lang;
+  title: string;
+  description: string;
+  path?: string;
+}
+const { lang, title, description, path = "" } = Astro.props;
+const ru = lang === "ru",
+  base = home(lang);
+const links = [
+  [base + "#demo", ru ? "Как работает" : "How it works"],
+  [base + "#download", ru ? "Скачать" : "Download"],
+  [base + "book/", ru ? "Руководство" : "Handbook"],
+  [base + "changelog/", ru ? "Что нового" : "Changelog"],
+];
+const canonical = new URL(base + path, Astro.site);
+---
+
+<!doctype html>
+<html lang={lang} data-base={root}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="icon" href={root + "icons/starr.svg"} />
+    <link rel="canonical" href={canonical} />
+    {["ru", "en"].map((l) => (
+      <link
+        rel="alternate"
+        hreflang={l}
+        href={new URL(root + l + "/" + path, Astro.site)}
+      />
+    ))}
+    {!path && (
+      <link
+        rel="alternate"
+        hreflang="x-default"
+        href={new URL(root, Astro.site)}
+      />
+    )}
+    <meta property="og:url" content={canonical} />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta
+      property="og:image"
+      content={new URL(root + "media/" + lang + "/preview.png", Astro.site)}
+    />
+    <link rel="stylesheet" href={root + "fonts/type.css"} />
+    {fixture && <meta name="robots" content="noindex" />}
+    <script
+      is:inline
+      set:html={`try{if((${desktopLinux.toString()})(navigator.userAgent))document.documentElement.classList.add('linux')}catch{}`}
+    ></script>
+  </head>
+  <body>
+    <a class="skip" href="#main">
+      {ru ? "К содержанию" : "Skip to content"}
+    </a>
+    {fixture && (
+      <small class="fixture">
+        {ru ? "Локальный предпросмотр" : "Local preview"}
+      </small>
+    )}
+    <header>
+      <div class="wrap top">
+        <a class="brand" href={base}>
+          <img width="38" height="38" src={root + "icons/starr.svg"} alt="" />
+          Starr Keymapper
+        </a>
+        <nav
+          id="menu"
+          aria-label={ru ? "Основная навигация" : "Main navigation"}
+        >
+          {links.map(([href, t]) => (
+            <a href={href}>{t}</a>
+          ))}
+        </nav>
+        <div class="tools">
+          <details class="locale">
+            <summary>
+              <Globe size={18} />
+              {lang.toUpperCase()}
+            </summary>
+            <div>
+              {(["en", "ru"] as const).map((l) => (
+                <a
+                  data-lang={l}
+                  lang={l}
+                  aria-current={lang === l ? "true" : undefined}
+                  href={home(l) + path}
+                >
+                  {l === "ru" ? "Русский" : "English"}
+                </a>
+              ))}
+              <button data-auto hidden>
+                {ru ? "Как в браузере" : "Use browser language"}
+              </button>
+            </div>
+          </details>
+          <a class="github" href={git} aria-label="GitHub">
+            <svg viewBox="0 0 24 24" width="22" aria-hidden="true">
+              <path fill="currentColor" d={siGithub.path} />
+            </svg>
+          </a>
+          <button
+            id="burger"
+            aria-controls="menu"
+            aria-expanded="false"
+            aria-label={ru ? "Меню" : "Menu"}
+            hidden
+          >
+            <Menu />
+            <X />
+          </button>
+        </div>
+      </div>
+    </header>
+    <main id="main">
+      <slot />
+    </main>
+    <footer>
+      <div class="wrap">
+        <div class="end">
+          <a class="brand" href={base}>
+            <img width="34" height="34" src={root + "icons/starr.svg"} alt="" />
+            Starr Keymapper
+          </a>
+          {links.slice(1).map(([href, t]) => (
+            <a href={href}>{t}</a>
+          ))}
+          <a href={git + "/issues"}>
+            {ru ? "Сообщить об ошибке" : "Report an issue"}{" "}
+            <ArrowUpRight size={16} />
+          </a>
+        </div>
+        <div class="fine">
+          <span>
+            {ru
+              ? "Для приложений DroidLoom на Linux"
+              : "For DroidLoom apps on Linux"}
+          </span>
+          <a href={current?.source || git}>
+            {ru ? "Исходный код" : "Source code"}
+          </a>
+          <a href={git + "/blob/main/LICENSE"}>GPL-3.0-or-later</a>
+          <a href={root + "licenses/credits.txt"}>
+            {ru ? "Шрифты и знаки" : "Credits"}
+          </a>
+          <a href={git}>GitHub</a>
+        </div>
+      </div>
+    </footer>
+    <dialog id="viewer" aria-labelledby="picture-title">
+      <div>
+        <h2 id="picture-title"></h2>
+        <a href="#" data-file>
+          {ru ? "Оригинал" : "Original"}
+        </a>
+        <button aria-label={ru ? "Закрыть" : "Close"}>
+          <X />
+        </button>
+      </div>
+      <img alt="" />
+    </dialog>
+    <script>
+      import "../scripts/common";
+    </script>
+  </body>
+</html>

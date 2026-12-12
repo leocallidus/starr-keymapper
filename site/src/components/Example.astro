@@ -1,0 +1,188 @@
+---
+import { Expand, RotateCcw, Play } from "@lucide/astro";
+import { root } from "../lib/site";
+import type { Lang } from "../lib/platform";
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const ru = lang === "ru",
+  folder = root + "media/" + lang + "/";
+const label = ru
+  ? "Редактор Starr поверх учебного плеера"
+  : "Starr editor over a sample player";
+---
+
+<figure class="example" data-example>
+  <div class="canvas">
+    <img
+      class="valley"
+      src={root + "icons/valley.svg"}
+      width="1120"
+      height="670"
+      fetchpriority="high"
+      alt={
+        ru
+          ? "Кнопка воспроизведения в центре плеера"
+          : "Play button in the sample player"
+      }
+    />
+    <div class="playing" hidden>
+      <span></span>
+    </div>
+    <img
+      class="overlay"
+      width="1120"
+      height="670"
+      src={folder + "tap.png"}
+      alt={label}
+    />
+    <div class="hint" aria-hidden="true">
+      <div class="key">
+        {ru ? "Пробел" : "Space"}
+        <svg width="26" height="12" viewBox="0 0 26 12">
+          <path
+            d="M2 3v6h22V3"
+            stroke="currentColor"
+            stroke-width="2"
+            fill="none"
+          />
+        </svg>
+      </div>
+    </div>
+    <div class="target"></div>
+    <a
+      class="enlarge"
+      data-zoom={label}
+      aria-label={ru ? "Увеличить снимок редактора" : "View full editor"}
+      href={folder + "preview.png"}
+    >
+      <Expand size={18} />
+    </a>
+  </div>
+  <figcaption>
+    <button
+      class="try"
+      hidden
+      data-ready={ru ? "Показать касание" : "Show tap"}
+      data-finish={ru ? "Повторить" : "Replay"}
+    >
+      <Play size={16} fill="currentColor" />
+      <span></span>
+    </button>
+    <button
+      class="reset"
+      hidden
+      aria-label={ru ? "Вернуться к настройке" : "Back to setup"}
+    >
+      <RotateCcw size={19} />
+    </button>
+    <span
+      class="outcome"
+      role="status"
+      data-init={ru ? "Пробел запускает плеер" : "Space starts playback"}
+      data-saved={ru ? "Сохранено · F8" : "Saved · F8"}
+      data-end={ru ? "Касание запустило плеер" : "Tap started playback"}
+    >
+      {ru ? "Пробел запускает плеер" : "Space starts playback"}
+    </span>
+  </figcaption>
+  <noscript>
+    <a href={folder + "result.png"}>
+      {ru ? "Посмотреть результат касания" : "View tap result"}
+    </a>
+  </noscript>
+</figure>
+<script>
+  import { animate } from "motion/mini";
+  const demo = document.querySelector<HTMLElement>("[data-example]")!;
+  const trigger = demo.querySelector<HTMLButtonElement>(".try")!;
+  const clear = demo.querySelector<HTMLButtonElement>(".reset")!;
+  const status = demo.querySelector<HTMLElement>(".outcome")!;
+  const playing = demo.querySelector<HTMLElement>(".playing")!;
+  const key = demo.querySelector<HTMLElement>(".key")!;
+  const ring = demo.querySelector<HTMLElement>(".target")!;
+  const layer = demo.querySelector<HTMLElement>(".overlay")!;
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)");
+  let tasks: ReturnType<typeof animate>[] = [];
+  let run = 0;
+  function stop() {
+    run++;
+    tasks.forEach((a) => a.cancel());
+    tasks = [];
+    for (const el of [layer, key, ring]) el.removeAttribute("style");
+  }
+  function reset() {
+    stop();
+    demo.classList.remove("finished");
+    status.textContent = status.dataset.init!;
+    trigger.querySelector("span")!.textContent = trigger.dataset.ready!;
+    playing.hidden = clear.hidden = true;
+  }
+  function finish() {
+    demo.classList.add("finished");
+    playing.hidden = clear.hidden = false;
+    status.textContent = status.dataset.end!;
+    trigger.querySelector("span")!.textContent = trigger.dataset.finish!;
+  }
+  async function show() {
+    reset();
+    const id = run;
+    if (reduce.matches) {
+      finish();
+      return;
+    }
+    status.textContent = status.dataset.saved!;
+    const play = (a: ReturnType<typeof animate>) => {
+      tasks.push(a);
+      return Promise.resolve(a).then(
+        () => true,
+        () => false,
+      );
+    };
+    if (
+      !(await play(animate(layer, { opacity: [1, 0] }, { duration: 0.18 }))) ||
+      run !== id
+    )
+      return;
+    if (
+      !(await play(
+        animate(
+          key,
+          {
+            transform: [
+              "translateY(0px)",
+              "translateY(4px)",
+              "translateY(0px)",
+            ],
+          },
+          { duration: 0.11 },
+        ),
+      )) ||
+      run !== id
+    )
+      return;
+    finish();
+    await play(
+      animate(
+        ring,
+        { opacity: [1, 0], transform: ["scale(1)", "scale(1.8)"] },
+        { duration: 0.26 },
+      ),
+    );
+  }
+  trigger.onclick = show;
+  clear.onclick = () => {
+    reset();
+    trigger.focus();
+  };
+  reduce.onchange = () => {
+    if (tasks.length) {
+      stop();
+      finish();
+    }
+  };
+  window.addEventListener("pagehide", reset);
+  trigger.hidden = false;
+  reset();
+</script>

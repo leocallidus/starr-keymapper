@@ -1,0 +1,47 @@
+---
+import Shell from "../../../layouts/Shell.astro";
+import { languages } from "../../../lib/platform";
+import { home, list, date, notes } from "../../../lib/site";
+export function getStaticPaths() {
+  return languages.map((lang) => ({ params: { lang } }));
+}
+const { lang } = Astro.params;
+const ru = lang === "ru",
+  b = home(lang),
+  title = ru ? "Что нового" : "Changelog";
+---
+
+<Shell
+  lang={lang}
+  title={title + " · Starr Keymapper"}
+  path="changelog/"
+  description={
+    ru
+      ? "История изменений, совместимость и файлы выпусков Starr Keymapper."
+      : "Starr Keymapper updates, compatibility and release downloads."
+  }
+>
+  <div class="wrap history">
+    <a href={b} class="textlink">
+      ← Starr Keymapper
+    </a>
+    <h1>{title}</h1>
+    {list.map((r) => {
+      const n = notes(r.tag, lang);
+      return (
+        <article class="item">
+          <time datetime={r.publishedAt}>{date(r.publishedAt, lang)}</time>
+          <h2>
+            <a href={b + "changelog/" + r.tag + "/"}>
+              {r.tag} · {n.title}
+            </a>
+          </h2>
+          <p>{n.lead}</p>
+          <a class="textlink" href={b + "changelog/" + r.tag + "/"}>
+            {ru ? "Подробности" : "Release notes"} →
+          </a>
+        </article>
+      );
+    })}
+  </div>
+</Shell>

@@ -1,0 +1,159 @@
+---
+import { Download, Copy, ChevronDown, ArrowUpRight } from "@lucide/astro";
+import { siArchlinux, siDebian, siFedora, siAppimage } from "simple-icons";
+import { home, git, current, date, type Release } from "../lib/site";
+import type { Lang } from "../lib/platform";
+interface Props {
+  lang: Lang;
+  release?: Release | null;
+  archive?: boolean;
+}
+const { lang, release = current, archive = false } = Astro.props;
+const b = home(lang),
+  ru = lang === "ru";
+const rows = [
+  ["arch", "Arch Linux", ".pkg.tar.zst", siArchlinux, "#117bb3"],
+  ["deb", "Debian", ".deb", siDebian, "#c11956"],
+  ["rpm", "Fedora", ".rpm", siFedora, "#245699"],
+  ["appimage", "AppImage", ".AppImage", siAppimage, "#237ab0"],
+] as const;
+const t = (a: string, b: string) => (ru ? a : b);
+---
+
+<section id="download" class="downloads wrap" aria-labelledby="d-title">
+  <div class="section-head">
+    <div>
+      <p class="eyebrow">{t("Установка", "Installation")}</p>
+      <h2 id="d-title">
+        {archive
+          ? t("Файлы выпуска", "Release files")
+          : t("Скачать Starr Keymapper", "Download Starr Keymapper")}
+      </h2>
+    </div>
+    {release && (
+      <a href={b + "changelog/" + release.tag + "/"}>
+        {release.tag} · {date(release.publishedAt, lang)}{" "}
+        <ArrowUpRight size={17} />
+      </a>
+    )}
+  </div>
+  <p class="intro">
+    {release
+      ? t(
+          "Выберите пакет для своей системы. Для работы нужен DroidLoom.",
+          "Choose the package for your system. Starr requires DroidLoom.",
+        )
+      : t("Стабильный выпуск пока не опубликован.", "No stable release yet.")}
+  </p>
+  <a class="textlink" href={b + "book/start/compatibility.html"}>
+    {t(
+      "Как проверить систему и версию DroidLoom",
+      "Check your system and DroidLoom version",
+    )}{" "}
+    →
+  </a>
+  <div class="files">
+    {rows.map(([format, name, ext, icon, color]) => {
+      const files = release?.packages.filter((p) => p.format === format) ?? [];
+      return (
+        <div class="pkg" id={"pkg-" + format}>
+          <div class="platform">
+            <svg aria-hidden="true" width="32" height="32" viewBox="0 0 24 24">
+              <path d={icon.path} fill={color} />
+            </svg>
+            <div>
+              <h3>{name}</h3>
+              <code>{ext}</code>
+            </div>
+          </div>
+          <div class="versions">
+            {files.length ? (
+              files.map((p) =>
+                p.status === "withdrawn" ? (
+                  <p>
+                    {t("Сборка отозвана", "Build withdrawn")} ·{" "}
+                    {p.reason?.[lang]}
+                  </p>
+                ) : (
+                  <div class="variant">
+                    <div>
+                      <p>
+                        {p.arch} ·{" "}
+                        {(p.bytes / 1048576).toLocaleString(lang, {
+                          minimumFractionDigits: 1,
+                          maximumFractionDigits: 1,
+                        })}{" "}
+                        {t("МиБ", "MiB")} · {p.compatibility[0].session}
+                      </p>
+                      <p class="dim">
+                        DroidLoom{" "}
+                        {p.compatibility.map((c) => c.runtime).join(" / ")}
+                      </p>
+                      <code>{p.fileName}</code>
+                    </div>
+                    <a
+                      class="action small"
+                      href={p.downloadUrl}
+                      aria-label={
+                        t("Скачать", "Download") +
+                        " " +
+                        ext +
+                        " " +
+                        name +
+                        " " +
+                        p.arch
+                      }
+                    >
+                      <Download size={18} />
+                      {t("Скачать", "Download")} {ext}
+                    </a>
+                    <details>
+                      <summary>
+                        SHA-256 <ChevronDown size={16} />
+                      </summary>
+                      <code>{p.sha256}</code>
+                      <a class="textlink" href={b + "book/install/choose.html"}>
+                        {t("Проверить файл", "Verify file")}
+                      </a>
+                    </details>
+                    <div class="copy">
+                      <button hidden data-copy={p.downloadUrl}>
+                        <Copy size={15} />
+                        {t("Скопировать ссылку", "Copy file link")}
+                      </button>
+                      <span role="status" />
+                    </div>
+                  </div>
+                ),
+              )
+            ) : (
+              <p class="planned">
+                {archive
+                  ? t(
+                      "Для этой версии пакет не выпускался",
+                      "No package for this release",
+                    )
+                  : t("Готовим пакет", "Package in preparation")}
+              </p>
+            )}
+          </div>
+          <a class="how" href={b + "book/install/" + format + ".html"}>
+            {files.length
+              ? t("Установка", "Install")
+              : t("Требования", "Requirements")}{" "}
+            <ArrowUpRight size={16} />
+          </a>
+        </div>
+      );
+    })}
+  </div>
+  <div class="links">
+    <a href={release?.releaseUrl || git + "/releases"}>
+      {t("Файлы на GitHub", "Files on GitHub")} <ArrowUpRight size={16} />
+    </a>
+    {release?.sums && <a href={release.sums}>SHA256SUMS</a>}
+    {release?.source && (
+      <a href={release.source}>{t("Архив исходников", "Source archive")}</a>
+    )}
+  </div>
+</section>

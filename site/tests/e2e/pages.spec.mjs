@@ -1,0 +1,139 @@
+import { test, expect } from "@playwright/test";
+import AxeBuilder from "@axe-core/playwright";
+test("Root selection, deep links, saved language and automatic reset", async ({
+  browser,
+  baseURL,
+}) => {
+  const page = await browser.newPage({ locale: "ru-RU", baseURL });
+  await page.goto("./?from=test#download");
+  await expect(page).toHaveURL(baseURL + "ru/?from=test#download");
+  await page.locator(".locale summary").click();
+  await page.locator("[data-lang=en]").click();
+  await expect(page).toHaveURL(baseURL + "en/?from=test#download");
+  await page.goto("./ru/changelog/");
+  await expect(page.locator("html")).toHaveAttribute("lang", "ru");
+  await page.goto("./");
+  await expect(page).toHaveURL(baseURL + "en/");
+  await page.locator(".locale summary").click();
+  await page.locator("[data-auto]").click();
+  await expect(page).toHaveURL(baseURL + "ru/");
+  await page.close();
+});
+test("Android notice leaves packages and checksums accessible", async ({
+  browser,
+  baseURL,
+}) => {
+  const page = await browser.newPage({
+    userAgent: "Mozilla/5.0 (Linux; Android 15) Mobile",
+    baseURL,
+    viewport: { width: 390, height: 850 },
+  });
+  await page.addInitScript(() =>
+    Object.defineProperty(window, "localStorage", {
+      get() {
+        throw Error("disabled");
+      },
+    }),
+  );
+  await page.goto("./en/");
+  await expect(page.locator(".conditions .other-os")).toBeVisible();
+  await page.locator(".hero .action").click();
+  await expect(page.locator("#pkg-arch .action")).toHaveAttribute(
+    "href",
+    /^https:\/\/github.com\/.+\.pkg\.tar\.zst$/,
+  );
+  await page.locator("#pkg-arch summary").click();
+  await expect(page.locator("#pkg-arch details code")).toHaveText(
+    /^[0-9a-f]{64}$/,
+  );
+  await page.locator("#burger").click();
+  await expect(page.locator("#menu")).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(page.locator("#menu")).toBeHidden();
+  await page.close();
+});
+test("Desktop Linux, demo, dialog and motion preferences", async ({
+  browser,
+  baseURL,
+}) => {
+  const page = await browser.newPage({
+    userAgent: "X11 Linux x86_64",
+    baseURL,
+  });
+  await page.goto("./ru/");
+  await expect(page.locator(".only-linux")).toBeVisible();
+  for (const reducedMotion of ["no-preference", "reduce"]) {
+    await page.emulateMedia({ reducedMotion });
+    await page.locator(".try").click();
+    await expect(page.locator(".playing")).toBeVisible();
+    await page.locator(".reset").click();
+    await expect(page.locator(".playing")).toBeHidden();
+  }
+  const opener = page.locator(".enlarge");
+  await opener.focus();
+  await page.keyboard.press("Enter");
+  await expect(page.locator("dialog")).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(opener).toBeFocused();
+  await page.locator(".step button").last().click();
+  await expect(page.locator(".step .frame").last()).toBeVisible();
+  await page.close();
+});
+test("Static downloads and chapter list without scripts", async ({
+  browser,
+  baseURL,
+}) => {
+  const page = await browser.newPage({ javaScriptEnabled: false, baseURL });
+  await page.goto("./");
+  await page.getByText("Русский", { exact: true }).click();
+  await expect(page.locator(".pkg")).toHaveCount(4);
+  await expect(page.locator(".step .details").last()).toBeVisible();
+  await page.goto("./en/book/");
+  await expect(page.locator("#toc nav a")).toHaveCount(41);
+  await page.locator('a[href$="install/arch.html"]').first().click();
+  await expect(page.locator("pre").first()).toContainText("pacman");
+  await page.close();
+});
+test("Handbook search, mobile contents and language parity", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 840 });
+  await page.goto("./ru/book/");
+  await page.locator("#query").fill("счетчик");
+  await page.locator('#results a[href$="display/fps.html"]').click();
+  await page.locator("#lang").click();
+  await expect(page.locator("h1")).toContainText("FPS");
+  await page.locator("#theme").click();
+  await page.locator("summary").click();
+  await page.keyboard.press("Escape");
+  await expect(page.locator("#toc nav")).toBeHidden();
+});
+for (const lang of ["ru", "en"])
+  test("Widths · " + lang, async ({ page }) => {
+    for (const path of ["", "book/maintenance/config.html", "changelog/"]) {
+      await page.goto("./" + lang + "/" + path);
+      await page.evaluate(() => document.fonts.ready);
+      for (const width of [320, 390, 768, 1024, 1366, 1920]) {
+        await page.setViewportSize({ width, height: 820 });
+        await expect
+          .poll(
+            () => page.evaluate(() => document.documentElement.scrollWidth),
+            { message: path + " " + width, timeout: 1400 },
+          )
+          .toBeLessThanOrEqual(width);
+      }
+    }
+  });
+test("Automated accessibility checks", async ({ page, browserName }) => {
+  test.skip(browserName !== "chromium");
+  for (const path of ["ru/", "en/", "ru/book/", "en/changelog/"]) {
+    await page.goto("./" + path);
+    const { violations } = await new AxeBuilder({ page })
+      .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
+      .analyze();
+    expect(
+      violations.map((v) => [v.id, v.nodes.map((n) => n.target)]),
+      path,
+    ).toEqual([]);
+  }
+});
