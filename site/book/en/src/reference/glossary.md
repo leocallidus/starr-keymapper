@@ -12,6 +12,7 @@
 ## Which versions work together?
 | Starr | DroidLoom pair on Arch |
 |---|---|
+| 0.4.3-1 | 0.1.0-64 or 0.1.0-63 |
 | 0.4.1-1 | 0.1.0-64 or 0.1.0-63 |
 
 Both components must match. There are no Windows or macOS packages. Layouts depend on button positions, so check them after rotating the window. Consult the [changelog](SITE/changelog/) and [system requirements](../start/compatibility.md). For help, [describe the issue](../help/diagnostics.md).

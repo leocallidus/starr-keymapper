@@ -8,4 +8,4 @@ Select a slot and press a physical button. `Escape` cancels capture. Movement us
 
 **Group.** Two controls sharing one virtual stick should not hold it at the same time. Put them in the same group. Use separate groups for independent points.
 
-Version 0.4.1 supports two simultaneous contacts. While moving and holding a second gesture, a third touch may be rejected even in a separate group. Release one gesture and try again.
+Starr supports two simultaneous contacts. While moving and holding a second gesture, a third touch may be rejected even in a separate group. Release one gesture and try again.

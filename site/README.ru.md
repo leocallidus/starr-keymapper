@@ -107,7 +107,7 @@ PREVIEW=http://localhost:4321 node scripts/preview.mjs
 
 ## Выпуск приложения
 
-Один публичный [репозиторий](https://github.com/leocallidus/starr-keymapper) обслуживает код, Releases и Pages. Текущий стабильный выпуск `v0.4.1-1` проверен на Arch. [Четыре тестовых файла](https://github.com/leocallidus/starr-keymapper/releases/tag/v0.4.1-2-rc.1) доступны отдельно. GitHub помечает их как предварительные. На главную они не попадают.
+Код, Releases и Pages находятся в [одном репозитории](https://github.com/leocallidus/starr-keymapper). Для [выпуска v0.4.3-1](https://github.com/leocallidus/starr-keymapper/releases/tag/v0.4.3-1) опубликованы пакеты Arch, Debian, Fedora и AppImage. На сайте доступны [история изменений](https://leocallidus.github.io/starr-keymapper/ru/changelog/) и [контрольные суммы](https://leocallidus.github.io/starr-keymapper/ru/#download).
 
 1. Согласуйте версию Cargo с `pkgver` и `pkgrel` в PKGBUILD. Из корня запустите `gh workflow run packages.yml --ref main`. Получите артефакт `linux-x86_64` командой `gh run download ID -n linux-x86_64` и проверьте `sha256sum -c SHA256SUMS` из каталога артефакта. Зафиксируйте SHA исходного коммита.
 2. Проверьте каждую систему в графическом сеансе. Сохраните сведения об ОС, GTK, Wayland, паре DroidLoom и хеше. Пройдите установку, сохранение тапа, F8, потерю фокуса, обновление, несовместимую пару, откат и удаление. Для ограниченных испытаний подготовьте тег `vX.Y.Z-N-rc.K`, записи в `packaging/candidates` и черновик с четырьмя файлами. Запускайте `prerelease.yml` с этим тегом.

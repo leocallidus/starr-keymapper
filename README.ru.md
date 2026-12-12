@@ -40,7 +40,7 @@
 
 ### 1. Проверьте систему
 
-Пример рассчитан на стабильную версию **Starr v0.4.1-1** для **Arch Linux x86_64** с KDE Plasma, Wayland, пользовательским сеансом systemd и GTK 4.18 или новее. Если Android ещё не установлен, [начните с DroidLoom](https://leocallidus.github.io/starr-keymapper/ru/book/start/droidloom.html).
+Пример рассчитан на стабильную версию **Starr v0.4.3-1** для **Arch Linux x86_64** с KDE Plasma, Wayland, пользовательским сеансом systemd и GTK 4.18 или новее. Если Android ещё не установлен, [начните с DroidLoom](https://leocallidus.github.io/starr-keymapper/ru/book/start/droidloom.html).
 
 ```sh
 pacman -Q gtk4 droidloom-runtime droidloom-image
@@ -52,7 +52,7 @@ droidloomctl launch com.android.settings
 
 ### 2. Скачайте, проверьте и установите пакет
 
-Сохраните [пакет Arch](https://github.com/leocallidus/starr-keymapper/releases/download/v0.4.1-1/starr-keymapper-0.4.1-1-x86_64.pkg.tar.zst) и [SHA256SUMS](https://github.com/leocallidus/starr-keymapper/releases/download/v0.4.1-1/SHA256SUMS) из одного выпуска в пустой каталог. Откройте в нём терминал.
+Сохраните [пакет Arch](https://github.com/leocallidus/starr-keymapper/releases/download/v0.4.3-1/starr-keymapper-0.4.3-1-x86_64.pkg.tar.zst) и [SHA256SUMS](https://github.com/leocallidus/starr-keymapper/releases/download/v0.4.3-1/SHA256SUMS) из одного выпуска в пустой каталог. Откройте в нём терминал.
 
 ```sh
 sha256sum --check --ignore-missing SHA256SUMS
@@ -61,7 +61,7 @@ sha256sum --check --ignore-missing SHA256SUMS
 Продолжайте, только если рядом с **именем пакета** стоит `ЦЕЛ` или `OK`. Для другой версии возьмите соответствующий файл и команду на [странице загрузок](https://leocallidus.github.io/starr-keymapper/ru/#download).
 
 ```sh
-sudo pacman -U ./starr-keymapper-0.4.1-1-x86_64.pkg.tar.zst
+sudo pacman -U ./starr-keymapper-0.4.3-1-x86_64.pkg.tar.zst
 ```
 
 > [!IMPORTANT]
@@ -92,10 +92,14 @@ Starr касается точки на экране. Если прокрутит
 
 ## Загрузки и версии
 
-| Выпуск | Пакеты | С чего начать |
+В [Starr v0.4.3-1](https://github.com/leocallidus/starr-keymapper/releases/tag/v0.4.3-1) исправлена отмена прицела в Brawl Stars. Верните курсор в кольцо под бойцом и отпустите кнопку. При небольшом проскоке за кольцо прицел останется выключенным.
+
+| Система x86_64 | Пакет | Установка |
 | --- | --- | --- |
-| [Стабильный v0.4.1-1](https://github.com/leocallidus/starr-keymapper/releases/tag/v0.4.1-1) | Arch Linux `.pkg.tar.zst` | [Установка на Arch](https://leocallidus.github.io/starr-keymapper/ru/book/install/arch.html) |
-| [Тестовый v0.4.1-2-rc.1](https://github.com/leocallidus/starr-keymapper/releases/tag/v0.4.1-2-rc.1) | Arch, Debian `.deb`, Fedora `.rpm`, `.AppImage` | [Выберите формат](https://leocallidus.github.io/starr-keymapper/ru/book/install/choose.html) и прочитайте примечания к тестовой сборке |
+| Arch Linux | [`starr-keymapper-0.4.3-1-x86_64.pkg.tar.zst`](https://github.com/leocallidus/starr-keymapper/releases/download/v0.4.3-1/starr-keymapper-0.4.3-1-x86_64.pkg.tar.zst) | [Установить через pacman](https://leocallidus.github.io/starr-keymapper/ru/book/install/arch.html) |
+| Debian 13 | [`starr-keymapper_0.4.3-1_amd64.deb`](https://github.com/leocallidus/starr-keymapper/releases/download/v0.4.3-1/starr-keymapper_0.4.3-1_amd64.deb) | [Установить через APT](https://leocallidus.github.io/starr-keymapper/ru/book/install/deb.html) |
+| Fedora 44 | [`starr-keymapper-0.4.3-1.x86_64.rpm`](https://github.com/leocallidus/starr-keymapper/releases/download/v0.4.3-1/starr-keymapper-0.4.3-1.x86_64.rpm) | [Установить через DNF](https://leocallidus.github.io/starr-keymapper/ru/book/install/rpm.html) |
+| AppImage | [`Starr-Keymapper-0.4.3-1-x86_64.AppImage`](https://github.com/leocallidus/starr-keymapper/releases/download/v0.4.3-1/Starr-Keymapper-0.4.3-1-x86_64.AppImage) | [Подключить к DroidLoom](https://leocallidus.github.io/starr-keymapper/ru/book/install/appimage.html) |
 
 На [странице загрузок](https://leocallidus.github.io/starr-keymapper/ru/#download) собраны проверенные стабильные пакеты, контрольные суммы и исходники. На другой ОС прокрутите страницу ниже уведомления о Linux, чтобы скачать пакет для второго компьютера. Перед подключением [AppImage](https://leocallidus.github.io/starr-keymapper/ru/book/install/appimage.html) сохраните раскладки и удалите системный пакет Starr, если он установлен. Перед удалением AppImage отключите его командой `--disconnect`.
 
@@ -110,7 +114,7 @@ Starr касается точки на экране. Если прокрутит
 | Направлять жест к курсору | [Прицел](https://leocallidus.github.io/starr-keymapper/ru/book/editor/aim.html) | Укажите точку отсчёта, радиус и чувствительность. |
 | Касаться и прицеливаться одной кнопкой | [Тап / прицел](https://leocallidus.github.io/starr-keymapper/ru/book/editor/tap-aim.html) | Начните со 120 мс. Если короткое нажатие срабатывает как удержание, повысьте порог. Диапазон от 60 до 450 мс. |
 
-После вставки элемента проверьте его привязку. Если клавиша занята, копия останется выключенной. Назначьте свободную клавишу и включите элемент. Starr 0.4.1 поддерживает два одновременных касания. Если третий жест не срабатывает во время движения и прицеливания, отпустите одну из кнопок. [Привязки, группы и конфликты](https://leocallidus.github.io/starr-keymapper/ru/book/editor/bindings.html)
+После вставки элемента проверьте его привязку. Если клавиша занята, копия останется выключенной. Назначьте свободную клавишу и включите элемент. Starr поддерживает два одновременных касания. Если третий жест не срабатывает во время движения и прицеливания, отпустите одну из кнопок. [Привязки, группы и конфликты](https://leocallidus.github.io/starr-keymapper/ru/book/editor/bindings.html)
 
 ### Клавиатура и мышь
 
@@ -134,7 +138,7 @@ Starr касается точки на экране. Если прокрутит
 
 **В любом приложении с версии 0.4.2** можно удерживать кнопку прицеливания и довести курсор до нижнего края изображения Android. После этого отпустите кнопку в любом месте. Для нового прицеливания нажмите её ещё раз.
 
-Чтобы прицелиться вниз, отпустите кнопку чуть выше края. Высота полосы отмены составляет около 11 пикселей в Full HD и 14 пикселей при 2560×1440. Если полотно обрезано, ориентируйтесь на его нижнюю границу. В версии 0.4.1 для отмены используйте <kbd>Tab</kbd>.
+Чтобы прицелиться вниз, отпустите кнопку чуть выше края. Высота полосы отмены составляет около 11 пикселей в Full HD и 14 пикселей при 2560×1440. Если полотно обрезано, ориентируйтесь на его нижнюю границу. Для отмены с клавиатуры используйте <kbd>Tab</kbd>.
 
 ## Раскладки Brawl Stars
 

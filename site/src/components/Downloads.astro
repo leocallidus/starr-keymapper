@@ -99,7 +99,7 @@ const t = (a: string, b: string) => (ru ? a : b);
                       </p>
                       <p class="dim">
                         DroidLoom{" "}
-                        {p.compatibility.map((c) => c.runtime).join(" / ")}
+                        {[...new Set(p.compatibility.map((c) => c.runtime))].join(" / ")}
                       </p>
                       <code>{p.fileName}</code>
                     </div>

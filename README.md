@@ -40,7 +40,7 @@ Try your first binding in **Android Settings**. You only need a row that opens a
 
 ### 1. Check your desktop
 
-The stable example below uses **Starr v0.4.1-1** on **Arch Linux x86_64**, KDE Plasma on Wayland, a systemd user session and GTK 4.18 or newer. [Set up DroidLoom first](https://leocallidus.github.io/starr-keymapper/en/book/start/droidloom.html) if Android is missing.
+The stable example below uses **Starr v0.4.3-1** on **Arch Linux x86_64**, KDE Plasma on Wayland, a systemd user session and GTK 4.18 or newer. [Set up DroidLoom first](https://leocallidus.github.io/starr-keymapper/en/book/start/droidloom.html) if Android is missing.
 
 ```sh
 pacman -Q gtk4 droidloom-runtime droidloom-image
@@ -52,7 +52,7 @@ Both DroidLoom packages must be `0.1.0-64` or both `0.1.0-63`. Check that you ca
 
 ### 2. Verify and install
 
-Download the [Arch package](https://github.com/leocallidus/starr-keymapper/releases/download/v0.4.1-1/starr-keymapper-0.4.1-1-x86_64.pkg.tar.zst) and [SHA256SUMS](https://github.com/leocallidus/starr-keymapper/releases/download/v0.4.1-1/SHA256SUMS) from the same release into an empty directory. Open a terminal there.
+Download the [Arch package](https://github.com/leocallidus/starr-keymapper/releases/download/v0.4.3-1/starr-keymapper-0.4.3-1-x86_64.pkg.tar.zst) and [SHA256SUMS](https://github.com/leocallidus/starr-keymapper/releases/download/v0.4.3-1/SHA256SUMS) from the same release into an empty directory. Open a terminal there.
 
 ```sh
 sha256sum --check --ignore-missing SHA256SUMS
@@ -61,7 +61,7 @@ sha256sum --check --ignore-missing SHA256SUMS
 Continue only if the **package filename** is marked `OK`. For a different release, use the matching file and [installation instructions](https://leocallidus.github.io/starr-keymapper/en/#download).
 
 ```sh
-sudo pacman -U ./starr-keymapper-0.4.1-1-x86_64.pkg.tar.zst
+sudo pacman -U ./starr-keymapper-0.4.3-1-x86_64.pkg.tar.zst
 ```
 
 > [!IMPORTANT]
@@ -92,10 +92,14 @@ Search by app name or package ID. Launchers for the same package share layouts. 
 
 ## Downloads and release channels
 
-| Channel | Packages | Where to start |
+[Starr v0.4.3-1](https://github.com/leocallidus/starr-keymapper/releases/tag/v0.4.3-1) fixes aim cancellation in Brawl Stars. Return the pointer to the ring under your brawler and release. A small overshoot won’t restart the aim.
+
+| x86_64 system | Package | Installation |
 | --- | --- | --- |
-| [Stable v0.4.1-1](https://github.com/leocallidus/starr-keymapper/releases/tag/v0.4.1-1) | Arch Linux `.pkg.tar.zst` | [Install on Arch](https://leocallidus.github.io/starr-keymapper/en/book/install/arch.html) |
-| [Test build v0.4.1-2-rc.1](https://github.com/leocallidus/starr-keymapper/releases/tag/v0.4.1-2-rc.1) | Arch, Debian `.deb`, Fedora `.rpm`, `.AppImage` | [Choose a format](https://leocallidus.github.io/starr-keymapper/en/book/install/choose.html) and read the test notes |
+| Arch Linux | [`starr-keymapper-0.4.3-1-x86_64.pkg.tar.zst`](https://github.com/leocallidus/starr-keymapper/releases/download/v0.4.3-1/starr-keymapper-0.4.3-1-x86_64.pkg.tar.zst) | [Install with pacman](https://leocallidus.github.io/starr-keymapper/en/book/install/arch.html) |
+| Debian 13 | [`starr-keymapper_0.4.3-1_amd64.deb`](https://github.com/leocallidus/starr-keymapper/releases/download/v0.4.3-1/starr-keymapper_0.4.3-1_amd64.deb) | [Install with APT](https://leocallidus.github.io/starr-keymapper/en/book/install/deb.html) |
+| Fedora 44 | [`starr-keymapper-0.4.3-1.x86_64.rpm`](https://github.com/leocallidus/starr-keymapper/releases/download/v0.4.3-1/starr-keymapper-0.4.3-1.x86_64.rpm) | [Install with DNF](https://leocallidus.github.io/starr-keymapper/en/book/install/rpm.html) |
+| AppImage | [`Starr-Keymapper-0.4.3-1-x86_64.AppImage`](https://github.com/leocallidus/starr-keymapper/releases/download/v0.4.3-1/Starr-Keymapper-0.4.3-1-x86_64.AppImage) | [Connect to DroidLoom](https://leocallidus.github.io/starr-keymapper/en/book/install/appimage.html) |
 
 The [download page](https://leocallidus.github.io/starr-keymapper/en/#download) lists verified stable packages, checksums and source. On other operating systems, scroll past the Linux notice to download for another computer. Before trying the [AppImage](https://leocallidus.github.io/starr-keymapper/en/book/install/appimage.html), back up your layouts and remove any system Starr package. Disconnect with `--disconnect` before deleting the AppImage.
 
@@ -110,7 +114,7 @@ Open **Layouts** to create or rename a layout. Save separate layouts for portrai
 | Drag towards the pointer | [Aim](https://leocallidus.github.io/starr-keymapper/en/book/editor/aim.html) | Set the aim origin, radius and sensitivity. |
 | Tap or aim with the same button | [Tap / aim](https://leocallidus.github.io/starr-keymapper/en/book/editor/tap-aim.html) | Start at 120 ms. Raise the threshold if taps become holds. The range is 60–450 ms. |
 
-When you paste a control, check its binding. If a key is already taken, the copy stays disabled until you assign a free key and enable it. Starr 0.4.1 supports two simultaneous touches. If a third gesture fails while moving and aiming, release one of the held controls. [Bindings, groups and conflicts](https://leocallidus.github.io/starr-keymapper/en/book/editor/bindings.html)
+When you paste a control, check its binding. If a key is already taken, the copy stays disabled until you assign a free key and enable it. Starr supports two simultaneous touches. If a third gesture fails while moving and aiming, release one of the held controls. [Bindings, groups and conflicts](https://leocallidus.github.io/starr-keymapper/en/book/editor/bindings.html)
 
 ### Keyboard and mouse reference
 
@@ -134,7 +138,7 @@ When you paste a control, check its binding. If a key is already taken, the copy
 
 **In any app (0.4.2 and later)**, drag to the bottom edge of the Android picture while holding the aim button. You can then release anywhere. Press again to start a new aim.
 
-To aim down, release slightly above the edge. The cancel strip is about 11 pixels high at 1080p and 14 at 1440p. A cropped layout uses the bottom of the selected canvas. On 0.4.1 use <kbd>Tab</kbd> to cancel.
+To aim down, release slightly above the edge. The cancel strip is about 11 pixels high at 1080p and 14 at 1440p. A cropped layout uses the bottom of the selected canvas. You can also press <kbd>Tab</kbd> to cancel.
 
 ## Brawl Stars presets
 
