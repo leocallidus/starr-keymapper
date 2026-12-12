@@ -18,12 +18,21 @@ pub fn cancel_edge(canvas: Canvas, [x, y]: Point) -> bool {
     (left..left + width).contains(&x) && y.is_finite() && y >= top + height - margin
 }
 
-// A smaller vertical threshold shortens the transition through the player
-// without distorting the final angle or increasing the range of a throw.
+/// Linear controls in other applications have no visible player ring.
 pub fn neutral(canvas: Canvas, origin: Point, cursor: Point) -> bool {
     let dx = (cursor[0] - origin[0]) / 0.015;
     let dy = (cursor[1] - origin[1]) / 0.008;
     dx.hypot(dy) <= canvas.short()
+}
+
+pub(crate) fn over_player(canvas: Canvas, origin: Point, cursor: Point) -> bool {
+    crate::ring::distance_in_radii(canvas, origin, cursor) <= 1.
+}
+
+/// A held button needs a clear exit after cancellation. Leave about 23 px
+/// vertically at 1440p for overshoot without penalizing a fresh close aim.
+pub(crate) fn can_resume(canvas: Canvas, origin: Point, cursor: Point) -> bool {
+    crate::ring::distance_in_radii(canvas, origin, cursor) > 1.35
 }
 
 pub fn linear(
@@ -52,7 +61,7 @@ pub fn displacement(
     let short = canvas.short();
     let dx = cursor[0] - origin[0];
     let dy = cursor[1] - origin[1];
-    if neutral(canvas, origin, cursor) {
+    if over_player(canvas, origin, cursor) {
         return None;
     }
 

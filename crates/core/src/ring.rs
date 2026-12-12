@@ -9,6 +9,20 @@ use crate::{
 
 type ReadRow<'a> = dyn FnMut(usize, usize, &mut [u32]) + 'a;
 
+// The tracker fits a circle in the ground plane. Use that same circle for
+// hit testing, including when the player is away from the screen centre.
+const RADIUS: f64 = 81.;
+const STRETCH: f64 = 1.24;
+
+pub(crate) fn distance_in_radii(canvas: Canvas, player: Point, cursor: Point) -> f64 {
+    let [cx, cy] = canvas.position(DEFAULT_ORIGIN);
+    let plane = |[x, y]: Point| {
+        let depth = canvas.short() + PERSPECTIVE * (y - cy);
+        [(x - cx) / depth, (y - cy) * STRETCH / depth]
+    };
+    distance(plane(player), plane(cursor)) * (1440. / RADIUS)
+}
+
 fn ring_color(pixel: u32) -> bool {
     let [r, g, b, _] = pixel.to_le_bytes();
     // In grass the same ring is translucent. Its RGB channels vary together.
@@ -84,7 +98,7 @@ fn scan_ring(
                     let width = (i - first) as f64 / scale;
                     if (2.5..=28.).contains(&width) && samples.len() <= 80 {
                         let x = (left as f64 + (first + i) as f64 / 2. - cx) / scale;
-                        samples.push([x / depth, y * 1.24 / depth]);
+                        samples.push([x / depth, y * STRETCH / depth]);
                         if samples.len() > 80 && previous.is_some() {
                             return None;
                         }
@@ -108,8 +122,8 @@ fn scan_ring(
         return None;
     }
     let [x, y] = fit(&samples)?;
-    let depth = 1. / (1. - PERSPECTIVE * y / (1440. * 1.24));
-    let point = [cx + scale * x * depth, cy + scale * y * depth / 1.24];
+    let depth = 1. / (1. - PERSPECTIVE * y / (1440. * STRETCH));
+    let point = [cx + scale * x * depth, cy + scale * y * depth / STRETCH];
     canvas.normalize(point)?;
     Some(point)
 }
@@ -139,7 +153,7 @@ fn fit(points: &[Point]) -> Option<Point> {
             if !(65. * 65. ..=164. * 164.).contains(&d2) {
                 continue;
             }
-            let h = (81. * 81. / d2 - 0.25).max(0.).sqrt();
+            let h = (RADIUS * RADIUS / d2 - 0.25).max(0.).sqrt();
             for sign in [-h, h] {
                 let a = x + dx / 2. - sign * dy;
                 let b = y + dy / 2. + sign * dx;
@@ -147,7 +161,7 @@ fn fit(points: &[Point]) -> Option<Point> {
                     .iter()
                     .filter(|[u, v]| {
                         let r2 = (u - a).powi(2) + (v - b).powi(2);
-                        (76. * 76. ..=86. * 86.).contains(&r2)
+                        ((RADIUS - 5.).powi(2)..=(RADIUS + 5.).powi(2)).contains(&r2)
                     })
                     .count();
                 if votes > best {
@@ -166,7 +180,7 @@ fn fit(points: &[Point]) -> Option<Point> {
     for &[x, y] in points {
         let (u, v) = (x - a, y - b);
         let r = u.hypot(v);
-        if (r - 81.).abs() > 5. {
+        if (r - RADIUS).abs() > 5. {
             continue;
         }
         low = low.min(v);
@@ -174,8 +188,8 @@ fn fit(points: &[Point]) -> Option<Point> {
         xx += u * u;
         xy += u * v;
         yy += v * v;
-        xs += u * r * (r - 81.);
-        ys += v * r * (r - 81.);
+        xs += u * r * (r - RADIUS);
+        ys += v * r * (r - RADIUS);
     }
     let det = xx * yy - xy * xy;
     if high - low < 65. || det < 0.04 * (xx + yy).powi(2) {

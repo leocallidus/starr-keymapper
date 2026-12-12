@@ -65,6 +65,19 @@ impl Harness {
 }
 
 #[test]
+fn legacy_aim_stays_cancelled_after_a_small_downward_overshoot() {
+    let mut h = Harness::new();
+    h.point(Some([960., 310.]));
+    assert!(h.key(273, Edge::Press, 0));
+    assert!(h.mapper.has_contacts());
+    h.output();
+    h.point(Some([960., 503.]));
+    h.point(Some([966., 595.]));
+    h.key(273, Edge::Release, 100);
+    assert_eq!(h.output(), [Contact::Cancel]);
+}
+
+#[test]
 fn axes_diagonals_and_opposites_keep_a_single_contact() {
     for (keys, directions) in [
         (vec![17], [0.0, -1.0]),

@@ -63,8 +63,15 @@ enum Owner {
 enum Attack {
     Idle,
     Waiting,
+    Centered,
     Aim(Point),
     Quick(Point, Nanos),
+}
+
+impl Attack {
+    fn held(self) -> bool {
+        matches!(self, Self::Waiting | Self::Centered | Self::Aim(_))
+    }
 }
 
 pub struct Mapper {
@@ -195,7 +202,7 @@ impl Mapper {
         };
         let previous = self.cursor;
         self.cursor = point.filter(|p| canvas.normalize(*p).is_some());
-        if !matches!(self.attack, Attack::Waiting | Attack::Aim(_)) {
+        if !self.attack.held() {
             return;
         }
         let Some(point) = self.cursor else {
@@ -209,6 +216,9 @@ impl Mapper {
             return;
         }
         let origin = canvas.position(profile.geometry.aim_origin);
+        if self.attack == Attack::Centered && !crate::aim::can_resume(canvas, origin, point) {
+            return;
+        }
         let Some([dx, dy]) = crate::aim::displacement(
             canvas,
             origin,
@@ -218,8 +228,8 @@ impl Mapper {
         ) else {
             if matches!(self.attack, Attack::Aim(_)) {
                 self.cancel_aim(profile, out);
-                self.attack = Attack::Waiting;
             }
+            self.attack = Attack::Centered;
             return;
         };
         let center = canvas.position(profile.geometry.attack_center);
@@ -227,7 +237,7 @@ impl Mapper {
         if self.attack == Attack::Aim(next) {
             return;
         }
-        if self.attack == Attack::Waiting {
+        if matches!(self.attack, Attack::Waiting | Attack::Centered) {
             self.emit(Contact::Down(Role::Attack, center), out);
         }
         self.emit(Contact::Move(Role::Attack, next), out);
@@ -255,7 +265,7 @@ impl Mapper {
                             self.emit(Contact::Move(Role::Attack, point), out);
                             self.emit(Contact::Up(Role::Attack, point), out);
                         }
-                        if matches!(self.attack, Attack::Waiting | Attack::Aim(_)) {
+                        if self.attack.held() {
                             self.attack = Attack::Idle;
                         }
                     }
@@ -275,7 +285,7 @@ impl Mapper {
         if let Some(Target { canvas, .. }) = self.target
             && !modified
         {
-            if key == TAB && matches!(self.attack, Attack::Waiting | Attack::Aim(_)) {
+            if key == TAB && self.attack.held() {
                 owner = Owner::Blocked;
                 self.cancel_aim(profile, out);
             } else if key == LEFT && self.has_contacts() {

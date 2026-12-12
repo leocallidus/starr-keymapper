@@ -128,9 +128,11 @@ When you paste a control, check its binding. If a key is already taken, the copy
 - The [FPS counter](https://leocallidus.github.io/starr-keymapper/en/book/display/fps.html) counts newly presented frames. A static screen can read zero.
 - In the [Language menu](https://leocallidus.github.io/starr-keymapper/en/book/display/language.html), **Automatic** follows the desktop language and falls back to English. You can select **English** or **Русский** at any time. Key legends follow your keyboard layout.
 
-### Cancel at the bottom edge
+### Cancel an aim
 
-In **0.4.2 and later**, keep the aim button held and drag the pointer to the bottom edge of the Android picture. You can then release anywhere. Moving the pointer back while still holding cannot restart the cancelled action. Press again to aim. This works with mouse buttons, keyboard bindings and held **Tap / aim** controls.
+**In Brawl Stars (0.4.3 and later)**, drag the pointer back into the ring under your brawler and release. This cancels an attack, Super or aimed gadget. A small overshoot past the ring won’t restart the aim. To change direction instead, keep holding and drag clearly beyond the ring.
+
+**In any app (0.4.2 and later)**, drag to the bottom edge of the Android picture while holding the aim button. You can then release anywhere. Press again to start a new aim.
 
 To aim down, release slightly above the edge. The cancel strip is about 11 pixels high at 1080p and 14 at 1440p. A cropped layout uses the bottom of the selected canvas. On 0.4.1 use <kbd>Tab</kbd> to cancel.
 

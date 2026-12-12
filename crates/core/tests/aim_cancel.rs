@@ -52,6 +52,119 @@ const QHD: Canvas = Canvas {
 };
 
 #[test]
+fn dragging_down_through_the_player_does_not_restart_the_aim() {
+    // Sampled from a 1440p recording. The player is left of the profile
+    // origin and the pointer keeps moving down after crossing the centre.
+    let player = [1205., 752.];
+    for key in [RIGHT, SUPER, GADGET] {
+        let mut m = start(&Layout::smart(None), QHD, key, false);
+        m.set_player(Some(player), &mut vec![]);
+        let mut out = vec![];
+        for p in [
+            [1199., 711.],
+            [1201., 739.],
+            [1202., 747.],
+            [1203., 755.],
+            [1207., 772.],
+            [1215., 791.],
+            [1218., 801.],
+            [1220., 824.],
+            [1217., 774.],
+        ] {
+            m.cursor(Some(p), &mut out);
+        }
+        release(&mut m, key, &mut out);
+        let events: Vec<_> = out.iter().map(|o| o.contact).collect();
+        assert_eq!(events, [Contact::Cancel], "{key:?}");
+    }
+}
+
+#[test]
+fn cancelled_hold_survives_occlusion_and_small_overshoot_until_a_deliberate_drag() {
+    for canvas in [
+        QHD,
+        Canvas {
+            origin: [77., 36.],
+            size: [1920., 1080.],
+        },
+    ] {
+        let scale = canvas.short() / 1440.;
+        let [x, y] = canvas.position([0.38, starr_core::aim::DEFAULT_ORIGIN[1]]);
+        let mut m = start(&Layout::smart(None), canvas, RIGHT, true);
+        let mut out = vec![];
+        m.set_player(Some([x, y]), &mut out);
+        let entry = [x, y - 59. * scale];
+        assert!(m.crossing_center(entry));
+        m.cursor(Some(entry), &mut out);
+        assert_eq!(m.contacts(), 1);
+        out.clear();
+        m.set_player(None, &mut out);
+        m.cursor(Some([x, y + 77. * scale]), &mut out);
+        m.set_player(Some([x + 160. * scale, y]), &mut out);
+        m.set_player(None, &mut out);
+        assert!(out.is_empty(), "{out:?}");
+        m.cursor(Some([x, y + 113. * scale]), &mut out);
+        assert_eq!(m.contacts(), 2);
+        release(&mut m, RIGHT, &mut out);
+        assert!(matches!(
+            out.first().unwrap().contact,
+            Contact::Down(Role::Attack, _)
+        ));
+        assert!(matches!(
+            out.last().unwrap().contact,
+            Contact::Up(Role::Attack, _)
+        ));
+        assert_eq!(m.contacts(), 1);
+    }
+}
+
+#[test]
+fn hold_started_inside_the_ring_waits_but_a_fresh_aim_just_outside_works() {
+    let mut m = MultiMapper::default();
+    let mut out = vec![];
+    m.install(&Layout::smart(None), &mut out);
+    m.set_target(Some(target(QHD)), &mut out);
+    m.cursor(Some([1353., 752.]), &mut out);
+    m.button(GADGET, Edge::Press, 0, false, false, &mut out);
+    m.tick(HOLD, &mut out);
+    m.cursor(Some([1373., 752.]), &mut out);
+    release(&mut m, GADGET, &mut out);
+    assert!(out.is_empty(), "{out:?}");
+    m.button(RIGHT, Edge::Press, HOLD + 3, false, false, &mut out);
+    assert_eq!(m.contacts(), 1);
+}
+
+#[test]
+fn moving_to_the_reacquired_player_keeps_both_holds_cancelled() {
+    let mut m = start(&Layout::smart(None), QHD, RIGHT, false);
+    let mut out = vec![];
+    m.button(SUPER, Edge::Press, HOLD + 1, false, false, &mut out);
+    assert_eq!(m.contacts(), 2);
+    out.clear();
+    m.cursor(Some([1280., 700.]), &mut out);
+    m.sample(Some([997., 752.]), Some([962., 752.]), &mut out);
+    m.set_player(None, &mut out);
+    release(&mut m, RIGHT, &mut out);
+    release(&mut m, SUPER, &mut out);
+    assert_eq!(out.len(), 1);
+    assert_eq!(out[0].contact, Contact::Cancel);
+}
+
+#[test]
+fn linear_application_controls_keep_their_small_neutral_zone() {
+    let store = Store::application("org.example.app");
+    let mut m = start(store.active(), QHD, RIGHT, false);
+    let mut out = vec![];
+    let near = [1280., 750.];
+    assert!(!m.crossing_center(near));
+    m.cursor(Some([1280., 720.]), &mut out);
+    assert_eq!(m.contacts(), 0);
+    m.cursor(Some(near), &mut out);
+    release(&mut m, RIGHT, &mut out);
+    assert!(matches!(out.last().unwrap().contact, Contact::Up(..)));
+}
+
+#[test]
 fn bottom_edge_cancels_every_aim_even_if_the_pointer_bounces_before_release() {
     for key in [RIGHT, SUPER, GADGET] {
         for x in [0.1, 0.5, 0.94] {

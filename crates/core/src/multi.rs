@@ -27,7 +27,9 @@ struct Touch {
 enum Gesture {
     Moving(Touch),
     Tap(Touch, Nanos),
-    Waiting,
+    // A centred hold keeps the ring it entered, even if an effect hides
+    // the player. A fresh press or a return from outside has no anchor.
+    Waiting(Option<Point>),
     TapOrAim(Nanos),
     // Keep the last projected origin for this contact only. A complete
     // visual occlusion must not move an in-flight throw to the fallback.
@@ -38,12 +40,15 @@ impl Gesture {
     fn touch(self) -> Option<Touch> {
         match self {
             Self::Moving(touch) | Self::Tap(touch, _) | Self::Aiming(touch, _) => Some(touch),
-            Self::Waiting | Self::TapOrAim(_) => None,
+            Self::Waiting(_) | Self::TapOrAim(_) => None,
         }
     }
 
     fn aiming(self) -> bool {
-        matches!(self, Self::Waiting | Self::TapOrAim(_) | Self::Aiming(..))
+        matches!(
+            self,
+            Self::Waiting(_) | Self::TapOrAim(_) | Self::Aiming(..)
+        )
     }
 }
 
@@ -231,7 +236,7 @@ impl MultiMapper {
                     continue;
                 }
                 Gesture::TapOrAim(deadline) if now >= deadline => {
-                    self.active[i].1 = Gesture::Waiting;
+                    self.active[i].1 = Gesture::Waiting(None);
                     aim_started = true;
                 }
                 _ => {}
@@ -357,7 +362,7 @@ impl MultiMapper {
     pub fn aiming(&self) -> bool {
         self.active
             .iter()
-            .any(|(_, g)| matches!(g, Gesture::Aiming(..) | Gesture::Waiting))
+            .any(|(_, g)| matches!(g, Gesture::Aiming(..) | Gesture::Waiting(_)))
     }
 
     /// Crossing the cancel edge is a discrete transition. A later motion
@@ -377,13 +382,19 @@ impl MultiMapper {
             let Gesture::Aiming(_, origin) = g else {
                 return false;
             };
-            crate::aim::neutral(target.canvas, *origin, cursor)
+            if self.linear_aim {
+                crate::aim::neutral(target.canvas, *origin, cursor)
+            } else {
+                crate::aim::over_player(target.canvas, *origin, cursor)
+            }
         })
     }
 
     // Android CANCEL retires the entire contact set. Keep ownership of held
     // aim buttons on this route, but never turn a cancelled hold into a tap.
-    fn suspend_aims(&mut self, restore_movement: bool, out: &mut Vec<Output>) {
+    fn suspend_aims(&mut self, center: Option<Point>, out: &mut Vec<Output>) {
+        let restore_movement = center.is_some();
+        let anchor = center.filter(|_| !self.linear_aim);
         if self.has_contacts() {
             self.emit(Contact::Cancel, out);
         }
@@ -395,8 +406,8 @@ impl MultiMapper {
                         self.block(element);
                     }
                 }
-                Gesture::Aiming(..) | Gesture::Waiting => {
-                    self.active.push((element, Gesture::Waiting))
+                Gesture::Aiming(..) | Gesture::Waiting(_) => {
+                    self.active.push((element, Gesture::Waiting(anchor)))
                 }
                 Gesture::TapOrAim(_) if restore_movement => self.active.push((element, gesture)),
                 _ => self.block(element),
@@ -427,16 +438,27 @@ impl MultiMapper {
         while i < self.active.len() {
             let (element, gesture) = self.active[i];
             i += 1;
-            if !matches!(gesture, Gesture::Waiting | Gesture::Aiming(..)) {
+            if !matches!(gesture, Gesture::Waiting(_) | Gesture::Aiming(..)) {
                 continue;
             }
             let shape = &self.elements[element].shape;
             let (origin, radius, sensitivity) = shape.aim_geometry().unwrap();
             let center = target.canvas.position(shape.point());
             let origin = self.player.unwrap_or_else(|| match gesture {
-                Gesture::Aiming(_, previous) => previous,
+                Gesture::Aiming(_, previous) | Gesture::Waiting(Some(previous)) => previous,
                 _ => target.canvas.position(origin),
             });
+            if let Gesture::Waiting(Some(anchor)) = gesture {
+                // Tracking alone must never re-arm a stationary pointer.
+                // If the player moved, also require a clear exit there.
+                if !crate::aim::can_resume(target.canvas, anchor, cursor) {
+                    continue;
+                }
+                if origin != anchor && !crate::aim::can_resume(target.canvas, origin, cursor) {
+                    self.active[i - 1].1 = Gesture::Waiting(Some(origin));
+                    continue;
+                }
+            }
             let project = if self.linear_aim {
                 crate::aim::linear
             } else {
@@ -444,8 +466,11 @@ impl MultiMapper {
             };
             let Some([dx, dy]) = project(target.canvas, origin, cursor, radius, sensitivity) else {
                 if matches!(gesture, Gesture::Aiming(..)) {
-                    self.suspend_aims(true, out);
+                    self.suspend_aims(Some(origin), out);
                     return;
+                }
+                if !self.linear_aim {
+                    self.active[i - 1].1 = Gesture::Waiting(Some(origin));
                 }
                 continue;
             };
@@ -499,7 +524,7 @@ impl MultiMapper {
         }
         self.player = player;
         if self.cursor.is_some() && next.is_none() && !self.mouse_reserved {
-            self.suspend_aims(false, out);
+            self.suspend_aims(None, out);
         }
         self.cursor = next;
         // Like Tab, retire the held bindings, including pending tap/aim
@@ -540,7 +565,7 @@ impl MultiMapper {
                                         self.rejected += 1;
                                     }
                                 }
-                                Gesture::Waiting | Gesture::Tap(..) => {}
+                                Gesture::Waiting(_) | Gesture::Tap(..) => {}
                                 Gesture::Moving(_) => unreachable!(),
                             }
                         }
@@ -595,7 +620,7 @@ impl MultiMapper {
                         }
                         ElementKind::Aim => {
                             if self.cursor.is_some() && self.position(element).is_none() {
-                                self.active.push((element, Gesture::Waiting));
+                                self.active.push((element, Gesture::Waiting(None)));
                                 self.update_aims(out);
                                 return true;
                             }
