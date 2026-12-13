@@ -24,7 +24,8 @@ Some files appear only after you first change the corresponding setting.
 | `profile.json` | The original single layout. Starr migrates it on first use of P1. Keep the original |
 | `ui.json` | Editor button visibility |
 | `controls.json` | The controls panel saves label visibility |
-| `fps.json` | Counter appearance settings |
+| `fps.json` | Brawl Stars FPS limit, format, visibility and counter appearance |
+| `applications/<package>/fps.json` | The same settings for each added app |
 | `language.json` | Language selection in Starr settings |
 
 ## Restore

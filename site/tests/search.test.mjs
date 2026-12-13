@@ -21,12 +21,16 @@ for (const lang of ["en", "ru"])
             пробел: "start/first-tap",
             счётчик: "display/fps",
             счетчик: "display/fps",
+            "Одиночный тап": "editor/tap",
+            "Лимит FPS": "display/fps",
           }
         : {
             canvas: "editor/canvas",
             "standard presenter": "help/startup",
             Space: "start/first-tap",
             FPS: "display/fps",
+            "Single tap": "editor/tap",
+            "FPS limit": "display/fps",
           }),
     };
     for (const [query, id] of Object.entries(cases))

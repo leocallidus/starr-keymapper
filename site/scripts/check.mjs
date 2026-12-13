@@ -56,6 +56,7 @@ for (const l of ["ru", "en"]) {
       assert(caption, "Missing caption " + id);
       const sample = ["ready", "preview", "result"].includes(id);
       const versions = {
+        rates: "0.5.0",
         settings: "0.3.0",
         presets: "0.3.0",
         portrait: "0.4.0",
@@ -69,6 +70,7 @@ for (const l of ["ru", "en"]) {
         origin: "0.3.0",
       };
       const original = Object.hasOwn(versions, id);
+      const refreshed = ["tap", "preview", "rates"].includes(id);
       registry.push({
         id,
         locale: l,
@@ -78,8 +80,8 @@ for (const l of ["ru", "en"]) {
           : sample
             ? "sample player"
             : "Starr overlay renderer",
-        capturedVersion: versions[id] ?? "0.4.1",
-        verifiedVersion: "0.4.1",
+        capturedVersion: refreshed ? "0.5.0" : versions[id] ?? "0.4.1",
+        verifiedVersion: refreshed ? "0.5.0" : "0.4.1",
         width: buffer.readUInt32BE(16),
         height: buffer.readUInt32BE(20),
         sha256: createHash("sha256").update(buffer).digest("hex"),

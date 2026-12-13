@@ -1,0 +1,90 @@
+{
+  "packages": [
+    {
+      "format": "arch",
+      "arch": "x86_64",
+      "fileName": "starr-keymapper-0.5.0-1-x86_64.pkg.tar.zst",
+      "sha256": "6c8227168126e03faece87caffa9695106da1e7ed846058936871a9c420f2723",
+      "compatibility": [
+        {
+          "distribution": "Arch Linux",
+          "session": "KWin Wayland",
+          "runtime": "0.1.0-66",
+          "image": "0.1.0-66"
+        },
+        {
+          "distribution": "Arch Linux",
+          "session": "KWin Wayland",
+          "runtime": "0.1.0-65",
+          "image": "0.1.0-65"
+        },
+        {
+          "distribution": "Arch Linux",
+          "session": "KWin Wayland",
+          "runtime": "0.1.0-64",
+          "image": "0.1.0-64"
+        },
+        {
+          "distribution": "Arch Linux",
+          "session": "KWin Wayland",
+          "runtime": "0.1.0-63",
+          "image": "0.1.0-63"
+        }
+      ]
+    },
+    {
+      "format": "deb",
+      "arch": "x86_64",
+      "fileName": "starr-keymapper_0.5.0-1_amd64.deb",
+      "sha256": "096ff3ff29b25dacbf28965e5a3b349b707d10b1a0026048621a1042a111b763",
+      "compatibility": [
+        {
+          "distribution": "Debian 13",
+          "session": "KWin Wayland",
+          "runtime": "0.1.0-66",
+          "image": "0.1.0-66"
+        }
+      ]
+    },
+    {
+      "format": "rpm",
+      "arch": "x86_64",
+      "fileName": "starr-keymapper-0.5.0-1.x86_64.rpm",
+      "sha256": "9293af62bcf2fa30380d8015d4120a3c42ce4ca4adcd3cfa1f734830138e8dcf",
+      "compatibility": [
+        {
+          "distribution": "Fedora 44",
+          "session": "KWin Wayland",
+          "runtime": "0.1.0-66",
+          "image": "0.1.0-66"
+        }
+      ]
+    },
+    {
+      "format": "appimage",
+      "arch": "x86_64",
+      "fileName": "Starr-Keymapper-0.5.0-1-x86_64.AppImage",
+      "sha256": "52c357605474333dadaabfb6d18140162e4437d21aedad82a2a44e54315b986c",
+      "compatibility": [
+        {
+          "distribution": "Arch Linux",
+          "session": "KWin Wayland",
+          "runtime": "0.1.0-66",
+          "image": "0.1.0-66"
+        },
+        {
+          "distribution": "Debian 13",
+          "session": "KWin Wayland",
+          "runtime": "0.1.0-66",
+          "image": "0.1.0-66"
+        },
+        {
+          "distribution": "Fedora 44",
+          "session": "KWin Wayland",
+          "runtime": "0.1.0-66",
+          "image": "0.1.0-66"
+        }
+      ]
+    }
+  ]
+}

@@ -181,11 +181,11 @@
     "locale": "ru",
     "path": "media/ru/preview.png",
     "source": "sample player",
-    "capturedVersion": "0.4.1",
-    "verifiedVersion": "0.4.1",
+    "capturedVersion": "0.5.0",
+    "verifiedVersion": "0.5.0",
     "width": 1120,
     "height": 670,
-    "sha256": "39e83107ff849d2b43872ed81e880959430db17a57f71a8d6c8ef2d6ab2d6b3f",
+    "sha256": "4b794179c7443b54167a173465648fc44f5de5ff25490c1312ee41489a6cd13d",
     "alt": "Редактор поверх учебного плеера",
     "caption": "Редактор Starr поверх учебного плеера. В инспекторе выбрано быстрое касание.",
     "chapters": [
@@ -214,6 +214,23 @@
       "layouts/local",
       "maintenance/config",
       "maintenance/rollback"
+    ],
+    "landing": false
+  },
+  {
+    "id": "rates",
+    "locale": "ru",
+    "path": "media/ru/rates.png",
+    "source": "application capture",
+    "capturedVersion": "0.5.0",
+    "verifiedVersion": "0.5.0",
+    "width": 640,
+    "height": 708,
+    "sha256": "93be53873f37db4a8c147512b48396e9a0b77d490a8bf4d51bdf9a41992666cc",
+    "alt": "Лимит FPS и формат счётчика в окне Starr Keymapper.",
+    "caption": "Лимит FPS и формат счётчика в окне Starr Keymapper.",
+    "chapters": [
+      "display/fps"
     ],
     "landing": false
   },
@@ -300,11 +317,11 @@
     "locale": "ru",
     "path": "media/ru/tap.png",
     "source": "Starr overlay renderer",
-    "capturedVersion": "0.4.1",
-    "verifiedVersion": "0.4.1",
+    "capturedVersion": "0.5.0",
+    "verifiedVersion": "0.5.0",
     "width": 1120,
     "height": 670,
-    "sha256": "c6f510d8cee5877c20fdbcc46a24ea213e76c28f20fbb9dbff78129c78e9fbc0",
+    "sha256": "a4ad4d87186955a4fbf2f8e327ab1bac3d80c8e2517d14c91a8fad888d4d95d6",
     "alt": "Настройки тапа",
     "caption": "В инспекторе выбран элемент «Быстрое касание», назначенный на пробел.",
     "chapters": [
@@ -635,11 +652,11 @@
     "locale": "en",
     "path": "media/en/preview.png",
     "source": "sample player",
-    "capturedVersion": "0.4.1",
-    "verifiedVersion": "0.4.1",
+    "capturedVersion": "0.5.0",
+    "verifiedVersion": "0.5.0",
     "width": 1120,
     "height": 670,
-    "sha256": "410f69013ab5f9d9ea674c24d8fac065474ce291ec79139ef7b860bc1c8c2108",
+    "sha256": "0939ea8577801ff46f34bd0461e03ab42b34842824818d9eb920ab74c731ff82",
     "alt": "Editor over a sample player",
     "caption": "The Starr editor over a sample player with Quick tap selected in the inspector.",
     "chapters": [
@@ -668,6 +685,23 @@
       "layouts/local",
       "maintenance/config",
       "maintenance/rollback"
+    ],
+    "landing": false
+  },
+  {
+    "id": "rates",
+    "locale": "en",
+    "path": "media/en/rates.png",
+    "source": "application capture",
+    "capturedVersion": "0.5.0",
+    "verifiedVersion": "0.5.0",
+    "width": 640,
+    "height": 708,
+    "sha256": "19d2df98ffe2a3f086e47cad076c0394bcc3878fc09652b9599249864bf9383b",
+    "alt": "FPS limit and counter format in the Starr Keymapper window.",
+    "caption": "FPS limit and counter format in the Starr Keymapper window.",
+    "chapters": [
+      "display/fps"
     ],
     "landing": false
   },
@@ -754,11 +788,11 @@
     "locale": "en",
     "path": "media/en/tap.png",
     "source": "Starr overlay renderer",
-    "capturedVersion": "0.4.1",
-    "verifiedVersion": "0.4.1",
+    "capturedVersion": "0.5.0",
+    "verifiedVersion": "0.5.0",
     "width": 1120,
     "height": 670,
-    "sha256": "ac77e3d0efca0323be76d61825819f8ddbe382e2016b524c4b28d02372ad02de",
+    "sha256": "4be05e08e9ed5def3e7d08c36e92e7046d0f06f498304e8d1dd9f87a2bb39653",
     "alt": "Tap settings",
     "caption": "Quick tap is selected and bound to Space.",
     "chapters": [
