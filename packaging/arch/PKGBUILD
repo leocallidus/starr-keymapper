@@ -1,5 +1,5 @@
 pkgname=starr-keymapper
-pkgver=0.4.3
+pkgver=0.4.4
 pkgrel=1
 pkgdesc='Physical keyboard and mouse controls for apps in DroidLoom'
 arch=(x86_64)
@@ -8,8 +8,8 @@ install=starr-keymapper.install
 depends=(droidloom-runtime droidloom-image 'gtk4>=4.18' libxkbcommon noto-fonts)
 makedepends=(rust git pkgconf)
 options=(!lto !debug)
-source=('droidloom-source-0.1.0-64.tar.gz::https://github.com/denialwm/droidloom/releases/download/packages/droidloom-source-0.1.0-64.tar.gz')
-sha256sums=('4c56782965a8622de49078dbf2cf5544b833f089c0f65d3c375ce5caf2529eb9')
+source=('droidloom-source-0.1.0-66.tar.gz::https://github.com/denialwm/droidloom/releases/download/packages/droidloom-source-0.1.0-66.tar.gz')
+sha256sums=('be6174fa1d33167fc388c9888f672800e62731592c65e73c74a983521db4928f')
 
 prepare() {
   "$startdir/../../integration/prepare.sh" "$srcdir/droidloom"
@@ -31,9 +31,7 @@ package() {
   install -Dm755 "$srcdir/target-settings/release/starr-keymapper" "$pkgdir/usr/bin/starr-keymapper"
   install -Dm755 "$srcdir/target-presenter/release/droidloom-wayland" "$pkgdir/usr/lib/starr-keymapper/droidloom-wayland"
   install -Dm755 "$startdir/../../packaging/arch/starr-presenter" "$pkgdir/usr/lib/starr-keymapper/starr-presenter"
-  install -Dm755 "$startdir/../../packaging/arch/check-droidloom" "$pkgdir/usr/lib/starr-keymapper/check-droidloom"
-  install -Dm644 "$startdir/../../packaging/arch/droidloom.sha256" "$pkgdir/usr/share/starr-keymapper/droidloom.sha256"
-  install -Dm644 "$startdir/../../packaging/arch/droidloom-0.1.0-63.sha256" "$pkgdir/usr/share/starr-keymapper/droidloom-0.1.0-63.sha256"
+  install -Dm755 "$srcdir/target-settings/release/check-droidloom" "$pkgdir/usr/lib/starr-keymapper/check-droidloom"
   install -Dm644 "$startdir/../../packaging/arch/78-starr-keymapper.conf" "$pkgdir/usr/lib/systemd/user/droidloom.service.d/78-starr-keymapper.conf"
   install -Dm644 "$startdir/../../packaging/arch/org.starrkeymapper.Settings.desktop" "$pkgdir/usr/share/applications/org.starrkeymapper.Settings.desktop"
   cp -r "$startdir/../../assets/icons" "$pkgdir/usr/share/"

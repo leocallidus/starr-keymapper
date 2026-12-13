@@ -170,11 +170,11 @@ pub fn uses_stock_presenter() -> bool {
         })
         .filter(|path| path.is_file())
         .unwrap_or_else(|| "/usr/lib/starr-keymapper/check-droidloom".into());
-    Command::new(checker)
+    !Command::new(checker)
         .stdout(Stdio::null())
         .stderr(Stdio::null())
         .status()
-        .is_ok_and(|status| status.code() == Some(1))
+        .is_ok_and(|status| status.success())
 }
 
 pub fn open_app(package: &str) -> Result<(), &'static str> {

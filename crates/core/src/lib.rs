@@ -13,8 +13,7 @@ pub mod profiles;
 pub mod ring;
 pub mod viewport;
 
-pub const STARR_VERSION: &str = "0.4.3";
+pub const STARR_VERSION: &str = "0.4.4";
 pub const GAME_PACKAGE: &str = "com.supercell.brawlstars";
 pub const PROBE_PACKAGE: &str = "org.starrkeymapper.probe";
-pub const DROIDLOOM_VERSION: &str = "0.1.0-64";
 pub const INPUT_ABI: u16 = 9;

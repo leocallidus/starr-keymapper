@@ -44,6 +44,8 @@ use wayland_client::{
 use wayland_protocols::wp::viewporter::client::wp_viewport::WpViewport;
 use xkbcommon::xkb;
 
+// The install-time probe and the actual direct input encoder must agree.
+const _: () = assert!(starr_core::INPUT_ABI == droidloom_input_protocol::PROTOCOL_MAJOR);
 const EDITOR_KEY: Physical = Physical(67);
 const MIDDLE: Physical = Physical(274);
 #[cfg(feature = "starr-probe")]
@@ -244,7 +246,7 @@ struct Counters {
 
 pub(super) struct Starr {
     service: Option<control::Service>,
-    droidloom_version: &'static str,
+    droidloom_version: String,
     session: u64,
     legacy: Profile,
     target: String,
@@ -368,10 +370,8 @@ impl Starr {
         mapper.install(store.active(), &mut Vec::new());
         Self {
             service,
-            droidloom_version: match std::env::var("STARR_DROIDLOOM_VERSION").as_deref() {
-                Ok("0.1.0-63") => "0.1.0-63",
-                _ => starr_core::DROIDLOOM_VERSION,
-            },
+            droidloom_version: std::env::var("STARR_DROIDLOOM_VERSION")
+                .unwrap_or_else(|_| "unknown".into()),
             session: monotonic_timestamp_nanos().unwrap_or(0),
             legacy: fallback,
             target: PACKAGE.to_owned(),
