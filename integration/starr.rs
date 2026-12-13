@@ -157,6 +157,21 @@ fn load_view<T: Default + serde::de::DeserializeOwned>(
     serde_json::from_slice(&bytes).map_err(|error| error.to_string())
 }
 
+fn load_fps(game: &std::path::Path, package: &str) -> FpsSettings {
+    starr_core::apps::layout_path(game, package)
+        .and_then(|path| load_view(&path, "fps.json"))
+        .unwrap_or_else(|error| {
+            eprintln!("Starr {package} fps.json: {error}");
+            FpsSettings::default()
+        })
+}
+
+struct ViewWrite {
+    change: ViewChange,
+    result: Receiver<Result<(), String>>,
+    reply: Option<(u64, SyncSender<Reply>)>,
+}
+
 #[derive(Clone, Copy)]
 enum ViewChange {
     Badge(ViewSettings),
@@ -283,12 +298,14 @@ pub(super) struct Starr {
     view: ViewSettings,
     controls: ControlsSettings,
     controls_overlay: Option<ControlsOverlay>,
+    frame_settings: HashMap<String, FpsSettings>,
     fps: FpsSettings,
     fps_overlay: Option<(FpsSurface, Option<Overlay>)>,
     fps_target: Option<TaskObjectId>,
     fps_value: usize,
+    submitted_fps: Option<usize>,
     fps_next: Option<Instant>,
-    view_write: Option<(ViewChange, Receiver<Result<(), String>>)>,
+    view_write: Option<ViewWrite>,
     accessibility: Option<(TaskObjectId, Accessible)>,
     saving: Option<Save>,
     next_token: u64,
@@ -352,12 +369,21 @@ impl Starr {
                 ViewSettings::default()
             })
         });
-        let fps = path.as_deref().map_or_else(FpsSettings::default, |path| {
-            load_view(path, "fps.json").unwrap_or_else(|error| {
-                eprintln!("Starr fps.json: {error}");
-                FpsSettings::default()
+        let applications = path
+            .as_deref()
+            .and_then(|p| {
+                Applications::load(p)
+                    .map_err(|e| eprintln!("Starr applications: {e}"))
+                    .ok()
             })
-        });
+            .unwrap_or_default();
+        let mut frame_settings = HashMap::new();
+        if let Some(game) = path.as_deref() {
+            for id in applications.list() {
+                frame_settings.insert(id.to_owned(), load_fps(game, id));
+            }
+        }
+        let fps = frame_settings.get(PACKAGE).copied().unwrap_or_default();
         let controls = path
             .as_deref()
             .map_or_else(ControlsSettings::default, |path| {
@@ -375,14 +401,8 @@ impl Starr {
             session: monotonic_timestamp_nanos().unwrap_or(0),
             legacy: fallback,
             target: PACKAGE.to_owned(),
-            applications: path
-                .as_deref()
-                .and_then(|p| {
-                    Applications::load(p)
-                        .map_err(|e| eprintln!("Starr applications: {e}"))
-                        .ok()
-                })
-                .unwrap_or_default(),
+            applications,
+            frame_settings,
             motion: Motion::default(),
             store: Arc::new(store),
             stored_revision,
@@ -419,6 +439,7 @@ impl Starr {
             fps_overlay: None,
             fps_target: None,
             fps_value: 0,
+            submitted_fps: None,
             fps_next: None,
             view_write: None,
             accessibility: None,
@@ -494,6 +515,13 @@ impl Starr {
         {
             overlay.stack_above(above);
         }
+    }
+
+    pub fn frame_limit(&self, package: &str) -> Option<u32> {
+        self.frame_settings
+            .get(package)?
+            .limit
+            .map(|limit| limit.millihz())
     }
 
     pub fn tracks_fps(&self, package: &str) -> bool {
@@ -795,14 +823,17 @@ impl App {
         let now = Instant::now();
         if object != self.starr.fps_target || self.starr.fps_next.is_some_and(|next| now >= next) {
             self.starr.fps_target = object;
-            self.starr.fps_value = object
+            (self.starr.fps_value, self.starr.submitted_fps) = object
                 .and_then(|object| self.tasks.get_mut(&object))
                 .and_then(|task| {
-                    monotonic_timestamp_nanos()
-                        .ok()
-                        .map(|clock| task.starr_fps.sample(clock))
+                    let clock = monotonic_timestamp_nanos().ok()?;
+                    let submissions = task
+                        .layers
+                        .is_some()
+                        .then(|| task.starr_submitted.sample(clock));
+                    Some((task.starr_fps.sample(clock), submissions))
                 })
-                .unwrap_or(0);
+                .unwrap_or_default();
             self.starr.fps_next =
                 (self.starr.fps_value > 0).then_some(now + Duration::from_secs(1));
         }
@@ -875,7 +906,11 @@ impl App {
         }
         if let Some((_, overlay @ Some(_))) = &mut self.starr.fps_overlay {
             let hud = overlay.as_mut().unwrap();
-            hud.stage(Frame::fps(self.starr.fps_value, style));
+            hud.stage(Frame::fps(
+                self.starr.fps_value,
+                self.starr.submitted_fps,
+                style,
+            ));
             if let Err(error) = hud.draw_editor() {
                 eprintln!("Starr FPS: {error}");
                 *overlay = None;
@@ -1135,6 +1170,12 @@ impl App {
         self.starr.tracker = Default::default();
         self.starr.canvas.set(None);
         self.starr.target = package.to_owned();
+        self.starr.fps = self
+            .starr
+            .frame_settings
+            .get(package)
+            .copied()
+            .unwrap_or_default();
         self.starr.path = profiles::path()
             .ok()
             .and_then(|base| starr_core::apps::layout_path(&base, package).ok());
@@ -1173,7 +1214,10 @@ impl App {
     }
 
     fn starr_can_switch(&self) -> bool {
-        self.starr.edit.is_none() && self.starr.saving.is_none() && self.starr.exports.is_empty()
+        self.starr.edit.is_none()
+            && self.starr.saving.is_none()
+            && self.starr.view_write.is_none()
+            && self.starr.exports.is_empty()
     }
 
     fn starr_application(&mut self, action: AppAction, package: &str) -> Result<(), Failure> {
@@ -1188,13 +1232,25 @@ impl App {
             .applications
             .change(&game, package, action)
             .map_err(|e| control::failure("application", e))?;
+        match action {
+            AppAction::Add => {
+                self.starr
+                    .frame_settings
+                    .insert(package.to_owned(), load_fps(&game, package));
+            }
+            AppAction::Remove => {
+                self.starr.frame_settings.remove(package);
+            }
+            AppAction::Select => {}
+        }
         if action != AppAction::Remove {
             self.starr_switch(package);
         } else if self.starr.target == package {
             self.starr_switch(starr_core::GAME_PACKAGE);
         }
         self.starr.bump();
-        Ok(())
+        self.update_output_refreshes()
+            .map_err(|error| control::failure("display", error.to_string()))
     }
 
     fn starr_sync(&mut self) {
@@ -1434,6 +1490,7 @@ impl App {
         if self.starr.service.is_none()
             || self.starr.saving.is_some()
             || self.starr.edit.is_some()
+            || self.starr.view_write.is_some()
             || self.starr_native_touch()
         {
             return Err(control::failure("editor", msg::FINISH_INPUT.get()));
@@ -1530,7 +1587,11 @@ impl App {
         self.starr.bump();
     }
 
-    fn starr_write_view(&mut self, change: ViewChange) -> Result<(), String> {
+    fn starr_write_view(
+        &mut self,
+        change: ViewChange,
+        reply: Option<(u64, SyncSender<Reply>)>,
+    ) -> Result<(), String> {
         if self.starr.view_write.is_some() {
             return Err(msg::UI_BUSY.get().into());
         }
@@ -1539,9 +1600,12 @@ impl App {
             ViewChange::Fps(_) => "fps.json",
             ViewChange::Controls(_) => "controls.json",
         };
-        let path = profiles::path()
-            .map_err(|_| msg::NO_SETTINGS_DIR.get())?
-            .with_file_name(name);
+        let path = if matches!(change, ViewChange::Fps(_)) {
+            self.starr.path.clone().ok_or(msg::NO_SETTINGS_DIR.get())?
+        } else {
+            profiles::path().map_err(|_| msg::NO_SETTINGS_DIR.get())?
+        }
+        .with_file_name(name);
         let wake = self
             .starr
             .service
@@ -1565,7 +1629,11 @@ impl App {
                 let _ = wake.send(&[1]);
             })
             .map_err(|error| error.to_string())?;
-        self.starr.view_write = Some((change, result));
+        self.starr.view_write = Some(ViewWrite {
+            change,
+            result,
+            reply,
+        });
         Ok(())
     }
 
@@ -1612,7 +1680,7 @@ impl App {
                     }
                 }
                 let change = ViewChange::Fps(draft.fps.unwrap());
-                if let Err(error) = self.starr_write_view(change) {
+                if let Err(error) = self.starr_write_view(change, None) {
                     self.starr.edit.as_mut().unwrap().draft.message = error;
                 }
             }
@@ -1644,7 +1712,7 @@ impl App {
                 let change = ViewChange::Badge(ViewSettings {
                     show_badge: !self.starr.view.show_badge,
                 });
-                if let Err(error) = self.starr_write_view(change) {
+                if let Err(error) = self.starr_write_view(change, None) {
                     self.starr.edit.as_mut().unwrap().draft.message = error;
                 }
             }
@@ -1652,7 +1720,7 @@ impl App {
                 let change = ViewChange::Controls(ControlsSettings {
                     enabled: !self.starr.controls.enabled,
                 });
-                if let Err(error) = self.starr_write_view(change) {
+                if let Err(error) = self.starr_write_view(change, None) {
                     self.starr.edit.as_mut().unwrap().draft.message = error;
                 }
             }
@@ -2225,7 +2293,7 @@ impl App {
             "windows": self.starr_count(), "enabled": self.starr.selected.is_some(),
             "control_version": control::VERSION, "calibrated": calibrated, "can_enable": can_enable,
             "ready": self.direct_input.starr_generation().is_some(), "geometry": geometry,
-            "capabilities": ["overlay_editor", "profiles_v2", "profile_transfer", "language"],
+            "capabilities": ["overlay_editor", "profiles_v2", "profile_transfer", "language", "frame_rate"],
             "editor_available": geometry.is_some(),
             "show_badge": self.starr.view.show_badge,
             "show_controls": self.starr.controls.enabled,
@@ -2233,6 +2301,8 @@ impl App {
                 .and_then(|hud| hud.frame.as_ref()).is_some_and(Frame::has_controls),
             "fps": self.starr.fps,
             "presented_fps": self.starr.fps_value,
+            "submitted_fps": self.starr.submitted_fps,
+            "requested_millihz": geometry.and_then(|w| self.tasks.get(&TaskObjectId(w.route.object))).map(|t| t.refresh_millihz),
             "editor_shortcut": "Ctrl+Shift+F9",
             "preview_zoom": editing.map_or(100, |edit| self.tasks.get(&TaskObjectId(edit.window.route.object))
                 .map_or(100, |task| task.starr_zoom.percent())),
@@ -2459,11 +2529,14 @@ impl App {
     pub fn starr_pump(&mut self) {
         self.starr_sync();
         self.starr_pump_input();
-        if let Some((change, result)) = &self.starr.view_write
-            && let Ok(saved) = result.try_recv()
+        if let Some(write) = &self.starr.view_write
+            && let Ok(saved) = write.result.try_recv()
         {
-            let change = *change;
-            self.starr.view_write = None;
+            let ViewWrite { change, reply, .. } = self.starr.view_write.take().unwrap();
+            let mut failure = saved
+                .as_ref()
+                .err()
+                .map(|error| control::failure("io", error.clone()));
             self.starr.redraw = true;
             let message = match (saved, change) {
                 (Ok(()), ViewChange::Badge(view)) => {
@@ -2478,6 +2551,12 @@ impl App {
                 }
                 (Ok(()), ViewChange::Fps(fps)) => {
                     self.starr.fps = fps;
+                    self.starr
+                        .frame_settings
+                        .insert(self.starr.target.clone(), fps);
+                    if let Err(error) = self.update_output_refreshes() {
+                        failure = Some(control::failure("display", error.to_string()));
+                    }
                     if let Some(edit) = &mut self.starr.edit {
                         edit.draft.fps_command(FpsCommand::Cancel);
                     }
@@ -2501,6 +2580,13 @@ impl App {
             };
             if let Some(edit) = &mut self.starr.edit {
                 edit.draft.message = message;
+            }
+            if let Some((request_id, sender)) = reply {
+                let _ = sender.send(Reply {
+                    version: control::VERSION,
+                    request_id,
+                    result: failure.map_or_else(|| Ok(self.starr_snapshot(false)), Err),
+                });
             }
         }
         if let Some(service) = &self.starr.service {
@@ -2564,6 +2650,28 @@ impl App {
         reply: (u64, SyncSender<Reply>),
     ) -> Option<Result<Value, Failure>> {
         match command {
+            Command::SetFps {
+                session,
+                limit,
+                format,
+                enabled,
+            } => {
+                let result = (|| {
+                    self.starr_session(session)?;
+                    if !self.starr_can_switch() {
+                        return Err(control::failure("busy", msg::APP_BUSY.get()));
+                    }
+                    let fps = FpsSettings {
+                        limit,
+                        format,
+                        enabled,
+                        ..self.starr.fps
+                    };
+                    self.starr_write_view(ViewChange::Fps(fps), Some(reply))
+                        .map_err(|error| control::failure("io", error))
+                })();
+                result.err().map(Err)
+            }
             Command::SelectProfile {
                 session,
                 revision,
@@ -2799,7 +2907,9 @@ impl App {
             | Command::ApplyProfile { .. } => {
                 return Err(control::failure("version", msg::EDIT_V2.get()));
             }
-            Command::SelectProfile { .. } | Command::FinishTransfer { .. } => unreachable!(),
+            Command::SetFps { .. }
+            | Command::SelectProfile { .. }
+            | Command::FinishTransfer { .. } => unreachable!(),
         }
         Ok(self.starr_snapshot(false))
     }

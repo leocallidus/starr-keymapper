@@ -1,5 +1,6 @@
 use starr_core::{i18n::Preference, msg};
 mod discovery;
+mod frame_rate;
 mod transfer;
 
 use discovery::{Application, Presence};
@@ -29,6 +30,7 @@ enum Event {
 }
 
 struct Ui {
+    frame_rate: frame_rate::Panel,
     window: gtk::ApplicationWindow,
     status: gtk::Label,
     connection: gtk::Label,
@@ -367,6 +369,8 @@ impl Ui {
         } else {
             msg::ENABLE_CONTROLS.get()
         });
+        self.frame_rate.row.set_visible(self.has("frame_rate"));
+        self.frame_rate.row.set_sensitive(ready && !editing);
         self.scan.set_sensitive(!self.scanning);
         self.diagnostic.set_sensitive(online && !self.busy);
         self.profiles.set_sensitive(self.has("profiles_v2"));
@@ -508,6 +512,16 @@ impl Ui {
                         .position(|id| value["active_profile"] == *id)
                 {
                     self.profiles.set_selected(i as u32);
+                }
+                if (switched
+                    || self.state["session"] != value["session"]
+                    || self.state["fps"] != value["fps"])
+                    && let Ok(fps) = serde_json::from_value(value["fps"].clone())
+                {
+                    self.frame_rate.load(fps);
+                }
+                if matches!(command, Command::SetFps { .. }) {
+                    self.message.set_text(msg::FPS_SAVED.get());
                 }
                 self.state = value;
                 if changed {
@@ -731,6 +745,9 @@ fn build(app: &gtk::Application) {
         files.append(button);
     }
     details.append(&files);
+    let frame_rate = frame_rate::Panel::new();
+    let apply_fps = frame_rate.apply.clone();
+    details.append(&frame_rate.row);
     body.append(&details);
     let message = label("");
     body.append(&message);
@@ -749,7 +766,7 @@ fn build(app: &gtk::Application) {
         .application(app)
         .title("Starr Keymapper")
         .default_width(640)
-        .default_height(600)
+        .default_height(680)
         .child(&scroll)
         .build();
     window.set_icon_name(Some(APP_ID));
@@ -759,6 +776,7 @@ fn build(app: &gtk::Application) {
     thread::spawn(move || control_worker(commands, answers));
 
     let ui = Rc::new(RefCell::new(Ui {
+        frame_rate,
         window: window.clone(),
         app_title,
         apps: apps.clone(),
@@ -887,6 +905,7 @@ fn build(app: &gtk::Application) {
         language_label.set_text(msg::LANGUAGE.get());
         choice.update_property(&[gtk::accessible::Property::Label(msg::LANGUAGE.get())]);
         title.set_text(msg::LAYOUTS.get());
+        ui.frame_rate.translate();
         ui.profiles
             .update_property(&[gtk::accessible::Property::Label(msg::LAYOUT_LABEL.get())]);
         ui.apps
@@ -910,6 +929,13 @@ fn build(app: &gtk::Application) {
             ui.send(Command::RefreshLanguage { session });
         }
         ui.refresh();
+    });
+    connect(&apply_fps, &ui, |ui| {
+        if let Ok(previous) = serde_json::from_value(ui.state["fps"].clone())
+            && let Some(command) = ui.frame_rate.command(ui.session(), previous)
+        {
+            ui.send(command);
+        }
     });
     connect(&scan, &ui, Ui::scan_apps);
     connect(&open, &ui, |ui| {

@@ -632,7 +632,7 @@ index 349d120..c837fe5 100644
      fn fractional_scale_pointer_ids_and_original_incarnations_survive_focus_changes() {
          let (mut input, receiver) = connected();
 diff --git a/graphics/droidloom-wayland/src/layers.rs b/graphics/droidloom-wayland/src/layers.rs
-index 6318976..8f40f28 100644
+index 6318976..ef77d70 100644
 --- a/graphics/droidloom-wayland/src/layers.rs
 +++ b/graphics/droidloom-wayland/src/layers.rs
 @@ -1,5 +1,7 @@
@@ -795,7 +795,7 @@ index 6318976..8f40f28 100644
                      fds
                  } else {
                      Vec::new()
-@@ -2517,20 +2618,32 @@ impl App {
+@@ -2517,20 +2618,35 @@ impl App {
          // commit solely for timing, and bound callbacks independently of credits.
          // A scene with lane frames is observed too: their apps are told when
          // the display showed them.
@@ -808,6 +808,9 @@ index 6318976..8f40f28 100644
 +                        .get(&layer.id)
 +                        .is_none_or(|view| view.content != Some(Content::new(layer)))
 +            });
++        if starr_content && let Ok(clock) = monotonic_timestamp_nanos() {
++            task.starr_submitted.record(clock);
++        }
 +        let protocol_feedback = target_grant.is_some()
 +            || !stream.lane_frames.is_empty()
 +            || scene.is_some()
@@ -834,7 +837,7 @@ index 6318976..8f40f28 100644
                          && stream
                              .views
                              .get(&layer.id)
-@@ -2618,17 +2731,25 @@ impl App {
+@@ -2618,17 +2734,25 @@ impl App {
                  l.damage,
                  |v, geometry_changed| {
                      if feedback_layer == Some(l.id) {
@@ -871,7 +874,7 @@ index 6318976..8f40f28 100644
                      }
                      // A new ticket for the read this view shows relabels it. Any
                      // other new ticket is a new read of the allocation.
-@@ -2651,9 +2772,6 @@ impl App {
+@@ -2651,9 +2775,6 @@ impl App {
                      }
                      if geometry_changed {
                          v.role.place_above(&previous);
@@ -881,7 +884,7 @@ index 6318976..8f40f28 100644
                          if let Some(manager) = &self.layer_globals.placement {
                              let placement = v
                                  .placement
-@@ -2661,24 +2779,11 @@ impl App {
+@@ -2661,24 +2782,11 @@ impl App {
                              let [x, y, w, h] = geometry.pixels;
                              placement.set_rectangle(x, y, w, h, width, height);
                          }
@@ -907,7 +910,7 @@ index 6318976..8f40f28 100644
                      }
                      if l.buffer == 0 {
                          if let Some(sync) = v.sync.take() {
-@@ -2764,6 +2869,12 @@ impl App {
+@@ -2764,6 +2872,12 @@ impl App {
                              }
                              v.surface.attach(b.buffer.as_ref(), 0, 0);
                              b.ticket = Some(l.ticket);
@@ -920,7 +923,7 @@ index 6318976..8f40f28 100644
                              if l.ticket & LANE_BIT == 0 {
                                  stream.last_ticket = stream.last_ticket.max(l.ticket);
                              }
-@@ -2863,6 +2974,7 @@ impl App {
+@@ -2863,6 +2977,7 @@ impl App {
                      task.scene_feedback.push(SceneFeedback {
                          proxy: self.presentation_time.feedback(&root, qh)?,
                          scene: scene.unwrap_or(0),
@@ -928,7 +931,7 @@ index 6318976..8f40f28 100644
                          lane_frames: std::mem::take(&mut lane_frames),
                          configure_serial: task.configure_serial,
                          grant: Some(grant.identity),
-@@ -2876,6 +2988,7 @@ impl App {
+@@ -2876,6 +2991,7 @@ impl App {
                  }
              }
          }
@@ -937,7 +940,7 @@ index 6318976..8f40f28 100644
          self.activation.mapped(object, &root);
          if !stream.active && droidloom_timing::traced(droidloom_timing::Diagnostic::Audit) {
 diff --git a/graphics/droidloom-wayland/src/main.rs b/graphics/droidloom-wayland/src/main.rs
-index 7c3f913..cdd9e17 100644
+index 7c3f913..f032f16 100644
 --- a/graphics/droidloom-wayland/src/main.rs
 +++ b/graphics/droidloom-wayland/src/main.rs
 @@ -29,6 +29,10 @@ mod presentation_audit;
@@ -959,17 +962,18 @@ index 7c3f913..cdd9e17 100644
      /// Layer, frame and presenter arrival time (zero if unavailable).
      lane_frames: Vec<(u64, u64, u64)>,
      configure_serial: u32,
-@@ -319,6 +324,9 @@ struct TaskWindow {
+@@ -319,6 +324,10 @@ struct TaskWindow {
      content_opaque: bool,
      applied_opaque: Option<bool>,
      composed_root: bool,
 +    starr_zoom: starr_core::viewport::Zoom,
 +    starr_fps: starr_core::fps::FrameRate,
++    starr_submitted: starr_core::fps::FrameRate,
 +    starr_composed_size: [u32; 2],
      /// The task shows the one it opened over through its gaps, as a dialog
      /// does: its layers go over a clear root instead of the backing.
      see_through: bool,
-@@ -445,6 +453,7 @@ fn clear_contact_state(
+@@ -445,6 +454,7 @@ fn clear_contact_state(
  }
  
  struct App {
@@ -977,17 +981,34 @@ index 7c3f913..cdd9e17 100644
      activation: activation::Activation,
      layer_globals: layers::Globals,
      colour: colour::Colour,
-@@ -1335,6 +1344,9 @@ impl App {
+@@ -639,9 +649,13 @@ impl App {
+                 .max()
+                 .unwrap_or(60_000);
+         }
+-        select_surface_refresh(
++        let host_rate = select_surface_refresh(
+             &task.entered_outputs,
+             task.presentation_output.as_ref(),
+             |output| self.output_refresh_millihz(output),
+-        )
++        );
++        if task.entered_outputs.is_empty() {
++            return host_rate;
++        }
++        self.starr.frame_limit(&task.package).unwrap_or(host_rate)
+     }
+@@ -1335,6 +1349,10 @@ impl App {
                  content_opaque: false,
                  applied_opaque: None,
                  composed_root: false,
 +                starr_zoom: starr_core::viewport::Zoom::default(),
 +                starr_fps: starr_core::fps::FrameRate::default(),
++                starr_submitted: starr_core::fps::FrameRate::default(),
 +                starr_composed_size: [0; 2],
                  see_through: false,
                  presentation_audit: droidloom_timing::traced(droidloom_timing::Diagnostic::Audit)
                      .then(presentation_audit::Audit::default),
-@@ -1445,6 +1457,9 @@ impl App {
+@@ -1445,6 +1463,9 @@ impl App {
              return Ok(());
          }
  
@@ -997,7 +1018,7 @@ index 7c3f913..cdd9e17 100644
          self.abort_timeline_work(object, frame_timeline::Terminal::Configure)?;
          self.retire_host_targets(object)?;
          let serial = self
-@@ -1930,6 +1945,12 @@ impl App {
+@@ -1930,6 +1951,12 @@ impl App {
          };
          surface.attach(target.wayland.as_ref(), 0, 0);
          task.composed_root = true;
@@ -1010,7 +1031,7 @@ index 7c3f913..cdd9e17 100644
          let hide = task.suspended && task.hide_due.take().is_some();
          if layers_hidden {
              // Android damage compares app frames, not our constant root backing.
-@@ -2541,6 +2562,7 @@ impl App {
+@@ -2541,6 +2568,7 @@ impl App {
      }
  
      fn clear_contacts(&mut self) {
@@ -1018,7 +1039,7 @@ index 7c3f913..cdd9e17 100644
          clear_contact_state(
              &mut self.pointer_contact,
              &mut self.touch_contacts,
-@@ -2549,6 +2571,9 @@ impl App {
+@@ -2549,6 +2577,9 @@ impl App {
      }
  
      fn retire_contacts(&mut self, object: Option<TaskObjectId>) {
@@ -1028,7 +1049,7 @@ index 7c3f913..cdd9e17 100644
          if let Some(object) = object {
              let route = self.tasks.get(&object).and_then(|task| task.input_route);
              if let Some(route) = route {
-@@ -2686,7 +2711,7 @@ impl App {
+@@ -2686,7 +2717,7 @@ impl App {
                  action: TouchAction::Cancel,
                  ..
              }
@@ -1037,7 +1058,7 @@ index 7c3f913..cdd9e17 100644
              && self.clipboard_inputs.len() < 512
          {
              self.clipboard_inputs.push_back((object, event, timestamp));
-@@ -2795,9 +2820,12 @@ impl App {
+@@ -2795,9 +2826,12 @@ impl App {
      }
  
      fn update_text_input(&mut self) {
@@ -1051,7 +1072,7 @@ index 7c3f913..cdd9e17 100644
              .and_then(|object| self.tasks.get(&object))
              .filter(|task| !task.closing && task.window.is_some())
              .and_then(|task| task.android_task);
-@@ -2902,6 +2930,7 @@ impl App {
+@@ -2902,6 +2936,7 @@ impl App {
          if self.focused == object {
              return Ok(());
          }
@@ -1059,7 +1080,7 @@ index 7c3f913..cdd9e17 100644
          if let Some(previous) = self.focused
              && let Some(task) = self.tasks.get_mut(&previous)
          {
-@@ -3159,22 +3188,25 @@ impl WindowHandler for App {
+@@ -3159,22 +3194,25 @@ impl WindowHandler for App {
          let package = task.package.clone();
          let previous = task.resize.logical_size(task.logical_size);
          let mut bounds = configure.suggested_bounds;
@@ -1099,7 +1120,7 @@ index 7c3f913..cdd9e17 100644
                  self.window_policy.resolve_initial(
                      &package,
                      requested_width,
-@@ -3421,6 +3453,9 @@ impl App {
+@@ -3421,6 +3459,9 @@ impl App {
                  let refresh =
                      presentation_refresh_period(refresh, self.tasks[&object].refresh_millihz)?;
                  let timestamp = presentation_timestamp_nanos(time.tv_sec, time.tv_nsec)?;
@@ -1109,7 +1130,7 @@ index 7c3f913..cdd9e17 100644
                  if observed.scene != 0 {
                      self.endpoint
                          .as_mut()
-@@ -3493,6 +3528,7 @@ impl App {
+@@ -3493,6 +3534,7 @@ impl App {
              };
              let frame = completed.frame;
              let timestamp_nanos = presentation_timestamp_nanos(time.tv_sec, time.tv_nsec)?;
@@ -1117,7 +1138,7 @@ index 7c3f913..cdd9e17 100644
              let zero_copy = matches!(
                  flags,
                  WEnum::Value(kind) if kind.contains(wp_presentation_feedback::Kind::ZeroCopy)
-@@ -3708,6 +3744,7 @@ impl SeatHandler for App {
+@@ -3708,6 +3750,7 @@ impl SeatHandler for App {
                      })
                      .is_some_and(|data| data.seat() == &seat) =>
              {
@@ -1125,7 +1146,7 @@ index 7c3f913..cdd9e17 100644
                  self.retire_contacts(None);
                  self.input_timestamps.remove(input_time::Device::Pointer);
                  self.pointer = None;
-@@ -3754,6 +3791,7 @@ impl KeyboardHandler for App {
+@@ -3754,6 +3797,7 @@ impl KeyboardHandler for App {
          if let Err(error) = self.set_focus(object) {
              self.fail(&error);
          }
@@ -1133,7 +1154,7 @@ index 7c3f913..cdd9e17 100644
      }
  
      fn leave(
-@@ -3790,6 +3828,9 @@ impl KeyboardHandler for App {
+@@ -3790,6 +3834,9 @@ impl KeyboardHandler for App {
          {
              self.activation.input(serial, data.seat(), surface);
          }
@@ -1143,7 +1164,7 @@ index 7c3f913..cdd9e17 100644
          if let Some(object) = self.focused
              && let Err(error) = self
                  .input_time(input_time::Device::Keyboard, event.time)
-@@ -3818,6 +3859,9 @@ impl KeyboardHandler for App {
+@@ -3818,6 +3865,9 @@ impl KeyboardHandler for App {
          event: KeyEvent,
      ) {
          self.clipboard.serial(serial);
@@ -1153,7 +1174,7 @@ index 7c3f913..cdd9e17 100644
          if let Some(object) = self.focused
              && let Err(error) = self
                  .input_time(input_time::Device::Keyboard, event.time)
-@@ -3846,6 +3890,9 @@ impl KeyboardHandler for App {
+@@ -3846,6 +3896,9 @@ impl KeyboardHandler for App {
          event: KeyEvent,
      ) {
          self.clipboard.serial(serial);
@@ -1163,7 +1184,7 @@ index 7c3f913..cdd9e17 100644
          if let Some(object) = self.focused
              && let Err(error) = self
                  .input_time(input_time::Device::Keyboard, event.time)
-@@ -3876,6 +3923,13 @@ impl KeyboardHandler for App {
+@@ -3876,6 +3929,13 @@ impl KeyboardHandler for App {
          layout: u32,
      ) {
          // The active group: switching layouts on the host switches Android's.
@@ -1177,7 +1198,7 @@ index 7c3f913..cdd9e17 100644
          self.keyboard_group = layout;
          let hint = self.keyboard_groups.get(layout as usize).copied();
          self.text_input.set_keyboard_layout(hint);
-@@ -3888,7 +3942,9 @@ impl KeyboardHandler for App {
+@@ -3888,7 +3948,9 @@ impl KeyboardHandler for App {
          _keyboard: &wl_keyboard::WlKeyboard,
          keymap: smithay_client_toolkit::seat::keyboard::Keymap<'_>,
      ) {
@@ -1188,7 +1209,7 @@ index 7c3f913..cdd9e17 100644
          let hint = self
              .keyboard_groups
              .get(self.keyboard_group as usize)
-@@ -3933,10 +3989,13 @@ impl PointerHandler for App {
+@@ -3933,10 +3995,13 @@ impl PointerHandler for App {
              {
                  self.clipboard.serial(serial);
              }
@@ -1203,7 +1224,7 @@ index 7c3f913..cdd9e17 100644
              match event.kind {
                  PointerEventKind::Press { button, time, .. } if button == LEFT_BUTTON => {
                      if self.pointer_contact.is_some() {
-@@ -3949,11 +4008,9 @@ impl PointerHandler for App {
+@@ -3949,11 +4014,9 @@ impl PointerHandler for App {
                          pointer_id: u32::MAX,
                          position_fixed: (x_fixed, y_fixed),
                      };
@@ -1218,7 +1239,7 @@ index 7c3f913..cdd9e17 100644
                      match sent {
                          Err(error) => self.fail(&error),
                          Ok(true) => self.pointer_contact = Some(contact),
-@@ -3969,15 +4026,9 @@ impl PointerHandler for App {
+@@ -3969,15 +4032,9 @@ impl PointerHandler for App {
                          contact.position_fixed =
                              self.fixed_position(contact.object, event.position);
                      }
@@ -1237,7 +1258,7 @@ index 7c3f913..cdd9e17 100644
                      match sent {
                          Err(error) => self.fail(&error),
                          Ok(true) => self.pointer_contact = Some(contact),
-@@ -3992,15 +4043,9 @@ impl PointerHandler for App {
+@@ -3992,15 +4049,9 @@ impl PointerHandler for App {
                          contact.position_fixed =
                              self.fixed_position(contact.object, event.position);
                      }
@@ -1256,7 +1277,7 @@ index 7c3f913..cdd9e17 100644
                      {
                          self.fail(&error);
                      }
-@@ -4042,6 +4087,9 @@ impl TouchHandler for App {
+@@ -4042,6 +4093,9 @@ impl TouchHandler for App {
          if self.touch.as_ref() != Some(_touch) {
              return;
          }
@@ -1266,7 +1287,7 @@ index 7c3f913..cdd9e17 100644
          if id < 0 || self.touch_contacts.contains_key(&id) {
              self.retire_contacts(None);
          }
-@@ -4179,7 +4227,7 @@ smithay_client_toolkit::delegate_xdg_window!(App);
+@@ -4179,7 +4233,7 @@ smithay_client_toolkit::delegate_xdg_window!(App);
  smithay_client_toolkit::delegate_dmabuf!(App);
  smithay_client_toolkit::delegate_seat!(App);
  smithay_client_toolkit::delegate_keyboard!(App);
@@ -1275,7 +1296,7 @@ index 7c3f913..cdd9e17 100644
  smithay_client_toolkit::delegate_touch!(App);
  smithay_client_toolkit::delegate_registry!(App);
  
-@@ -4301,6 +4349,7 @@ fn run() -> Result<(), PresenterError> {
+@@ -4301,6 +4355,7 @@ fn run() -> Result<(), PresenterError> {
          );
      }
      let mut app = App {
@@ -1283,7 +1304,7 @@ index 7c3f913..cdd9e17 100644
          activation: activation::Activation::new(&globals, &qh, host_grants),
          layer_globals: layers::Globals {
              subcompositor: globals.bind(&qh, 1..=1, ())?,
-@@ -4396,6 +4445,7 @@ fn run_presenter_loop(
+@@ -4396,6 +4451,7 @@ fn run_presenter_loop(
      let mut layer_tasks = Vec::new();
      loop {
          event_queue.dispatch_pending(&mut app)?;
@@ -1291,7 +1312,7 @@ index 7c3f913..cdd9e17 100644
          app.task_work.notify_fallback(Instant::now());
          app.unmap_requested_tasks()?;
          if let Some(error) = app.fatal.take() {
-@@ -4410,8 +4460,9 @@ fn run_presenter_loop(
+@@ -4410,8 +4466,9 @@ fn run_presenter_loop(
          app.pump_content_threads();
          app.drain_layers(&qh, &mut layer_tasks)?;
          app.pump_text_input();
@@ -1302,7 +1323,7 @@ index 7c3f913..cdd9e17 100644
              while let Some((object, input, timestamp)) = app.clipboard_inputs.pop_front() {
                  if app.tasks.contains_key(&object) {
                      if let Err(error) = app.send_input(object, input, timestamp) {
-@@ -4422,6 +4473,10 @@ fn run_presenter_loop(
+@@ -4422,6 +4479,10 @@ fn run_presenter_loop(
          }
          app.unmap_requested_tasks()?;
          app.release_ready_frames()?;
@@ -1313,7 +1334,7 @@ index 7c3f913..cdd9e17 100644
          poll_sources(
              conn,
              &mut event_queue,
-@@ -4531,6 +4586,13 @@ fn poll_sources(
+@@ -4531,6 +4592,13 @@ fn poll_sources(
              revents: 0,
          });
      }
@@ -1327,7 +1348,7 @@ index 7c3f913..cdd9e17 100644
      owners.resize(descriptors.len(), readiness::Source::Other);
      for object in &app.task_work.streams {
          let Some(stream) = app.tasks.get(object).and_then(|t| t.layers.as_ref()) else {
-@@ -4584,6 +4646,8 @@ fn poll_sources(
+@@ -4584,6 +4652,8 @@ fn poll_sources(
          .chain(stall_deadline)
          .chain(hide_deadline)
          .chain(idle_targets_deadline)

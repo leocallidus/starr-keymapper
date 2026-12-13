@@ -546,7 +546,7 @@ pub struct Frame {
     pub origin: Option<Point>,
     pub scroll_max: usize,
     pub status: String,
-    fps: Option<(usize, FpsSettings)>,
+    fps: Option<(usize, Option<usize>, FpsSettings)>,
     panels: Vec<Rect>,
     captions: Vec<Caption>,
     marks: Vec<Marker>,
@@ -600,9 +600,9 @@ impl Frame {
         }
     }
 
-    pub fn fps(value: usize, style: FpsSettings) -> Self {
+    pub fn fps(value: usize, submitted: Option<usize>, style: FpsSettings) -> Self {
         Self {
-            fps: Some((value, style)),
+            fps: Some((value, submitted, style)),
             ..Self::default()
         }
     }
@@ -685,13 +685,14 @@ impl Frame {
     }
 
     fn render(&self, mut scene: Scene<'_>, font: &FontArc) {
-        if let Some((value, settings)) = self.fps {
+        if let Some((value, submitted, settings)) = self.fps {
             let [r, g, b] = settings.color;
-            let label = format!("FPS: {value}");
+            let label = settings.format.label(submitted, value);
+            let size = (134.0 / label.chars().count() as f32).min(21.0);
             let foreground = if settings.transparent {
                 scene.pixels.fill(Color::TRANSPARENT);
                 for (dx, dy) in [(-1.0, 0.0), (1.0, 0.0), (0.0, -1.0), (0.0, 1.0)] {
-                    scene.text_color(font, [10.0 + dx, 20.0 + dy], 21.0, &label, [0, 0, 0, 255]);
+                    scene.text_color(font, [10.0 + dx, 20.0 + dy], size, &label, [0, 0, 0, 255]);
                 }
                 WHITE
             } else {
@@ -702,7 +703,7 @@ impl Frame {
                     [255; 4]
                 }
             };
-            scene.text_color(font, [10.0, 20.0], 21.0, &label, foreground);
+            scene.text_color(font, [10.0, 20.0], size, &label, foreground);
             return;
         }
         if let Some(hints) = &self.hints {

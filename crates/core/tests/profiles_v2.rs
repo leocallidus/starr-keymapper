@@ -163,6 +163,26 @@ fn two_independent_taps_keep_slots_and_a_third_gesture_never_replays() {
     assert_eq!(out[1].contact, Contact::Down(Role::Attack, [768.0, 756.0]));
     assert_eq!(mapper.rejected(), 1);
     mapper.tick(35_000_000, &mut out);
+    assert_eq!(mapper.deadline(), None);
+    assert_eq!(out.len(), 2);
+    assert!(mapper.button(
+        Physical(33),
+        Edge::Release,
+        36_000_000,
+        false,
+        false,
+        &mut out
+    ));
+    assert_eq!(out[2].contact, Contact::Up(Role::Attack, [768.0, 756.0]));
+    assert!(mapper.has_contacts());
+    assert!(mapper.button(
+        Physical(57),
+        Edge::Release,
+        37_000_000,
+        false,
+        false,
+        &mut out
+    ));
     assert_eq!(out.len(), 4);
     assert!(!mapper.has_contacts());
     assert!(mapper.button(
@@ -245,7 +265,6 @@ fn legacy_and_migrated_motion_take_the_same_path() {
         (7, 17, Edge::Release),
         (35_000_005, 57, Edge::Release),
     ] {
-        before.tick(time, &mut v1);
         assert_eq!(
             before.button(Physical(key), edge, time, false, false, &legacy, &mut v1),
             after.button(Physical(key), edge, time, false, false, &mut v2),
@@ -274,7 +293,14 @@ fn waits_for_a_fresh_aim_after_capacity_is_exhausted() {
     mapper.cursor(Some([1400.0, 780.0]), &mut out);
     assert_eq!(mapper.rejected(), 1);
     assert_eq!(out.len(), 3);
-    mapper.tick(35_000_001, &mut out);
+    assert!(mapper.button(
+        Physical(19),
+        Edge::Release,
+        35_000_001,
+        false,
+        false,
+        &mut out
+    ));
     out.clear();
     mapper.cursor(Some([1300.0, 750.0]), &mut out);
     assert!(mapper.button(
@@ -397,4 +423,101 @@ fn waiting_aim_reserves_only_its_group() {
         out.last().unwrap().contact,
         Contact::Up(Role::Attack, _)
     ));
+}
+
+#[test]
+fn mouse_tap_survives_repeat_and_cancels_on_route_loss() {
+    let mut store = Store::from_legacy(&legacy()).unwrap();
+    let mut tap = Element::new(
+        "Mouse",
+        Shape::Tap {
+            point: [0.25, 0.5],
+            binding: Binding::from_physical(Kind::Button, Physical(274)),
+        },
+    );
+    tap.enabled = true;
+    store.active_mut().elements.push(tap);
+    let mut mapper = MultiMapper::default();
+    let mut out = vec![];
+    mapper.install(store.active(), &mut out);
+    let first = target(&store, 1);
+    mapper.set_target(Some(first), &mut out);
+    press(&mut mapper, 274, 0, &mut out);
+    press(&mut mapper, 274, 1, &mut out);
+    assert!(mapper.button(
+        Physical(274),
+        Edge::Repeat,
+        1_000_000_000,
+        false,
+        false,
+        &mut out
+    ));
+    mapper.tick(5_000_000_000, &mut out);
+    assert_eq!(out.len(), 1);
+    assert_eq!(out[0].contact, Contact::Down(Role::Movement, [480., 540.]));
+    mapper.set_target(None, &mut out);
+    mapper.set_target(Some(target(&store, 2)), &mut out);
+    assert!(mapper.button(
+        Physical(274),
+        Edge::Release,
+        5_000_000_001,
+        false,
+        false,
+        &mut out
+    ));
+    assert_eq!(out.len(), 2);
+    assert_eq!(
+        out[1],
+        Output {
+            contact: Contact::Cancel,
+            route: first.route
+        }
+    );
+    assert!(!mapper.has_contacts());
+}
+
+#[test]
+fn fixed_taps_are_opt_in_and_expire_even_while_pressed() {
+    let mut store = Store::smart();
+    assert!(
+        store
+            .profiles
+            .iter()
+            .flat_map(|p| &p.elements)
+            .all(|e| !e.single_tap)
+    );
+    assert!(
+        !serde_json::to_string(&store)
+            .unwrap()
+            .contains("single_tap")
+    );
+    let tap = store
+        .active_mut()
+        .elements
+        .iter_mut()
+        .find(|e| {
+            matches!(e.shape, Shape::Tap { .. })
+                && e.shape.binding(Action::Quick).and_then(|b| b.physical()) == Some(Physical(57))
+        })
+        .unwrap();
+    tap.single_tap = true;
+    let store: Store = serde_json::from_slice(&serde_json::to_vec(&store).unwrap()).unwrap();
+    let mut mapper = MultiMapper::default();
+    let mut out = vec![];
+    mapper.install(store.active(), &mut out);
+    mapper.set_target(Some(target(&store, 1)), &mut out);
+    press(&mut mapper, 57, 0, &mut out);
+    assert_eq!(mapper.deadline(), Some(35_000_000));
+    mapper.tick(35_000_000, &mut out);
+    assert!(!mapper.has_contacts());
+    assert!(mapper.button(
+        Physical(57),
+        Edge::Release,
+        500_000_000,
+        false,
+        false,
+        &mut out
+    ));
+    assert_eq!(out.len(), 2);
+    assert!(matches!(out[1].contact, Contact::Up(..)));
 }

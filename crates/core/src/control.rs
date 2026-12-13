@@ -51,6 +51,12 @@ pub enum Command {
         action: crate::apps::Action,
         package: String,
     },
+    SetFps {
+        session: u64,
+        limit: Option<crate::fps::Limit>,
+        format: crate::fps::Format,
+        enabled: bool,
+    },
     RefreshLanguage {
         session: u64,
     },

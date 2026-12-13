@@ -55,10 +55,6 @@ impl Harness {
         self.mapper.cursor(p, &self.profile, &mut self.out);
     }
 
-    fn tick(&mut self, ms: u64) {
-        self.mapper.tick(ms * 1_000_000, &mut self.out);
-    }
-
     fn output(&mut self) -> Vec<Contact> {
         self.out.drain(..).map(|event| event.contact).collect()
     }
@@ -146,7 +142,7 @@ fn axes_diagonals_and_opposites_keep_a_single_contact() {
 }
 
 #[test]
-fn quick_impulse_deadline_repeats_and_no_backlog() {
+fn quick_hold_releases_once_without_repeat_backlog() {
     let mut h = Harness::new();
     h.key(17, Edge::Press, 0);
     h.output();
@@ -154,14 +150,12 @@ fn quick_impulse_deadline_repeats_and_no_backlog() {
     h.key(57, Edge::Repeat, 3);
     h.point(Some([1300.0, 500.0]));
     h.key(273, Edge::Press, 4);
-    h.tick(36);
     assert!(matches!(
         h.output().as_slice(),
         [Contact::Down(Role::Attack, _)]
     ));
-    h.tick(37);
-    h.tick(2000);
     h.key(273, Edge::Release, 2001);
+    assert!(h.output().is_empty());
     h.key(57, Edge::Release, 2001);
     assert!(matches!(
         h.output().as_slice(),
@@ -171,7 +165,6 @@ fn quick_impulse_deadline_repeats_and_no_backlog() {
         let t = 2100 + 125 * n;
         h.key(57, Edge::Press, t);
         h.key(57, Edge::Release, t + 3);
-        h.tick(t + 35);
     }
     assert_eq!(h.output().len(), 16);
     assert!(h.mapper.has_contacts());
@@ -265,7 +258,6 @@ fn cancellation_and_route_retirement_preserve_only_permitted_movement() {
         assert_eq!(out.len(), if recover { 3 } else { 1 }, "{cancel}");
         assert_eq!(out[0], Contact::Cancel);
         h.key(273, Edge::Release, 3);
-        h.tick(1000);
         assert!(h.output().is_empty());
     }
 }

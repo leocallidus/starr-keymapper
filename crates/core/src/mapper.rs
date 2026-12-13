@@ -6,7 +6,6 @@ use crate::{
 };
 
 pub type Nanos = u64;
-const QUICK_NS: Nanos = 35_000_000;
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq, serde::Serialize)]
 pub struct Route {
@@ -65,7 +64,7 @@ enum Attack {
     Waiting,
     Centered,
     Aim(Point),
-    Quick(Point, Nanos),
+    Quick(Point),
 }
 
 impl Attack {
@@ -135,22 +134,6 @@ impl Mapper {
                 route: target.route,
                 contact,
             });
-        }
-    }
-
-    pub fn deadline(&self) -> Option<Nanos> {
-        match self.attack {
-            Attack::Quick(_, when) => Some(when),
-            _ => None,
-        }
-    }
-
-    pub fn tick(&mut self, now: Nanos, out: &mut Vec<Output>) {
-        if let Attack::Quick(point, when) = self.attack
-            && now >= when
-        {
-            self.emit(Contact::Up(Role::Attack, point), out);
-            self.attack = Attack::Idle;
         }
     }
 
@@ -248,7 +231,7 @@ impl Mapper {
         &mut self,
         key: Physical,
         edge: Edge,
-        now: Nanos,
+        _now: Nanos,
         modified: bool,
         native_touch: bool,
         profile: &Profile,
@@ -269,7 +252,12 @@ impl Mapper {
                             self.attack = Attack::Idle;
                         }
                     }
-                    Action::Quick => {}
+                    Action::Quick => {
+                        if let Attack::Quick(point) = self.attack {
+                            self.emit(Contact::Up(Role::Attack, point), out);
+                            self.attack = Attack::Idle;
+                        }
+                    }
                     _ => self.movement(profile, out),
                 }
             }
@@ -302,7 +290,7 @@ impl Mapper {
                         Action::Quick if self.attack == Attack::Idle => {
                             let point = canvas.position(profile.geometry.quick_attack);
                             self.emit(Contact::Down(Role::Attack, point), out);
-                            self.attack = Attack::Quick(point, now.saturating_add(QUICK_NS));
+                            self.attack = Attack::Quick(point);
                         }
                         Action::Aim if self.attack == Attack::Idle && self.cursor.is_some() => {
                             self.attack = Attack::Waiting;

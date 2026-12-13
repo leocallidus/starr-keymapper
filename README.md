@@ -40,7 +40,7 @@ Try your first binding in **Android Settings**. You only need a row that opens a
 
 ### 1. Check your desktop
 
-The stable example below uses **Starr v0.4.4-1** on **Arch Linux x86_64**, KDE Plasma on Wayland, a systemd user session and GTK 4.18 or newer. [Set up DroidLoom first](https://leocallidus.github.io/starr-keymapper/en/book/start/droidloom.html) if Android is missing.
+The stable example below uses **Starr v0.5.0-1** on **Arch Linux x86_64**, KDE Plasma on Wayland, a systemd user session and GTK 4.18 or newer. [Set up DroidLoom first](https://leocallidus.github.io/starr-keymapper/en/book/start/droidloom.html) if Android is missing.
 
 ```sh
 pacman -Q gtk4 droidloom-runtime droidloom-image
@@ -54,7 +54,7 @@ Check that you can open a submenu with the mouse. If the versions differ or the 
 
 ### 2. Verify and install
 
-Download the [Arch package](https://github.com/leocallidus/starr-keymapper/releases/download/v0.4.4-1/starr-keymapper-0.4.4-1-x86_64.pkg.tar.zst) and [SHA256SUMS](https://github.com/leocallidus/starr-keymapper/releases/download/v0.4.4-1/SHA256SUMS) from the same release into an empty directory. Open a terminal there.
+Download the [Arch package](https://github.com/leocallidus/starr-keymapper/releases/download/v0.5.0-1/starr-keymapper-0.5.0-1-x86_64.pkg.tar.zst) and [SHA256SUMS](https://github.com/leocallidus/starr-keymapper/releases/download/v0.5.0-1/SHA256SUMS) from the same release into an empty directory. Open a terminal there.
 
 ```sh
 sha256sum --check --ignore-missing SHA256SUMS
@@ -63,7 +63,7 @@ sha256sum --check --ignore-missing SHA256SUMS
 Continue only if the **package filename** is marked `OK`. For a different release, use the matching file and [installation instructions](https://leocallidus.github.io/starr-keymapper/en/#download).
 
 ```sh
-sudo pacman -U ./starr-keymapper-0.4.4-1-x86_64.pkg.tar.zst
+sudo pacman -U ./starr-keymapper-0.5.0-1-x86_64.pkg.tar.zst
 ```
 
 > [!IMPORTANT]
@@ -94,14 +94,14 @@ Search by app name or package ID. Launchers for the same package share layouts. 
 
 ## Downloads and release channels
 
-[Starr v0.4.4-1](https://github.com/leocallidus/starr-keymapper/releases/tag/v0.4.4-1) restores mapped controls after upgrading DroidLoom to `0.1.0-66`. Restart the service to use your existing layouts.
+[Starr v0.5.0-1](https://github.com/leocallidus/starr-keymapper/releases/tag/v0.5.0-1) adds press-and-hold to Tap and lets you choose a frame rate limit and counter format for each app. Existing layouts support holds as soon as you update.
 
 | x86_64 system | Package | Installation |
 | --- | --- | --- |
-| Arch Linux | [`starr-keymapper-0.4.4-1-x86_64.pkg.tar.zst`](https://github.com/leocallidus/starr-keymapper/releases/download/v0.4.4-1/starr-keymapper-0.4.4-1-x86_64.pkg.tar.zst) | [Install with pacman](https://leocallidus.github.io/starr-keymapper/en/book/install/arch.html) |
-| Debian 13 | [`starr-keymapper_0.4.4-1_amd64.deb`](https://github.com/leocallidus/starr-keymapper/releases/download/v0.4.4-1/starr-keymapper_0.4.4-1_amd64.deb) | [Install with APT](https://leocallidus.github.io/starr-keymapper/en/book/install/deb.html) |
-| Fedora 44 | [`starr-keymapper-0.4.4-1.x86_64.rpm`](https://github.com/leocallidus/starr-keymapper/releases/download/v0.4.4-1/starr-keymapper-0.4.4-1.x86_64.rpm) | [Install with DNF](https://leocallidus.github.io/starr-keymapper/en/book/install/rpm.html) |
-| AppImage | [`Starr-Keymapper-0.4.4-1-x86_64.AppImage`](https://github.com/leocallidus/starr-keymapper/releases/download/v0.4.4-1/Starr-Keymapper-0.4.4-1-x86_64.AppImage) | [Connect to DroidLoom](https://leocallidus.github.io/starr-keymapper/en/book/install/appimage.html) |
+| Arch Linux | [`starr-keymapper-0.5.0-1-x86_64.pkg.tar.zst`](https://github.com/leocallidus/starr-keymapper/releases/download/v0.5.0-1/starr-keymapper-0.5.0-1-x86_64.pkg.tar.zst) | [Install with pacman](https://leocallidus.github.io/starr-keymapper/en/book/install/arch.html) |
+| Debian 13 | [`starr-keymapper_0.5.0-1_amd64.deb`](https://github.com/leocallidus/starr-keymapper/releases/download/v0.5.0-1/starr-keymapper_0.5.0-1_amd64.deb) | [Install with APT](https://leocallidus.github.io/starr-keymapper/en/book/install/deb.html) |
+| Fedora 44 | [`starr-keymapper-0.5.0-1.x86_64.rpm`](https://github.com/leocallidus/starr-keymapper/releases/download/v0.5.0-1/starr-keymapper-0.5.0-1.x86_64.rpm) | [Install with DNF](https://leocallidus.github.io/starr-keymapper/en/book/install/rpm.html) |
+| AppImage | [`Starr-Keymapper-0.5.0-1-x86_64.AppImage`](https://github.com/leocallidus/starr-keymapper/releases/download/v0.5.0-1/Starr-Keymapper-0.5.0-1-x86_64.AppImage) | [Connect to DroidLoom](https://leocallidus.github.io/starr-keymapper/en/book/install/appimage.html) |
 
 The [download page](https://leocallidus.github.io/starr-keymapper/en/#download) lists verified stable packages, checksums and source. On other operating systems, scroll past the Linux notice to download for another computer. Before trying the [AppImage](https://leocallidus.github.io/starr-keymapper/en/book/install/appimage.html), back up your layouts and remove any system Starr package. Disconnect with `--disconnect` before deleting the AppImage.
 
@@ -112,7 +112,7 @@ Open **Layouts** to create or rename a layout. Save separate layouts for portrai
 | If you want to… | Choose | Adjust |
 | --- | --- | --- |
 | Move in several directions | [Stick](https://leocallidus.github.io/starr-keymapper/en/book/editor/stick.html) | Place the centre over the virtual stick and set its radius. |
-| Press a button | [Tap](https://leocallidus.github.io/starr-keymapper/en/book/editor/tap.html) | Put the marker inside the button and assign a key. |
+| Press or hold a button | [Tap](https://leocallidus.github.io/starr-keymapper/en/book/editor/tap.html) | Assign a key or mouse button. Touch lasts until release. Choose Single tap for a fixed pulse. |
 | Drag towards the pointer | [Aim](https://leocallidus.github.io/starr-keymapper/en/book/editor/aim.html) | Set the aim origin, radius and sensitivity. |
 | Tap or aim with the same button | [Tap / aim](https://leocallidus.github.io/starr-keymapper/en/book/editor/tap-aim.html) | Start at 120 ms. Raise the threshold if taps become holds. The range is 60–450 ms. |
 
@@ -131,7 +131,7 @@ When you paste a control, check its binding. If a key is already taken, the copy
 | <kbd>Esc</kbd> | Cancel key capture or leave the editor |
 
 - [Show key hints in game](https://leocallidus.github.io/starr-keymapper/en/book/display/hints.html) displays active bindings while mapping is enabled.
-- The [FPS counter](https://leocallidus.github.io/starr-keymapper/en/book/display/fps.html) counts newly presented frames. A static screen can read zero.
+- In Desktop, select the app, **FPS limit** and [counter format](https://leocallidus.github.io/starr-keymapper/en/book/display/fps.html). The default follows your display. In **120 / 60**, the first number counts frames from the app and the second counts frames shown. Restart the app if it keeps the old rate.
 - In the [Language menu](https://leocallidus.github.io/starr-keymapper/en/book/display/language.html), **Automatic** follows the desktop language and falls back to English. You can select **English** or **Русский** at any time. Key legends follow your keyboard layout.
 
 ### Cancel an aim

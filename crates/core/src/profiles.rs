@@ -74,6 +74,9 @@ pub struct Element {
     pub enabled: bool,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub group_id: Option<String>,
+    /// Opt in to a fixed pulse for games that must ignore holds.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub single_tap: bool,
     #[serde(flatten)]
     pub shape: Shape,
 }
@@ -304,6 +307,7 @@ impl Element {
             name: name.into(),
             enabled: false,
             group_id: None,
+            single_tap: false,
             shape,
         }
     }
@@ -423,7 +427,11 @@ impl Layout {
         let mut ids = HashSet::new();
         let mut physical = HashSet::new();
         for element in &self.elements {
-            if !valid_id(&element.id) || !valid_name(&element.name) || !ids.insert(&element.id) {
+            if (element.single_tap && element.shape.kind() != ElementKind::Tap)
+                || !valid_id(&element.id)
+                || !valid_name(&element.name)
+                || !ids.insert(&element.id)
+            {
                 return Err(msg::INVALID_ELEMENT.get().into());
             }
             if element

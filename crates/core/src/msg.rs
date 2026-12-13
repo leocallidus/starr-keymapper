@@ -514,6 +514,17 @@ pub const MOVE_BINDING: Text = Text::new("Перенести назначени�
 pub const PRESS_KEY: Text = Text::new("Нажмите кнопку", "Press a key");
 pub const UNDO: Text = Text::new("Отменить", "Undo");
 pub const MOVE: Text = Text::new("Перенести", "Move");
+pub const FPS_LIMIT: Text = Text::new("Лимит FPS", "FPS limit");
+pub const FPS_AUTO: Text = Text::new("По частоте экрана", "Match display");
+pub const FPS_BOTH: Text = Text::new("Приложение / экран", "App / display");
+pub const FPS_APP: Text = Text::new("Приложение · 120 FPS", "App · 120 FPS");
+pub const FPS_DISPLAY: Text = Text::new("Экран · 60 FPS", "Display · 60 FPS");
+pub const FPS_NUMBER: Text = Text::new("Только число · 120", "Number only · 120");
+pub const FPS_HIDE: Text = Text::new("Скрыть", "Hidden");
+pub const FPS_HINT: Text = Text::new(
+    "Лимит задаёт частоту для Android. Если FPS не вырос, перезапустите приложение. Частота монитора не меняется.",
+    "The limit sets the Android refresh rate. If FPS stays low, restart the app. Your monitor keeps its own refresh rate.",
+);
 pub const FPS_COUNTER: Text = Text::new("Счётчик FPS", "FPS counter");
 pub const SHOW_FPS: Text = Text::new("Показывать FPS", "Show FPS");
 pub const TRANSPARENT: Text = Text::new("Прозрачный фон", "Transparent background");
@@ -548,6 +559,8 @@ pub const DELETE: Text = Text::new("Удалить", "Delete");
 pub const NO_GROUP: Text = Text::new("Без группы", "No group");
 pub const ADD_GROUP: Text = Text::new("+ Группа", "+ Group");
 pub const ADD_AIM_TO_TAP: Text = Text::new("Добавить прицел к касанию", "Add aim to tap");
+pub const TAP_PULSE: Text = Text::new("Режим · Одиночный тап", "Mode · Single tap");
+pub const TAP_HELD: Text = Text::new("Режим · До отпускания", "Mode · Until release");
 pub const TAP_ONLY: Text = Text::new("Оставить только касание", "Keep tap only");
 pub const RADIUS: Text = Text::new("Радиус", "Radius");
 pub const PICK_ORIGIN: Text = Text::new("Указать точку отсчёта", "Set aim origin");

@@ -75,10 +75,61 @@ pub enum Font {
     Serif,
 }
 
+/// None follows the output, including fractional rates and monitor changes.
+pub const LIMITS: &[u16] = &[
+    24, 30, 45, 50, 60, 72, 75, 90, 100, 120, 144, 165, 180, 200, 240, 360,
+];
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Deserialize, Serialize)]
+#[serde(try_from = "u16")]
+pub struct Limit(u16);
+
+impl TryFrom<u16> for Limit {
+    type Error = &'static str;
+    fn try_from(value: u16) -> Result<Self, Self::Error> {
+        LIMITS
+            .contains(&value)
+            .then_some(Self(value))
+            .ok_or("Unsupported FPS limit")
+    }
+}
+
+impl Limit {
+    pub fn millihz(self) -> u32 {
+        u32::from(self.0) * 1000
+    }
+}
+
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Deserialize, Serialize)]
+#[serde(rename_all = "snake_case")]
+pub enum Format {
+    #[default]
+    Both,
+    App,
+    Display,
+    Number,
+}
+
+impl Format {
+    pub fn label(self, submitted: Option<usize>, presented: usize) -> String {
+        match (self, submitted) {
+            (Self::Both, Some(app)) => format!("{app} / {presented}"),
+            (Self::Both, None) => format!("FPS: {presented}"),
+            (Self::App, Some(app)) => format!("{app} FPS"),
+            (Self::Display, _) => format!("{presented} FPS"),
+            (Self::Number, Some(app)) => app.to_string(),
+            (Self::App, None) => "— FPS".into(),
+            (Self::Number, None) => "—".into(),
+        }
+    }
+}
+
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Deserialize, Serialize)]
 #[serde(default, deny_unknown_fields)]
 pub struct Settings {
     pub enabled: bool,
+    pub limit: Option<Limit>,
+    pub format: Format,
     pub corner: Corner,
     pub color: [u8; 3],
     pub transparent: bool,
@@ -89,6 +140,8 @@ impl Default for Settings {
     fn default() -> Self {
         Self {
             enabled: true,
+            limit: None,
+            format: Format::default(),
             corner: Corner::default(),
             color: [0; 3],
             transparent: false,
@@ -139,6 +192,43 @@ mod tests {
         assert_eq!(rate.sample(2 * SECOND_NS), 0);
         rate.record(SECOND_NS);
         assert_eq!(rate.sample(2 * SECOND_NS), 0);
+    }
+
+    #[test]
+    fn old_files_follow_the_display_and_new_settings_round_trip() {
+        let old: Settings = serde_json::from_str(r#"{"enabled":false,"font":"mono"}"#).unwrap();
+        assert_eq!(old.limit, None);
+        assert_eq!(old.format, Format::Both);
+        for &fps in LIMITS {
+            let config = Settings {
+                limit: Some(Limit::try_from(fps).unwrap()),
+                format: Format::App,
+                ..old
+            };
+            let json = serde_json::to_value(config).unwrap();
+            assert_eq!(json["limit"], fps);
+            let restored: Settings = serde_json::from_value(json).unwrap();
+            assert_eq!(restored, config);
+            assert_eq!(restored.limit.unwrap().millihz(), u32::from(fps) * 1000);
+        }
+        for json in [
+            r#"{"limit":0}"#,
+            r#"{"limit":999}"#,
+            r#"{"format":"other"}"#,
+        ] {
+            assert!(serde_json::from_str::<Settings>(json).is_err());
+        }
+    }
+
+    #[test]
+    fn counter_uses_measurements_and_distinguishes_unavailable_samples() {
+        assert_eq!(Format::Both.label(Some(118), 60), "118 / 60");
+        assert_eq!(Format::App.label(Some(118), 60), "118 FPS");
+        assert_eq!(Format::Number.label(Some(118), 60), "118");
+        assert_eq!(Format::Display.label(Some(118), 60), "60 FPS");
+        assert_eq!(Format::Both.label(None, 60), "FPS: 60");
+        assert_eq!(Format::App.label(None, 60), "— FPS");
+        assert_eq!(Format::App.label(Some(0), 60), "0 FPS");
     }
 
     #[test]

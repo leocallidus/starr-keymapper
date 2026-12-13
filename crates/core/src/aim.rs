@@ -58,6 +58,47 @@ pub fn displacement(
     radius: f64,
     sensitivity: f64,
 ) -> Option<Point> {
+    project(
+        canvas,
+        origin,
+        cursor,
+        radius,
+        sensitivity,
+        canvas.short() * (21.0 / 1440.0),
+        6.85,
+    )
+}
+
+// Laptop training-ground calibration. At 1080p a 61, 108 or 163 pixel
+// drag moves the throw by 130, 309 or 527 px, with a 28 px inner stop.
+// Sensitivity 2.0 places the cursor at the centre of the landing marker.
+pub(crate) fn full_hd(
+    canvas: Canvas,
+    origin: Point,
+    cursor: Point,
+    radius: f64,
+    sensitivity: f64,
+) -> Option<Point> {
+    project(
+        canvas,
+        origin,
+        cursor,
+        radius,
+        sensitivity,
+        28.0,
+        2.0 * 3.91,
+    )
+}
+
+fn project(
+    canvas: Canvas,
+    origin: Point,
+    cursor: Point,
+    radius: f64,
+    sensitivity: f64,
+    inner: f64,
+    pixels_per_step: f64,
+) -> Option<Point> {
     let short = canvas.short();
     let dx = cursor[0] - origin[0];
     let dy = cursor[1] - origin[1];
@@ -70,12 +111,10 @@ pub fn displacement(
     let depth = PERSPECTIVE / short;
     let y = dy / (VERTICAL_GAIN * (1.0 + depth * (origin[1] - cy)));
     let x = dx - VERTICAL_GAIN * depth * (origin[0] - cx) * y;
-    // A ground-targeted throw travels ~6.85 screen pixels per pixel of
-    // joystick movement beyond the inner stop (21 px on a 1440 px canvas).
     // The projected scale also changes with the target's vertical position.
     let length = x.hypot(y);
     let reach = length / (1.0 + depth * (cursor[1] - cy));
-    let travel = short * (21.0 / 1440.0) + reach * sensitivity / 6.85;
+    let travel = inner + reach * sensitivity / pixels_per_step;
     let limit = short * radius;
     let r = travel.max(short * 0.021).min(limit);
     Some(pixel_drag([x / length, y / length], r, limit))
@@ -144,5 +183,29 @@ impl Motion {
         self.last = Some((p, now));
         self.crossing = false;
         Some(p)
+    }
+}
+
+#[cfg(test)]
+mod fhd_tests {
+    use super::*;
+    #[test]
+    fn full_hd_throws_cover_short_distances_and_full_reach() {
+        let c = Canvas {
+            origin: [0., 0.],
+            size: [1920., 1080.],
+        };
+        let origin = [960., 564.];
+        assert_eq!(full_hd(c, origin, origin, 0.18, 2.), None);
+        for (cursor, expected) in [
+            ([1090., 564.], [61., 0.]),
+            ([1269., 564.], [107., 0.]),
+            ([1487., 564.], [163., 0.]),
+            ([960., 716.], [0., 63.]),
+            ([960., 926.], [0., 108.]),
+        ] {
+            assert_eq!(full_hd(c, origin, cursor, 0.18, 2.), Some(expected));
+        }
+        assert_eq!(full_hd(c, origin, [1660., 564.], 0.1, 2.), Some([108., 0.]));
     }
 }

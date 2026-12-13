@@ -29,6 +29,7 @@ pub enum Command {
     ZoomStep(i32),
     ResetZoom,
     SwitchTapAim,
+    ToggleSingleTap,
     Close,
     Back,
     Copy,
@@ -731,7 +732,15 @@ impl Draft {
                 }
                 Ok(())
             }
+            Command::ToggleSingleTap => self.on_element(|element| {
+                if element.shape.kind() != ElementKind::Tap {
+                    return Err(msg::SELECT_TAP.get().into());
+                }
+                element.single_tap = !element.single_tap;
+                Ok(())
+            }),
             Command::SwitchTapAim => self.on_element(|element| {
+                element.single_tap = false;
                 element.shape = match element.shape.clone() {
                     Shape::Tap { point, binding } => Shape::TapAim {
                         center: point,
@@ -1781,13 +1790,27 @@ impl Draft {
         );
         y += 27.0;
         match element.shape.kind() {
-            ElementKind::Tap => row(
-                frame,
-                &mut y,
-                msg::ADD_AIM_TO_TAP.get(),
-                Command::SwitchTapAim,
-                Tone::Normal,
-            ),
+            ElementKind::Tap => {
+                let mode = if element.single_tap {
+                    msg::TAP_PULSE
+                } else {
+                    msg::TAP_HELD
+                };
+                row(
+                    frame,
+                    &mut y,
+                    mode.get(),
+                    Command::ToggleSingleTap,
+                    Tone::Normal,
+                );
+                row(
+                    frame,
+                    &mut y,
+                    msg::ADD_AIM_TO_TAP.get(),
+                    Command::SwitchTapAim,
+                    Tone::Normal,
+                );
+            }
             ElementKind::TapAim => row(
                 frame,
                 &mut y,

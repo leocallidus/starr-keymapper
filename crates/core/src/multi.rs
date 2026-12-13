@@ -26,7 +26,7 @@ struct Touch {
 #[derive(Clone, Copy)]
 enum Gesture {
     Moving(Touch),
-    Tap(Touch, Nanos),
+    Tap(Touch, Option<Nanos>),
     // A centred hold keeps the ring it entered, even if an effect hides
     // the player. A fresh press or a return from outside has no anchor.
     Waiting(Option<Point>),
@@ -56,6 +56,7 @@ impl Gesture {
 pub struct MultiMapper {
     target: Option<Target>,
     linear_aim: bool,
+    calibrated_fhd: bool,
     elements: Vec<Element>,
     index: HashMap<Physical, (usize, Action)>,
     held: HashMap<Physical, Owner>,
@@ -71,6 +72,8 @@ impl MultiMapper {
     pub fn install(&mut self, layout: &Layout, out: &mut Vec<Output>) {
         self.set_target(None, out);
         self.linear_aim = layout.package != crate::GAME_PACKAGE;
+        self.calibrated_fhd =
+            !self.linear_aim && std::env::var("STARR_FHD_PROFILE").is_ok_and(|id| id == layout.id);
         self.elements = layout
             .elements
             .iter()
@@ -219,7 +222,7 @@ impl MultiMapper {
         self.active
             .iter()
             .filter_map(|(_, g)| match g {
-                Gesture::Tap(_, deadline) | Gesture::TapOrAim(deadline) => Some(*deadline),
+                Gesture::Tap(_, Some(deadline)) | Gesture::TapOrAim(deadline) => Some(*deadline),
                 _ => None,
             })
             .min()
@@ -230,7 +233,7 @@ impl MultiMapper {
         let mut aim_started = false;
         while i < self.active.len() {
             match self.active[i].1 {
-                Gesture::Tap(touch, deadline) if now >= deadline => {
+                Gesture::Tap(touch, Some(deadline)) if now >= deadline => {
                     self.active.remove(i);
                     self.emit(Contact::Up(touch.slot, touch.point), out);
                     continue;
@@ -256,10 +259,12 @@ impl MultiMapper {
             return false;
         };
         let point = target.canvas.position(self.elements[element].shape.point());
-        self.active.push((
-            element,
-            Gesture::Tap(Touch { slot, point }, now.saturating_add(PULSE)),
-        ));
+        // TapAim resolves a short press on release, so it still needs a timer.
+        let control = &self.elements[element];
+        let deadline = (control.single_tap || control.shape.kind() == ElementKind::TapAim)
+            .then(|| now.saturating_add(PULSE));
+        self.active
+            .push((element, Gesture::Tap(Touch { slot, point }, deadline)));
         self.emit(Contact::Down(slot, point), out);
         true
     }
@@ -461,6 +466,11 @@ impl MultiMapper {
             }
             let project = if self.linear_aim {
                 crate::aim::linear
+            } else if self.calibrated_fhd
+                && matches!(shape, Shape::AimStick { .. })
+                && target.canvas.size == [1920., 1080.]
+            {
+                crate::aim::full_hd
             } else {
                 crate::aim::displacement
             };
@@ -570,7 +580,14 @@ impl MultiMapper {
                             }
                         }
                     }
-                    Action::Quick => {}
+                    Action::Quick => {
+                        if let Some(i) = self.position(element)
+                            && let Gesture::Tap(touch, None) = self.active[i].1
+                        {
+                            self.active.remove(i);
+                            self.emit(Contact::Up(touch.slot, touch.point), out);
+                        }
+                    }
                     _ => {
                         if !self.movement(element, out) {
                             self.block(element);
