@@ -12,4 +12,4 @@ Keep the assigned button held and return the pointer to the neutral zone around 
 
 To cancel until the next press, use `Tab` or drag to the bottom edge of the Android picture. In a cropped layout, use the bottom of the selected canvas. To aim down, release slightly above the edge.
 
-After leaving through the top or sides, keep holding and bring the pointer back outside the neutral zone to resume. After a left click or a focus change, start a new gesture.
+After leaving through the top or sides, keep holding and bring the pointer back outside the neutral zone to resume. You can left-click while aiming. Start a new gesture after a focus change.

@@ -11,3 +11,9 @@ Pick a safe action with an obvious result. Try an ordinary click. If that fails 
 4. For a stuck touch, release all buttons, press Tab to cancel aim and pause controls with F8. Check wheel scrolling with controls off.
 
 If the channel disconnected, save your work and reopen the app window. Enable controls and test a single press. If it happens again, include [diagnostics](diagnostics.md) with the steps.
+
+## A key only works on its own
+
+Hold `S` and `D` and try the key. Then add Space. If the third touch fails, [update Starr](../maintenance/update.md) to 0.5.1-1 or later and restart the service. Check that independent buttons use different [groups](../editor/bindings.md).
+
+If just one combination fails, temporarily bind the action to another key or mouse button. Some keyboards cannot report certain combinations to the system. Include the order of presses and releases when reporting a problem.
