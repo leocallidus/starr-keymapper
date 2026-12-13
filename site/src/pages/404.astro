@@ -1,13 +1,15 @@
 ---
-import { root } from "../lib/site";
+import { root, themeScript } from "../lib/site";
 ---
 
 <!doctype html>
-<html lang="en">
+<html lang="en" data-base={root}>
   <head>
     <meta charset="UTF-8" />
     <meta name="robots" content="noindex" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <script is:inline set:html={themeScript}></script>
+    <link rel="stylesheet" href={root + "theme.css"} />
     <title>404 · Starr Keymapper</title>
   </head>
   <body>
@@ -32,7 +34,8 @@ import { root } from "../lib/site";
 </html>
 <style>
   body {
-    background: #f4f6f9;
+    background: var(--paper);
+    color: var(--ink);
     font: 18px system-ui;
   }
   main {
@@ -45,6 +48,6 @@ import { root } from "../lib/site";
     margin: 0;
   }
   a {
-    color: #5534d9;
+    color: var(--purple);
   }
 </style>

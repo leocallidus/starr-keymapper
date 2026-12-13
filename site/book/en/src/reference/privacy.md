@@ -6,4 +6,4 @@ Starr stores app selection, bindings, coordinates and appearance in your [user d
 Clipboard managers can retain copied content. Diagnostics and screenshots may contain app names and paths. [Review your report](../help/diagnostics.md) before publishing and clear the clipboard if necessary.
 
 ## Website
-Language and book theme preferences are stored in the browser. Search runs locally. Clear site data in your browser to reset the choices. GitHub Pages serves the site and GitHub Releases serves downloads. These services receive ordinary network requests. Android apps and DroidLoom can have their own data settings.
+The site and handbook follow your system theme until you change it in the header. Your language and theme choices are stored in the browser. Select **Use system theme** at the bottom of the page to restore automatic switching. Search runs locally. GitHub Pages serves the site and GitHub Releases serves downloads. These services receive ordinary network requests. Android apps and DroidLoom can have their own data settings.

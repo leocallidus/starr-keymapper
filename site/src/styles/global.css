@@ -2,11 +2,7 @@
   box-sizing: border-box;
 }
 :root {
-  --ink: #151927;
-  --sub: #50596c;
-  --paper: #f6f7fb;
-  --purple: #5534d9;
-  --line: #d6dbe7;
+  --surface: light-dark(white, #22283a);
   --mono: "Noto Sans Mono", monospace;
   --max: 1320px;
   font-family: "Golos Text", system-ui, sans-serif;
@@ -68,7 +64,7 @@ summary:hover {
   color: var(--purple);
 }
 :focus-visible {
-  outline: 3px solid #1978ce;
+  outline: 3px solid light-dark(#1978ce, #8fcaff);
   outline-offset: 4px;
 }
 [hidden],
@@ -83,7 +79,7 @@ summary:hover {
   position: absolute;
   left: 1rem;
   top: -10rem;
-  background: white;
+  background: var(--surface);
   padding: 12px;
   z-index: 10;
 }
@@ -207,7 +203,7 @@ summary::-webkit-details-marker {
   position: absolute;
   top: 100%;
   right: 0;
-  background: white;
+  background: var(--surface);
   min-width: 215px;
   border-radius: 12px;
   box-shadow: 0 10px 40px #1e1b401e;
@@ -223,7 +219,7 @@ summary::-webkit-details-marker {
 }
 .locale a[aria-current] {
   color: var(--purple);
-  background: #f1eeff;
+  background: var(--current);
   border-radius: 7px;
 }
 .github {
@@ -256,8 +252,8 @@ summary::-webkit-details-marker {
   width: 9px;
   height: 9px;
   border-radius: 50%;
-  background: #148763;
-  box-shadow: 0 0 0 4px #dceee9;
+  background: light-dark(#148763, #55d6b0);
+  box-shadow: 0 0 0 4px light-dark(#dceee9, #1d3836);
   margin: 0 3px;
 }
 .message h1 span {
@@ -288,16 +284,18 @@ summary::-webkit-details-marker {
   font-weight: 580;
   line-height: 1.2;
 }
+.action,
+.action:hover {
+  color: light-dark(white, #191334);
+}
 .action {
-  background: var(--purple);
-  color: white;
+  background: light-dark(#5534d9, #b6a5ff);
   min-height: 56px;
   padding: 15px 24px;
   box-shadow: 0 2px 2px #2817731a;
 }
 .action:hover {
-  background: #4225b8;
-  color: white;
+  background: light-dark(#4225b8, #cbbfff);
   box-shadow: 0 6px 16px #28177322;
 }
 .more {
@@ -361,7 +359,8 @@ summary::-webkit-details-marker {
   background: #151927d9;
 }
 .enlarge:hover {
-  background: white;
+  background: var(--surface);
+  color: var(--purple);
 }
 .hint {
   position: absolute;
@@ -439,7 +438,7 @@ summary::-webkit-details-marker {
   margin-top: 23px;
 }
 .try {
-  background: #191c2b;
+  background: light-dark(#191c2b, #363c56);
   color: white;
   min-height: 44px;
   font-size: 15px;
@@ -457,7 +456,7 @@ summary::-webkit-details-marker {
 }
 .walk,
 .news {
-  background: #171928;
+  background: light-dark(#171928, #202437);
   color: white;
 }
 .walk > .wrap,
@@ -652,7 +651,7 @@ summary::-webkit-details-marker {
   border-top: 1px solid var(--line);
   display: grid;
   grid-template-columns: 21% minmax(0, 1fr) 12%;
-  align-items: center;
+  align-items: start;
   gap: 20px;
   padding: 26px 0;
 }
@@ -662,6 +661,9 @@ summary::-webkit-details-marker {
 }
 .platform {
   gap: 17px;
+}
+.platform svg {
+  fill: light-dark(var(--logo), color-mix(in srgb, var(--logo) 55%, white));
 }
 .platform h3 {
   font-size: 20px;
@@ -675,8 +677,8 @@ code,
 }
 .variant {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: center;
+  grid-template-columns: minmax(0, 1fr) 13.75rem;
+  align-items: start;
   gap: 10px 22px;
 }
 .variant + .variant {
@@ -709,7 +711,6 @@ code,
   min-height: 32px;
 }
 .copy {
-  max-width: 220px;
   font-size: 14px;
 }
 .how {
@@ -806,7 +807,7 @@ details[open] summary svg:last-child:not(:only-child),
   transform: rotate(180deg);
 }
 footer {
-  background: #ebeef6;
+  background: var(--tint);
   padding: 40px 0;
   font-size: 15px;
 }
@@ -825,7 +826,7 @@ footer {
 .fine {
   margin-top: 25px;
   padding-top: 25px;
-  border-top: 1px solid #c9cde0;
+  border-top: 1px solid var(--line);
   color: var(--sub);
   font-size: 14px;
 }
@@ -977,13 +978,11 @@ body:has(dialog[open]) {
   }
   .pkg {
     grid-template-columns: 1fr auto;
+    align-items: center;
   }
   .versions {
     grid-column: 1/-1;
     grid-row: 2;
-  }
-  .variant {
-    grid-template-columns: minmax(0, 1fr) auto;
   }
   .flexibility,
   .handbook {
@@ -1154,9 +1153,6 @@ body:has(dialog[open]) {
   .variant {
     grid-template-columns: 1fr;
   }
-  .copy {
-    max-width: 100%;
-  }
   .platform {
     gap: 10px;
   }
@@ -1182,7 +1178,10 @@ body:has(dialog[open]) {
 }
 @media (max-width: 390px) {
   .top .tools {
-    gap: 0;
+    gap: 4px;
+  }
+  .top .brand {
+    font-size: clamp(14px, 4.4vw, 17px);
   }
   .tools summary svg {
     display: none;
@@ -1245,7 +1244,4 @@ body:has(dialog[open]) {
 }
 .variant details code {
   margin: 8px 0;
-}
-.variant {
-  align-items: start;
 }

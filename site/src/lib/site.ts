@@ -3,6 +3,7 @@ import { marked } from "marked";
 import sanitizeHtml from "sanitize-html";
 import type { Lang } from "./platform";
 export const root = import.meta.env.BASE_URL.replace(/\/?$/, "/");
+export const themeScript = readFileSync("src/scripts/theme.js", "utf8");
 export type Format = "arch" | "deb" | "rpm" | "appimage";
 export interface Package {
   format: Format;
@@ -47,10 +48,14 @@ export function notes(tag: string, l: Lang) {
   )
     .trim()
     .split("\n\n");
+  // Release notes also live on GitHub, where handbook links must be absolute.
+  const markdown = body
+    .join("\n\n")
+    .replaceAll("](https://leocallidus.github.io/starr-keymapper/", "](" + root);
   return {
     title: title.slice(2),
     lead,
-    html: sanitizeHtml(marked.parse(body.join("\n\n"), { async: false }), {
+    html: sanitizeHtml(marked.parse(markdown, { async: false }), {
       allowedTags: ["p", "ul", "li", "h2", "h3", "code", "strong", "em", "a"],
       allowedSchemes: ["https"],
     }),

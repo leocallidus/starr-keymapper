@@ -113,16 +113,96 @@ test("Static downloads and chapter list without scripts", async ({
   browser,
   baseURL,
 }) => {
-  const page = await browser.newPage({ javaScriptEnabled: false, baseURL });
+  const page = await browser.newPage({
+    javaScriptEnabled: false,
+    colorScheme: "dark",
+    baseURL,
+  });
   await page.goto("./");
   await page.getByText("Русский", { exact: true }).click();
   await expect(page.locator(".pkg")).toHaveCount(4);
+  await expect(page.locator("#theme")).toBeHidden();
+  await expect(page.locator("html")).toHaveCSS(
+    "background-color",
+    "rgb(20, 23, 35)",
+  );
   await expect(page.locator(".step .details").last()).toBeVisible();
   await page.goto("./en/book/");
   await expect(page.locator("#toc nav a")).toHaveCount(41);
   await page.locator('a[href$="install/arch.html"]').first().click();
   if (tag) await expect(page.locator("pre").first()).toContainText("pacman");
   await page.close();
+});
+test("System theme and saved preference follow navigation across the site", async ({
+  page,
+}) => {
+  const toggle = page.locator("#theme");
+  const auto = page.locator("#theme-auto");
+  await page.emulateMedia({ colorScheme: "dark" });
+  await page.goto("./ru/");
+  await expect(toggle).toHaveAttribute("aria-pressed", "true");
+  await expect(auto).toBeHidden();
+  await page.emulateMedia({ colorScheme: "light" });
+  await expect(toggle).toHaveAttribute("aria-pressed", "false");
+  await toggle.press("Enter");
+  await expect(toggle).toHaveAttribute("aria-pressed", "true");
+  await page.goto("./en/changelog/");
+  await expect(page.locator("html")).toHaveCSS("color-scheme", "dark");
+  await page.goto("./en/book/");
+  await expect(toggle).toHaveAttribute("aria-pressed", "true");
+  await toggle.click();
+  await page.emulateMedia({ colorScheme: "dark" });
+  await page.goto("./en/");
+  await expect(toggle).toHaveAttribute("aria-pressed", "false");
+  await auto.click();
+  await expect(toggle).toHaveAttribute("aria-pressed", "true");
+  await page.emulateMedia({ colorScheme: "light" });
+  await expect(toggle).toHaveAttribute("aria-pressed", "false");
+  await page.reload();
+  await expect(auto).toBeHidden();
+});
+test("Switching themes works without browser storage", async ({ page }) => {
+  await page.addInitScript(() =>
+    Object.defineProperty(window, "localStorage", {
+      get() {
+        throw Error("disabled");
+      },
+    }),
+  );
+  await page.emulateMedia({ colorScheme: "light" });
+  await page.goto("./ru/");
+  await page.locator("#theme").click();
+  await expect(page.locator("html")).toHaveCSS("color-scheme", "dark");
+  await page.locator("#theme-auto").click();
+  await expect(page.locator("html")).toHaveCSS("color-scheme", "light");
+});
+test("All package actions share one column and stay aligned with checksums open", async ({
+  page,
+}) => {
+  test.skip(!tag || tag === "v0.4.1-1", "Requires the four-format catalog");
+  for (const lang of ["en", "ru"]) {
+    for (const path of ["", "changelog/" + tag + "/"]) {
+      await page.goto("./" + lang + "/" + path);
+      await page.evaluate(() => document.fonts.ready);
+      const buttons = page.locator(".variant .action");
+      await expect(buttons).toHaveCount(4);
+      for (const width of [320, 390, 768, 1024, 1280, 1920]) {
+        await page.setViewportSize({ width, height: 820 });
+        const bounds = () =>
+          buttons.evaluateAll((items) =>
+            items.map((item) => {
+              const { x, width, height } = item.getBoundingClientRect();
+              return [x, width, height];
+            }),
+          );
+        const before = await bounds();
+        expect(before).toEqual(Array(4).fill(before[0]));
+        await page.locator("#pkg-deb summary").click();
+        expect(await bounds()).toEqual(before);
+        await page.locator("#pkg-deb summary").click();
+      }
+    }
+  }
 });
 test("Handbook search, mobile contents and language parity", async ({
   page,
@@ -145,6 +225,18 @@ for (const lang of ["ru", "en"])
       await page.evaluate(() => document.fonts.ready);
       for (const width of [320, 390, 768, 1024, 1366, 1920]) {
         await page.setViewportSize({ width, height: 820 });
+        if (!path) {
+          const aligned = await page.locator(".top").evaluate((top) => {
+            const center = (el) => el.offsetTop + el.offsetHeight / 2;
+            return (
+              Math.abs(
+                center(top.querySelector(".brand")) -
+                  center(top.querySelector(".tools")),
+              ) <= 1
+            );
+          });
+          expect(aligned, lang + " header at " + width).toBe(true);
+        }
         await expect
           .poll(
             () => page.evaluate(() => document.documentElement.scrollWidth),
@@ -154,19 +246,24 @@ for (const lang of ["ru", "en"])
       }
     }
   });
-test("Automated accessibility checks", async ({ page, browserName }) => {
-  test.skip(browserName !== "chromium");
-  for (const path of ["ru/", "en/", "ru/book/", "en/changelog/"]) {
-    await page.goto("./" + path);
-    const { violations } = await new AxeBuilder({ page })
-      .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
-      .analyze();
-    expect(
-      violations.map((v) => [v.id, v.nodes.map((n) => n.target)]),
-      path,
-    ).toEqual([]);
-  }
-});
+for (const colorScheme of ["light", "dark"])
+  test(
+    "Automated accessibility checks · " + colorScheme,
+    async ({ page, browserName }) => {
+      test.skip(browserName !== "chromium");
+      await page.emulateMedia({ colorScheme });
+      for (const path of ["ru/", "en/", "ru/book/", "en/changelog/"]) {
+        await page.goto("./" + path);
+        const { violations } = await new AxeBuilder({ page })
+          .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
+          .analyze();
+        expect(
+          violations.map((v) => [v.id, v.nodes.map((n) => n.target)]),
+          path,
+        ).toEqual([]);
+      }
+    },
+  );
 test("Windows with blocked images and clipboard still has a direct URL", async ({
   browser,
   baseURL,

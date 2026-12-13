@@ -1,5 +1,5 @@
 ---
-import { root, home, git, current, fixture } from "../lib/site";
+import { root, home, git, current, fixture, themeScript } from "../lib/site";
 import { desktopLinux, type Lang } from "../lib/platform";
 import { siGithub } from "simple-icons";
 import { Menu, ArrowUpRight, Globe, X } from "@lucide/astro";
@@ -27,6 +27,8 @@ const canonical = new URL(base + path, Astro.site);
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <script is:inline set:html={themeScript}></script>
+    <link rel="stylesheet" href={root + "theme.css"} />
     <title>{title}</title>
     <meta name="description" content={description} />
     <link rel="icon" href={root + "icons/starr.svg"} />
@@ -84,6 +86,11 @@ const canonical = new URL(base + path, Astro.site);
           ))}
         </nav>
         <div class="tools">
+          <button
+            type="button"
+            id="theme"
+            aria-label={ru ? "Тёмная тема" : "Dark theme"}
+          ></button>
           <details class="locale">
             <summary>
               <Globe size={18} />
@@ -147,6 +154,9 @@ const canonical = new URL(base + path, Astro.site);
               ? "Для приложений DroidLoom на Linux"
               : "For DroidLoom apps on Linux"}
           </span>
+          <button type="button" id="theme-auto" hidden>
+            {ru ? "Использовать тему системы" : "Use system theme"}
+          </button>
           <a href={current?.source || git}>
             {ru ? "Исходный код" : "Source code"}
           </a>

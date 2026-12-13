@@ -53,5 +53,84 @@
     "id": 479370243,
     "published_at": "2026-12-12T10:21:39Z",
     "tag_name": "v0.4.1-1"
+  },
+  {
+    "assets": [
+      {
+        "browser_download_url": "https://github.com/leocallidus/starr-keymapper/releases/download/v0.4.3-1/notes.en.md",
+        "digest": "sha256:01b721710531abff9de01c6c2814c838071d197ee9b05a09e58e33514083a8ea",
+        "id": 870645098,
+        "name": "notes.en.md",
+        "size": 2325,
+        "state": "uploaded"
+      },
+      {
+        "browser_download_url": "https://github.com/leocallidus/starr-keymapper/releases/download/v0.4.3-1/notes.ru.md",
+        "digest": "sha256:0fb07e2fb91c257754d91f928260c8d33efae5fdd921a476eba23e858590212d",
+        "id": 870645102,
+        "name": "notes.ru.md",
+        "size": 3874,
+        "state": "uploaded"
+      },
+      {
+        "browser_download_url": "https://github.com/leocallidus/starr-keymapper/releases/download/v0.4.3-1/release.json",
+        "digest": "sha256:b077eefd1ad6689d61c71206780d4fbb27ecb118a5760def9aa1f7e47d2967fa",
+        "id": 870645096,
+        "name": "release.json",
+        "size": 2895,
+        "state": "uploaded"
+      },
+      {
+        "browser_download_url": "https://github.com/leocallidus/starr-keymapper/releases/download/v0.4.3-1/SHA256SUMS",
+        "digest": "sha256:bcb37649cb076d3e1442d65497780ddfa277c2131dcd3760f6196648843b98c4",
+        "id": 870645099,
+        "name": "SHA256SUMS",
+        "size": 520,
+        "state": "uploaded"
+      },
+      {
+        "browser_download_url": "https://github.com/leocallidus/starr-keymapper/releases/download/v0.4.3-1/starr-keymapper-0.4.3-1-source.tar.gz",
+        "digest": "sha256:801bd0f9c8135206fc118fca0bdf864aa9cdb56c18f4e7193ffef1cb59c33968",
+        "id": 870645097,
+        "name": "starr-keymapper-0.4.3-1-source.tar.gz",
+        "size": 543455,
+        "state": "uploaded"
+      },
+      {
+        "browser_download_url": "https://github.com/leocallidus/starr-keymapper/releases/download/v0.4.3-1/Starr-Keymapper-0.4.3-1-x86_64.AppImage",
+        "digest": "sha256:6b2fa7e1305c26ce2b8f29e92cc44a92d9cf510bad875fd45a3059f840a44f46",
+        "id": 870636990,
+        "name": "Starr-Keymapper-0.4.3-1-x86_64.AppImage",
+        "size": 5454328,
+        "state": "uploaded"
+      },
+      {
+        "browser_download_url": "https://github.com/leocallidus/starr-keymapper/releases/download/v0.4.3-1/starr-keymapper-0.4.3-1-x86_64.pkg.tar.zst",
+        "digest": "sha256:bb431d9195a74bcd4be5d34b3cb7b9f090160d6e1a8070eebfa87e24e6d39366",
+        "id": 870636967,
+        "name": "starr-keymapper-0.4.3-1-x86_64.pkg.tar.zst",
+        "size": 4703460,
+        "state": "uploaded"
+      },
+      {
+        "browser_download_url": "https://github.com/leocallidus/starr-keymapper/releases/download/v0.4.3-1/starr-keymapper-0.4.3-1.x86_64.rpm",
+        "digest": "sha256:622c8622136ca51aee85c75fbbbb4b60a105f71f99d5ad7dc6bee157ad437e54",
+        "id": 870636987,
+        "name": "starr-keymapper-0.4.3-1.x86_64.rpm",
+        "size": 5208530,
+        "state": "uploaded"
+      },
+      {
+        "browser_download_url": "https://github.com/leocallidus/starr-keymapper/releases/download/v0.4.3-1/starr-keymapper_0.4.3-1_amd64.deb",
+        "digest": "sha256:169e8f8bd9e8c8cf08a814742d0afe185e8d29f7cae28be1907c9b102c65a87d",
+        "id": 870636968,
+        "name": "starr-keymapper_0.4.3-1_amd64.deb",
+        "size": 5060038,
+        "state": "uploaded"
+      }
+    ],
+    "id": 479584696,
+    "published_at": "2026-12-12T15:28:49Z",
+    "tag_name": "v0.4.3-1"
   }
 ]

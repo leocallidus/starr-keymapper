@@ -1,5 +1,5 @@
 ---
-import { root, fixture } from "../lib/site";
+import { root, fixture, themeScript } from "../lib/site";
 ---
 
 <!doctype html>
@@ -7,6 +7,8 @@ import { root, fixture } from "../lib/site";
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <script is:inline set:html={themeScript}></script>
+    <link rel="stylesheet" href={root + "theme.css"} />
     <link rel="canonical" href={new URL(root, Astro.site)} />
     <link
       rel="alternate"
@@ -51,8 +53,8 @@ import { root, fixture } from "../lib/site";
 <style>
   body {
     font: 18px/1.6 system-ui;
-    background: #f4f6f9;
-    color: #151b25;
+    background: var(--paper);
+    color: var(--ink);
   }
   main {
     max-width: 38rem;
@@ -60,6 +62,6 @@ import { root, fixture } from "../lib/site";
     padding: 1rem;
   }
   a {
-    color: #5534d9;
+    color: var(--purple);
   }
 </style>

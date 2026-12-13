@@ -10,21 +10,6 @@ locale.onclick = () => {
     localStorage.setItem("starr.lang:" + base, locale.lang);
   } catch {}
 };
-const theme = byId("theme");
-theme.hidden = false;
-html.dataset.theme = matchMedia("(prefers-color-scheme: dark)").matches
-  ? "dark"
-  : "light";
-try {
-  html.dataset.theme =
-    localStorage.getItem("starr.theme:" + base) || html.dataset.theme;
-} catch {}
-theme.onclick = () => {
-  html.dataset.theme = html.dataset.theme === "dark" ? "light" : "dark";
-  try {
-    localStorage.setItem("starr.theme:" + base, html.dataset.theme);
-  } catch {}
-};
 const toc = byId("toc");
 const media = matchMedia("(max-width:850px)");
 function sync() {

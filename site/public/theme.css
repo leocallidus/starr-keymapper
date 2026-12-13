@@ -1,0 +1,59 @@
+:root {
+  color-scheme: light dark;
+  --ink: light-dark(#151927, #eef1fc);
+  --sub: light-dark(#50596c, #bdc6d9);
+  --paper: light-dark(#f6f7fb, #141723);
+  --purple: light-dark(#5534d9, #beb0ff);
+  --line: light-dark(#d6dbe7, #363d54);
+  --tint: light-dark(#ebeef6, #1d2232);
+  --current: light-dark(#f1eeff, #383360);
+}
+:root[data-theme="light"] {
+  color-scheme: light;
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+}
+#theme {
+  display: none;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  place-items: center;
+  background: transparent;
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: 9px;
+}
+:root[data-theme] #theme {
+  display: grid;
+}
+#theme::before {
+  content: "";
+  width: 15px;
+  height: 15px;
+  border: 2px solid currentColor;
+  border-radius: 50%;
+  background: linear-gradient(90deg, currentColor 50%, transparent 50%);
+}
+#theme[aria-pressed="true"]::before {
+  transform: rotate(180deg);
+}
+#theme:hover {
+  color: var(--purple);
+  background: var(--current);
+}
+#theme-auto {
+  padding: 0;
+  font: inherit;
+  background: none;
+  border: 0;
+  color: var(--purple);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+@media print {
+  #theme-auto {
+    display: none;
+  }
+}

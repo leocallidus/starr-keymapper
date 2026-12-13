@@ -17,6 +17,7 @@ const file = (path, body) => {
   writeFileSync(path, body);
 };
 const read = (path) => readFileSync(path, "utf8");
+const themeScript = read("src/scripts/theme.js");
 const pathFor = (l, id) =>
   base + l + "/book/" + (id === pages[0].id ? "" : id + ".html");
 const escape = (s) =>
@@ -174,6 +175,8 @@ export function books(out, { current, fixture }) {
       const title = t("Руководство", "Handbook");
       const template = `<!doctype html><html lang="${l}" data-base="${base}"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<script>${themeScript}</script>
+<link rel="stylesheet" href="${base}theme.css">
 <title>${p[l]} · ${title} Starr Keymapper</title><meta name="description" content="${description}">
 <link rel="canonical" href="${origin + link(p)}">
 <meta property="og:url" content="${origin + link(p)}">
@@ -188,7 +191,7 @@ ${fixture ? '<meta name="robots" content="noindex">' : ""}
 <a class="skip" href="#chapter">${t("К тексту", "Skip to chapter")}</a>
 <header><a class="brand" href="${home}"><img width="34" height="34" alt="" src="${base}icons/starr.svg">Starr<span> Keymapper</span></a>
 <a href="${home}#download">${t("Скачать", "Download")}</a><a href="${pathFor(other, p.id)}" id="lang" lang="${other}">${other.toUpperCase()}</a>
-<button id="theme" hidden aria-label="${t("Сменить тему", "Switch theme")}">◐</button></header>
+<button id="theme" type="button" aria-label="${t("Тёмная тема", "Dark theme")}"></button></header>
 <div class="layout"><aside>
 <div id="search" hidden><label for="query">${t("Поиск по книге", "Search handbook")}</label>
 <input id="query" type="search" placeholder="${t("Клавиша, команда…", "Key, command…")}"><div id="results" aria-live="polite"></div></div>
@@ -196,7 +199,8 @@ ${fixture ? '<meta name="robots" content="noindex">' : ""}
 <main id="chapter"><div class="edition"><a href="${root}">${title}</a> / ${current?.tag || "Starr"} ${fixture ? " · Preview" : ""} <span>${i + 1} / ${pages.length}</span></div>
 ${main.html()}
 <nav class="next">${nav(pages[i - 1], t("← Назад", "← Previous"))}${nav(pages[i + 1], t("Далее →", "Next →"))}</nav>
-<a href="${home}changelog/">${t("История изменений", "Changelog")}</a></main></div></body></html>`;
+<a href="${home}changelog/">${t("История изменений", "Changelog")}</a>
+<button id="theme-auto" type="button" hidden>${t("Использовать тему системы", "Use system theme")}</button></main></div></body></html>`;
       file(
         out + "/" + l + "/book/" + p.id + ".html",
         !i
