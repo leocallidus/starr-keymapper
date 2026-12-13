@@ -372,6 +372,23 @@ impl MultiMapper {
         }
     }
 
+    // Android CANCEL alone hides the guide but can strand the gadget off
+    // centre. Complete an active drag at its original DOWN on the same
+    // route. Pending taps and waits have no Android pointer to release.
+    pub fn recenter_tap_aims(&self, out: &mut Vec<Output>) {
+        let Some(target) = self.target.filter(|_| !self.linear_aim) else {
+            return;
+        };
+        for &(element, gesture) in &self.active {
+            if let Gesture::Aiming(touch, _) = gesture
+                && let Shape::TapAim { center, .. } = self.elements[element].shape
+            {
+                let origin = target.canvas.position(center);
+                self.emit(Contact::Recenter(touch.slot, origin), out);
+            }
+        }
+    }
+
     // Android CANCEL affects the entire gesture. Keep unrelated holds on
     // this route, including the original contact slots. Never replay a pulse.
     // Focus, profile and transport changes always go through reset() instead.
@@ -381,6 +398,7 @@ impl MultiMapper {
             .iter()
             .any(|(_, g)| matches!(g, Gesture::Aiming(..)));
         if cancel {
+            self.recenter_tap_aims(out);
             self.emit(Contact::Cancel, out);
         }
         let mut i = 0;
@@ -484,10 +502,7 @@ impl MultiMapper {
             }
             let project = if self.linear_aim {
                 crate::aim::linear
-            } else if self.calibrated_fhd
-                && matches!(shape, Shape::AimStick { .. })
-                && target.canvas.size == [1920., 1080.]
-            {
+            } else if self.calibrated_fhd && target.canvas.size == [1920., 1080.] {
                 crate::aim::full_hd
             } else {
                 crate::aim::displacement
@@ -502,7 +517,7 @@ impl MultiMapper {
                 }
                 continue;
             };
-            let point = [center[0] + dx, center[1] + dy];
+            let point = crate::aim::stick_endpoint(target.canvas, center, [dx, dy]);
             let slot = if let Some(touch) = gesture.touch() {
                 if touch.point == point {
                     self.active[i - 1].1 = Gesture::Aiming(touch, origin);

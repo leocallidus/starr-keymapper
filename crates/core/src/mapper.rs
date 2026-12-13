@@ -48,6 +48,7 @@ impl Role {
 pub enum Contact {
     Down(Role, Point),
     Move(Role, Point),
+    Recenter(Role, Point),
     Up(Role, Point),
     Cancel,
 }

@@ -51,6 +51,22 @@ const QHD: Canvas = Canvas {
     size: [2560., 1440.],
 };
 
+fn assert_cancel(out: &[Output], key: Physical, canvas: Canvas, slot: Role) {
+    let events: Vec<_> = out.iter().map(|o| o.contact).collect();
+    if key == GADGET {
+        let layout = Layout::smart(None);
+        let gadget = layout
+            .elements
+            .iter()
+            .find(|e| matches!(e.shape, starr_core::profiles::Shape::TapAim { .. }))
+            .unwrap();
+        let center = canvas.position(gadget.shape.point());
+        assert_eq!(events, [Contact::Recenter(slot, center), Contact::Cancel]);
+    } else {
+        assert_eq!(events, [Contact::Cancel], "{key:?}");
+    }
+}
+
 #[test]
 fn dragging_down_through_the_player_does_not_restart_the_aim() {
     // Sampled from a 1440p recording. The player is left of the profile
@@ -74,8 +90,7 @@ fn dragging_down_through_the_player_does_not_restart_the_aim() {
             m.cursor(Some(p), &mut out);
         }
         release(&mut m, key, &mut out);
-        let events: Vec<_> = out.iter().map(|o| o.contact).collect();
-        assert_eq!(events, [Contact::Cancel], "{key:?}");
+        assert_cancel(&out, key, QHD, Role::Movement);
     }
 }
 
@@ -172,8 +187,7 @@ fn bottom_edge_cancels_every_aim_even_if_the_pointer_bounces_before_release() {
             let mut out = vec![];
             m.cursor(Some([2560. * x, 1439.]), &mut out);
             assert_eq!(m.contacts(), 0, "key {key:?}, x {x}");
-            assert_eq!(out.len(), 1);
-            assert_eq!(out[0].contact, Contact::Cancel);
+            assert_cancel(&out, key, QHD, Role::Movement);
             out.clear();
             m.cursor(Some([2560. * x, 1400.]), &mut out);
             m.set_player(Some([923., 700.]), &mut out);
@@ -201,26 +215,21 @@ fn lower_edge_uses_the_cropped_canvas_and_restores_only_movement() {
         m.cursor(Some([711., 916.5]), &mut out);
         release(&mut m, key, &mut out);
         assert_eq!(m.contacts(), 1);
-        assert!(
-            matches!(
-                out.as_slice(),
-                [
-                    Output {
-                        contact: Contact::Cancel,
-                        ..
-                    },
-                    Output {
-                        contact: Contact::Down(Role::Movement, _),
-                        ..
-                    },
-                    Output {
-                        contact: Contact::Move(Role::Movement, _),
-                        ..
-                    },
-                ]
-            ),
-            "{out:?}"
-        );
+        let split = 1 + usize::from(key == GADGET);
+        assert_cancel(&out[..split], key, canvas, Role::Attack);
+        assert!(matches!(
+            &out[split..],
+            [
+                Output {
+                    contact: Contact::Down(Role::Movement, _),
+                    ..
+                },
+                Output {
+                    contact: Contact::Move(Role::Movement, _),
+                    ..
+                },
+            ]
+        ));
         release(&mut m, W, &mut out);
         assert_eq!(m.contacts(), 0);
         assert!(matches!(

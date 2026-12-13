@@ -277,6 +277,7 @@ pub(super) struct Starr {
     mapper: MultiMapper,
     tracker: super::layers::starr_ring::Tracker,
     out: Vec<Output>,
+    gadget_reset: Option<(Instant, Vec<Output>)>,
     modifier: bool,
     ctrl: bool,
     shift: bool,
@@ -414,6 +415,7 @@ impl Starr {
             tracker: Default::default(),
             mapper,
             out: Vec::with_capacity(4),
+            gadget_reset: None,
             modifier: false,
             ctrl: false,
             shift: false,
@@ -475,6 +477,7 @@ impl Starr {
                     .as_ref()
                     .and_then(|overlay| overlay.deadline(now)),
             )
+            .chain(self.gadget_reset.as_ref().map(|(due, _)| *due))
             .chain(self.fps_next)
             .chain(
                 self.controls_overlay
@@ -1001,6 +1004,7 @@ impl App {
         action: TouchAction,
         time: u64,
     ) -> Result<bool, PresenterError> {
+        self.starr_flush_gadget();
         if action == TouchAction::Down
             && let Some(target) = self.starr.mapper.target()
             && target.route.object == contact.object.0
@@ -1042,9 +1046,58 @@ impl App {
         Ok(true)
     }
 
+    fn starr_flush_gadget(&mut self) {
+        if let Some((_, mut pending)) = self.starr.gadget_reset.take() {
+            if self.starr.mapper.target().map(|t| t.route) != Some(pending[0].route) {
+                // A route change or pause needs only CANCEL on the old route.
+                pending.truncate(1);
+            }
+            self.starr_send_contacts(&pending);
+        }
+    }
+
     fn starr_emit(&mut self) {
-        let mut out = std::mem::take(&mut self.starr.out);
-        for event in out.drain(..) {
+        if let Some((due, pending)) = &mut self.starr.gadget_reset {
+            // Simultaneous key releases (e.g. S+D+F+Tab) must not flush
+            // CANCEL in the same frame as the return. Preserve event order
+            // so that the delayed CANCEL cannot retire a subsequent press.
+            let same_route = self.starr.mapper.target().map(|t| t.route) == Some(pending[0].route);
+            if !same_route {
+                pending.truncate(1);
+            }
+            if Instant::now() < *due && (same_route || self.starr.out.is_empty()) {
+                pending.append(&mut self.starr.out);
+                return;
+            }
+            self.starr_flush_gadget();
+            if let Some((_, pending)) = &mut self.starr.gadget_reset {
+                pending.append(&mut self.starr.out);
+                return;
+            }
+        }
+        if !self.starr.out.is_empty() {
+            let mut out = std::mem::take(&mut self.starr.out);
+            self.starr_send_contacts(&out);
+            out.clear();
+            self.starr.out = out;
+        }
+    }
+
+    fn starr_send_contacts(&mut self, out: &[Output]) {
+        for (index, event) in out.iter().enumerate() {
+            // The game samples the thumb once per frame. A MOVE and CANCEL
+            // in the same frame can leave it stuck. Never synthesize UP here:
+            // releasing a gadget before the return is sampled can fire it.
+            if event.contact == Contact::Cancel
+                && index > 0
+                && matches!(out[index - 1].contact, Contact::Recenter(..))
+            {
+                self.starr.gadget_reset = Some((
+                    Instant::now() + Duration::from_millis(35),
+                    out[index..].to_vec(),
+                ));
+                break;
+            }
             let route = input::Route {
                 task: event.route.task,
                 display: event.route.display,
@@ -1106,7 +1159,9 @@ impl App {
                 contact => {
                     let (action, role, point) = match contact {
                         Contact::Down(role, point) => (TouchAction::Down, role, point),
-                        Contact::Move(role, point) => (TouchAction::Motion, role, point),
+                        Contact::Move(role, point) | Contact::Recenter(role, point) => {
+                            (TouchAction::Motion, role, point)
+                        }
                         Contact::Up(role, point) => (TouchAction::Up, role, point),
                         Contact::Cancel => unreachable!(),
                     };
@@ -1134,10 +1189,10 @@ impl App {
                 break;
             }
         }
-        self.starr.out = out;
     }
 
     fn starr_fault(&mut self) {
+        self.starr.gadget_reset = None;
         self.direct_input.disconnect();
         self.clear_contacts();
         self.starr.counters.transport_failures += 1;
@@ -1151,8 +1206,8 @@ impl App {
     fn starr_pause(&mut self, reason: starr_core::i18n::Text) {
         self.starr.motion = Motion::default();
         self.starr.mapper.set_target(None, &mut self.starr.out);
-        self.starr.selected = None;
         self.starr_emit();
+        self.starr.selected = None;
         self.starr.status(reason);
     }
 
@@ -1459,6 +1514,7 @@ impl App {
                     .selected
                     .is_some_and(|route| same_task(route, window.route))
                 {
+                    self.starr.mapper.recenter_tap_aims(&mut self.starr.out);
                     self.starr_pause(msg::PAUSED);
                 } else {
                     self.starr_pause(msg::PAUSED);
@@ -2276,7 +2332,7 @@ impl App {
     }
 
     pub fn starr_has_contacts(&self) -> bool {
-        self.starr.mapper.has_contacts()
+        self.starr.gadget_reset.is_some() || self.starr.mapper.has_contacts()
     }
 
     fn starr_snapshot(&self, diagnostics: bool) -> Value {
@@ -2506,6 +2562,9 @@ impl App {
     }
 
     pub fn starr_pump_input(&mut self) {
+        if self.starr.gadget_reset.is_some() {
+            self.starr_emit();
+        }
         if let Some(deadline) = self.starr.mapper.deadline()
             && let Ok(now) = monotonic_timestamp_nanos()
             && now >= deadline

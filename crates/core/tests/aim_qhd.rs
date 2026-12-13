@@ -216,6 +216,9 @@ fn held_aim_can_resume_after_neutral_and_side_exit_but_not_tab_or_focus_loss() {
         m.button(Physical(key), Edge::Press, 0, false, false, &mut out);
         let now = u64::from(DEFAULT_HOLD_MS) * 1_000_000;
         m.tick(now, &mut out);
+        let Contact::Down(role, center) = out[0].contact else {
+            panic!("expected an active aim");
+        };
         for point in [
             Some([1280., 752.]),
             None,
@@ -224,12 +227,19 @@ fn held_aim_can_resume_after_neutral_and_side_exit_but_not_tab_or_focus_loss() {
         ] {
             out.clear();
             m.cursor(point, &mut out);
-            assert_eq!(out.len(), 1);
-            assert_eq!(out[0].contact, Contact::Cancel);
+            if key == 33 {
+                assert_eq!(out.len(), 2);
+                assert_eq!(out[0].contact, Contact::Recenter(role, center));
+                assert_eq!(out[1].contact, Contact::Cancel);
+            } else {
+                assert_eq!(out.len(), 1);
+                assert_eq!(out[0].contact, Contact::Cancel);
+            }
             assert_eq!(m.contacts(), 0);
+            out.clear();
             m.cursor(Some([1280., 1120.]), &mut out);
-            assert!(matches!(out[1].contact, Contact::Down(..)));
-            assert!(matches!(out[2].contact, Contact::Move(..)));
+            assert_eq!(out[0].contact, Contact::Down(role, center));
+            assert!(matches!(out[1].contact, Contact::Move(..)));
             assert_eq!(m.contacts(), 1);
         }
         m.button(Physical(15), Edge::Press, now + 1, false, false, &mut out);

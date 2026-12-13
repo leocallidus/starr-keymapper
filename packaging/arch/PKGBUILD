@@ -1,5 +1,5 @@
 pkgname=starr-keymapper
-pkgver=0.5.1
+pkgver=0.5.2
 pkgrel=1
 pkgdesc='Physical keyboard and mouse controls for apps in DroidLoom'
 arch=(x86_64)

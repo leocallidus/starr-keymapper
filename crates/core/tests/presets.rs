@@ -54,7 +54,7 @@ fn factory_profiles_cover_both_displays_and_have_stable_ids() {
             if let Some((point, radius, sensitivity)) = element.shape.aim_geometry() {
                 assert_eq!(canvas.position(point), origin);
                 assert_eq!(sensitivity, 1.);
-                assert_eq!(radius, if i == 3 { 0.045 } else { 0.1 });
+                assert_eq!(radius, 0.1);
             }
         }
     }
@@ -105,4 +105,28 @@ fn editing_a_preset_saves_a_personal_copy_and_keeps_the_original() {
     store.ensure_presets();
     assert_eq!(store.profiles.len(), 4);
     assert_eq!(store.active_profile, id);
+}
+
+#[test]
+fn old_smart_gadget_radius_upgrades_without_duplicating_or_rewriting_custom_layouts() {
+    let mut store = Store::smart();
+    let mut custom = store.active().clone();
+    custom.reidentify();
+    custom.name = "My controls".into();
+    store.active_profile.clone_from(&custom.id);
+    store.profiles.push(custom);
+    for layout in &mut store.profiles {
+        for element in &mut layout.elements {
+            if let Shape::TapAim { radius, .. } = &mut element.shape {
+                *radius = 0.045;
+            }
+        }
+    }
+    let original = store.active().clone();
+    store.ensure_presets();
+    store.ensure_presets();
+    assert_eq!(store.profiles.len(), 3);
+    assert_eq!(store.active(), &original);
+    assert_eq!(&store.profiles[..2], Store::smart().profiles.as_slice());
+    store.validate().unwrap();
 }

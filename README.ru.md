@@ -40,7 +40,7 @@
 
 ### 1. Проверьте систему
 
-Пример рассчитан на стабильную версию **Starr v0.5.1-1** для **Arch Linux x86_64** с KDE Plasma, Wayland, пользовательским сеансом systemd и GTK 4.18 или новее. Если Android ещё не установлен, [начните с DroidLoom](https://leocallidus.github.io/starr-keymapper/ru/book/start/droidloom.html).
+Пример рассчитан на стабильную версию **Starr v0.5.2-1** для **Arch Linux x86_64** с KDE Plasma, Wayland, пользовательским сеансом systemd и GTK 4.18 или новее. Если Android ещё не установлен, [начните с DroidLoom](https://leocallidus.github.io/starr-keymapper/ru/book/start/droidloom.html).
 
 ```sh
 pacman -Q gtk4 droidloom-runtime droidloom-image
@@ -54,7 +54,7 @@ droidloomctl launch com.android.settings
 
 ### 2. Скачайте, проверьте и установите пакет
 
-Сохраните [пакет Arch](https://github.com/leocallidus/starr-keymapper/releases/download/v0.5.1-1/starr-keymapper-0.5.1-1-x86_64.pkg.tar.zst) и [SHA256SUMS](https://github.com/leocallidus/starr-keymapper/releases/download/v0.5.1-1/SHA256SUMS) из одного выпуска в пустой каталог. Откройте в нём терминал.
+Сохраните [пакет Arch](https://github.com/leocallidus/starr-keymapper/releases/download/v0.5.2-1/starr-keymapper-0.5.2-1-x86_64.pkg.tar.zst) и [SHA256SUMS](https://github.com/leocallidus/starr-keymapper/releases/download/v0.5.2-1/SHA256SUMS) из одного выпуска в пустой каталог. Откройте в нём терминал.
 
 ```sh
 sha256sum --check --ignore-missing SHA256SUMS
@@ -63,7 +63,7 @@ sha256sum --check --ignore-missing SHA256SUMS
 Продолжайте, только если рядом с **именем пакета** стоит `ЦЕЛ` или `OK`. Для другой версии возьмите соответствующий файл и команду на [странице загрузок](https://leocallidus.github.io/starr-keymapper/ru/#download).
 
 ```sh
-sudo pacman -U ./starr-keymapper-0.5.1-1-x86_64.pkg.tar.zst
+sudo pacman -U ./starr-keymapper-0.5.2-1-x86_64.pkg.tar.zst
 ```
 
 > [!IMPORTANT]
@@ -94,14 +94,14 @@ Starr касается точки на экране. Если прокрутит
 
 ## Загрузки и версии
 
-В [Starr v0.5.1-1](https://github.com/leocallidus/starr-keymapper/releases/tag/v0.5.1-1) исправлены пропуски нажатий при движении. Удерживайте S и D вместе с пробелом и нажмите Q или R. Обновление работает с сохранёнными раскладками.
+В [Starr v0.5.2-1](https://github.com/leocallidus/starr-keymapper/releases/tag/v0.5.2-1) исправлена отмена прицела гаджета. Удерживайте F и нажмите Tab для отмены. Отпустите F и зажмите снова, чтобы начать новый жест. В Smart у гаджета теперь такой же радиус стика, как у атаки и супера.
 
 | Система x86_64 | Пакет | Установка |
 | --- | --- | --- |
-| Arch Linux | [`starr-keymapper-0.5.1-1-x86_64.pkg.tar.zst`](https://github.com/leocallidus/starr-keymapper/releases/download/v0.5.1-1/starr-keymapper-0.5.1-1-x86_64.pkg.tar.zst) | [Установить через pacman](https://leocallidus.github.io/starr-keymapper/ru/book/install/arch.html) |
-| Debian 13 | [`starr-keymapper_0.5.1-1_amd64.deb`](https://github.com/leocallidus/starr-keymapper/releases/download/v0.5.1-1/starr-keymapper_0.5.1-1_amd64.deb) | [Установить через APT](https://leocallidus.github.io/starr-keymapper/ru/book/install/deb.html) |
-| Fedora 44 | [`starr-keymapper-0.5.1-1.x86_64.rpm`](https://github.com/leocallidus/starr-keymapper/releases/download/v0.5.1-1/starr-keymapper-0.5.1-1.x86_64.rpm) | [Установить через DNF](https://leocallidus.github.io/starr-keymapper/ru/book/install/rpm.html) |
-| AppImage | [`Starr-Keymapper-0.5.1-1-x86_64.AppImage`](https://github.com/leocallidus/starr-keymapper/releases/download/v0.5.1-1/Starr-Keymapper-0.5.1-1-x86_64.AppImage) | [Подключить к DroidLoom](https://leocallidus.github.io/starr-keymapper/ru/book/install/appimage.html) |
+| Arch Linux | [`starr-keymapper-0.5.2-1-x86_64.pkg.tar.zst`](https://github.com/leocallidus/starr-keymapper/releases/download/v0.5.2-1/starr-keymapper-0.5.2-1-x86_64.pkg.tar.zst) | [Установить через pacman](https://leocallidus.github.io/starr-keymapper/ru/book/install/arch.html) |
+| Debian 13 | [`starr-keymapper_0.5.2-1_amd64.deb`](https://github.com/leocallidus/starr-keymapper/releases/download/v0.5.2-1/starr-keymapper_0.5.2-1_amd64.deb) | [Установить через APT](https://leocallidus.github.io/starr-keymapper/ru/book/install/deb.html) |
+| Fedora 44 | [`starr-keymapper-0.5.2-1.x86_64.rpm`](https://github.com/leocallidus/starr-keymapper/releases/download/v0.5.2-1/starr-keymapper-0.5.2-1.x86_64.rpm) | [Установить через DNF](https://leocallidus.github.io/starr-keymapper/ru/book/install/rpm.html) |
+| AppImage | [`Starr-Keymapper-0.5.2-1-x86_64.AppImage`](https://github.com/leocallidus/starr-keymapper/releases/download/v0.5.2-1/Starr-Keymapper-0.5.2-1-x86_64.AppImage) | [Подключить к DroidLoom](https://leocallidus.github.io/starr-keymapper/ru/book/install/appimage.html) |
 
 На [странице загрузок](https://leocallidus.github.io/starr-keymapper/ru/#download) собраны проверенные стабильные пакеты, контрольные суммы и исходники. На другой ОС прокрутите страницу ниже уведомления о Linux, чтобы скачать пакет для второго компьютера. Перед подключением [AppImage](https://leocallidus.github.io/starr-keymapper/ru/book/install/appimage.html) сохраните раскладки и удалите системный пакет Starr, если он установлен. Перед удалением AppImage отключите его командой `--disconnect`.
 

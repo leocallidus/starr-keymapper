@@ -120,6 +120,25 @@ fn project(
     Some(pixel_drag([x / length, y / length], r, limit))
 }
 
+// A gadget may be closer to an edge than its full travel. Limit the
+// displacement along the ray, never the two axes independently. This keeps
+// the angle and leaves the other directions available at their full range.
+pub(crate) fn stick_endpoint(canvas: Canvas, center: Point, delta: Point) -> Point {
+    let mut scale: f64 = 1.;
+    for axis in 0..2 {
+        let start = canvas.origin[axis];
+        let end = start + canvas.size[axis];
+        let p = center[axis] + delta[axis];
+        if p < start {
+            scale = scale.min((start - center[axis]) / delta[axis]);
+        } else if p >= end {
+            // The right and bottom bounds are exclusive in Android.
+            scale = scale.min((end - 1. - center[axis]).max(0.) / delta[axis]);
+        }
+    }
+    std::array::from_fn(|i| center[i] + delta[i] * scale)
+}
+
 // The game takes the difference of two integer touch positions. Preserve
 // the fractional part of DOWN, then pick the nearest whole-pixel drag,
 // favouring small angular error without exceeding the calibrated radius.

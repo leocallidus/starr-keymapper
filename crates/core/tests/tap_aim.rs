@@ -174,3 +174,128 @@ fn a_movement_can_start_with_the_mouse_already_down() {
     assert!(edge(&mut mapper, Physical(17), Edge::Release, 1, &mut out));
     assert!(matches!(out.last().unwrap().contact, Contact::Up(..)));
 }
+
+#[test]
+fn edge_gadget_gets_full_travel_without_bending_the_drag_or_leaving_the_canvas() {
+    use starr_core::profiles::Shape;
+    let mut store = Store::smart();
+    let layout = store.active_mut();
+    let gadget = layout
+        .elements
+        .iter_mut()
+        .find(|e| e.shape.kind() == ElementKind::TapAim)
+        .unwrap();
+    let Shape::TapAim {
+        radius,
+        sensitivity,
+        ..
+    } = &mut gadget.shape
+    else {
+        unreachable!()
+    };
+    *radius = 0.18;
+    *sensitivity = 4.;
+    let center = gadget.shape.point();
+    let (_, mut target) = mapper();
+    target.canvas = layout.canvas([1920, 1080]).unwrap();
+    target.canvas.origin = [41., 87.];
+    let button = target.canvas.position(center);
+    let mut mapper = MultiMapper::default();
+    let mut out = vec![];
+    mapper.install(layout, &mut out);
+    mapper.set_target(Some(target), &mut out);
+    for (delta, full) in [
+        ([-700., 0.], true),
+        ([0., -470.], true),
+        ([440., 440.], false),
+        ([0., 440.], false),
+    ] {
+        let origin = target.canvas.position(starr_core::aim::DEFAULT_ORIGIN);
+        let cursor = [origin[0] + delta[0], origin[1] + delta[1]];
+        mapper.cursor(Some(cursor), &mut out);
+        edge(&mut mapper, GADGET, Edge::Press, 0, &mut out);
+        mapper.tick(HOLD, &mut out);
+        edge(&mut mapper, GADGET, Edge::Release, HOLD + 1, &mut out);
+        let Contact::Up(_, p) = out.last().unwrap().contact else {
+            panic!()
+        };
+        assert!(target.canvas.normalize(p).is_some());
+        let [dx, dy] =
+            starr_core::aim::displacement(target.canvas, origin, cursor, 0.18, 4.).unwrap();
+        let x = p[0] - button[0];
+        let y = p[1] - button[1];
+        assert!((x * dy - y * dx).abs() < 1e-6);
+        if full {
+            assert_eq!(x.hypot(y), 194.);
+        } else {
+            assert_eq!(p[1], 1166.);
+        }
+        assert_eq!(mapper.contacts(), 0);
+    }
+}
+
+#[test]
+fn tab_recenters_only_a_live_gadget_then_allows_a_fresh_hold() {
+    let (mut mapper, target) = mapper();
+    let mut out = vec![];
+    mapper.set_target(Some(target), &mut out);
+    mapper.cursor(Some([980., 200.]), &mut out);
+    let tab = Physical(15);
+    let movement = Physical(31);
+    edge(&mut mapper, movement, Edge::Press, 0, &mut out);
+    for n in 0..3 {
+        let start = 2 * HOLD * n;
+        out.clear();
+        edge(&mut mapper, GADGET, Edge::Press, start, &mut out);
+        mapper.tick(start + HOLD, &mut out);
+        let Contact::Down(slot, button) = out[0].contact else {
+            panic!()
+        };
+        assert_eq!(mapper.contacts(), 2);
+        out.clear();
+        edge(&mut mapper, tab, Edge::Press, start + HOLD + 1, &mut out);
+        assert!(matches!(out.as_slice(), [
+            Output {contact: Contact::Recenter(id, p), ..},
+            Output {contact: Contact::Cancel, ..},
+            Output {contact: Contact::Down(Role::Movement, _), ..},
+            Output {contact: Contact::Move(Role::Movement, _), ..},
+        ] if *id == slot && *p == button));
+        out.clear();
+        edge(&mut mapper, tab, Edge::Release, start + HOLD + 2, &mut out);
+        edge(
+            &mut mapper,
+            GADGET,
+            Edge::Release,
+            start + HOLD + 3,
+            &mut out,
+        );
+        assert!(out.is_empty());
+        assert_eq!(mapper.contacts(), 1);
+    }
+    edge(&mut mapper, movement, Edge::Release, 6 * HOLD, &mut out);
+    assert_eq!(mapper.contacts(), 0);
+    assert_eq!(mapper.deadline(), None);
+}
+
+#[test]
+fn route_loss_cancels_the_old_gadget_without_recentring_or_releasing_on_a_new_task() {
+    let (mut mapper, target) = mapper();
+    let mut out = vec![];
+    mapper.set_target(Some(target), &mut out);
+    mapper.cursor(Some([980., 200.]), &mut out);
+    edge(&mut mapper, GADGET, Edge::Press, 0, &mut out);
+    mapper.tick(HOLD, &mut out);
+    assert_eq!(mapper.contacts(), 1);
+    out.clear();
+    let mut other = target;
+    other.route.task += 1;
+    mapper.set_target(Some(other), &mut out);
+    edge(&mut mapper, GADGET, Edge::Release, HOLD + 1, &mut out);
+    assert_eq!(
+        out,
+        vec![Output {
+            route: target.route,
+            contact: Contact::Cancel
+        }]
+    );
+}

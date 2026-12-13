@@ -21,6 +21,9 @@ pub const STORE_LIMIT: usize = 4 * 1024 * 1024;
 pub const CLIPBOARD_LIMIT: usize = 1024 * 1024;
 pub const SCHEMA: u32 = 2;
 pub const DEFAULT_HOLD_MS: u16 = 120;
+// Previous Smart layouts put the gadget close to the lower edge. Keep
+// this much room around the button, and clip longer drags along the ray.
+const GADGET_CLEARANCE: f64 = 0.045;
 pub const HOLD_MS: std::ops::RangeInclusive<u16> = 60..=450;
 pub const DEFAULT_REFERENCE: Reference = Reference {
     display: [1920, 1080],
@@ -255,7 +258,11 @@ impl Shape {
     }
 
     fn padding(&self, canvas: Canvas, axis: usize) -> f64 {
-        self.radius() * canvas.short() / canvas.size[axis]
+        let radius = match self {
+            Self::TapAim { radius, .. } => radius.min(GADGET_CLEARANCE),
+            _ => self.radius(),
+        };
+        radius * canvas.short() / canvas.size[axis]
     }
 
     pub fn fits(&self, canvas: Canvas) -> bool {
@@ -615,7 +622,7 @@ impl Layout {
             Shape::TapAim {
                 center: gadget_center,
                 origin: crate::aim::DEFAULT_ORIGIN,
-                radius: 0.045,
+                radius: preset.geometry.attack_radius,
                 sensitivity: 1.0,
                 hold_ms: DEFAULT_HOLD_MS,
                 binding: key(33),
@@ -908,6 +915,21 @@ impl Store {
                 preset.stabilize_ids(&mut normalized);
                 if normalized == factory {
                     continue;
+                }
+                // Upgrade only an otherwise unchanged pre-0.5.2 layout.
+                // Keep its existing group, element and active profile IDs.
+                let mut previous = factory.clone();
+                if let Some(i) = previous
+                    .elements
+                    .iter()
+                    .position(|e| e.shape.kind() == ElementKind::TapAim)
+                    && let Shape::TapAim { radius, .. } = &mut previous.elements[i].shape
+                {
+                    *radius = GADGET_CLEARANCE;
+                    if normalized == previous {
+                        self.profiles[index].elements[i].shape = factory.elements[i].shape.clone();
+                        continue;
+                    }
                 }
                 let copy_name = self.available_name(preset.name());
                 let custom = &mut self.profiles[index];
