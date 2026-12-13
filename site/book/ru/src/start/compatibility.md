@@ -14,7 +14,7 @@ echo "$XDG_SESSION_TYPE"
 
 Найдите в выводе `x86_64` и `wayland`. Для проверки пакетов выберите команду своего дистрибутива. Это нужно и при использовании [AppImage](../install/appimage.md).
 
-Для Starr 0.5.1-1 нужны **одинаковые версии** `droidloom-runtime` и `droidloom-image` начиная с `0.1.0-63`. У `droidloom-base` и дополнений могут быть другие номера. Если Android ещё не установлен, [начните с DroidLoom](droidloom.md).
+Для Starr 0.5.2-1 нужны **одинаковые версии** `droidloom-runtime` и `droidloom-image` начиная с `0.1.0-63`. У `droidloom-base` и дополнений могут быть другие номера. Если Android ещё не установлен, [начните с DroidLoom](droidloom.md).
 
 | Система | Как узнать версии пакетов | Проверенные версии DroidLoom |
 |---|---|---|
