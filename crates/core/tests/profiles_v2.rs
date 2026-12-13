@@ -137,71 +137,66 @@ fn collection_round_trips_1024_elements_and_enforces_budget() {
 }
 
 #[test]
-fn two_independent_taps_keep_slots_and_a_third_gesture_never_replays() {
+fn simultaneous_taps_keep_stable_slots_and_capacity_never_replays_a_rejected_press() {
+    use starr_core::multi::MAX_CONTACTS;
     let mut store = Store::from_legacy(&legacy()).unwrap();
     let layout = store.active_mut();
-    for (code, point) in [(33, [0.4, 0.7]), (19, [0.6, 0.7])] {
+    let codes = [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 16, 18, 19, 20, 21, 22, 23];
+    assert_eq!(codes.len(), MAX_CONTACTS + 1);
+    for code in codes {
         let mut tap = Element::new(
-            "Касание",
+            "Tap",
             Shape::Tap {
-                point,
+                point: [0.02 * f64::from(code), 0.7],
                 binding: Binding::from_physical(Kind::Key, Physical(code)),
             },
         );
         tap.enabled = true;
         layout.elements.push(tap);
     }
+    store.validate().unwrap();
     let mut out = Vec::new();
     let mut mapper = MultiMapper::default();
     mapper.install(store.active(), &mut out);
     mapper.set_target(Some(target(&store, 1)), &mut out);
-    press(&mut mapper, 57, 0, &mut out);
-    press(&mut mapper, 33, 0, &mut out);
-    press(&mut mapper, 19, 0, &mut out);
-    assert_eq!(out.len(), 2);
-    assert!(matches!(out[0].contact, Contact::Down(Role::Movement, _)));
-    assert_eq!(out[1].contact, Contact::Down(Role::Attack, [768.0, 756.0]));
+    for key in codes {
+        press(&mut mapper, key, 0, &mut out);
+    }
+    assert_eq!(mapper.contacts(), MAX_CONTACTS);
     assert_eq!(mapper.rejected(), 1);
-    mapper.tick(35_000_000, &mut out);
+    assert!(!mapper.begin_mouse());
+    let mut slots = HashSet::new();
+    let downs = std::mem::take(&mut out);
+    for down in &downs {
+        let Contact::Down(slot, _) = down.contact else {
+            panic!()
+        };
+        assert_ne!(slot.pointer_id(), u32::MAX);
+        assert!(slots.insert(slot.pointer_id()));
+    }
+    assert_eq!(slots.len(), MAX_CONTACTS);
     assert_eq!(mapper.deadline(), None);
-    assert_eq!(out.len(), 2);
-    assert!(mapper.button(
-        Physical(33),
-        Edge::Release,
-        36_000_000,
-        false,
-        false,
-        &mut out
-    ));
-    assert_eq!(out[2].contact, Contact::Up(Role::Attack, [768.0, 756.0]));
-    assert!(mapper.has_contacts());
-    assert!(mapper.button(
-        Physical(57),
-        Edge::Release,
-        37_000_000,
-        false,
-        false,
-        &mut out
-    ));
-    assert_eq!(out.len(), 4);
+    mapper.tick(2_000_000_000, &mut out);
+    for (n, &key) in codes.iter().enumerate().rev() {
+        assert!(mapper.button(
+            Physical(key),
+            Edge::Release,
+            2_000_000_001,
+            false,
+            false,
+            &mut out
+        ));
+        if n == MAX_CONTACTS {
+            assert!(out.is_empty());
+            continue;
+        }
+        let Contact::Down(slot, point) = downs[n].contact else {
+            panic!()
+        };
+        assert_eq!(out.pop().unwrap().contact, Contact::Up(slot, point));
+    }
+    assert!(out.is_empty());
     assert!(!mapper.has_contacts());
-    assert!(mapper.button(
-        Physical(19),
-        Edge::Repeat,
-        40_000_000,
-        false,
-        false,
-        &mut out
-    ));
-    assert!(mapper.button(
-        Physical(19),
-        Edge::Release,
-        49_000_000,
-        false,
-        false,
-        &mut out
-    ));
-    assert_eq!(out.len(), 4);
 }
 
 #[test]
@@ -274,49 +269,36 @@ fn legacy_and_migrated_motion_take_the_same_path() {
 }
 
 #[test]
-fn waits_for_a_fresh_aim_after_capacity_is_exhausted() {
-    let mut store = Store::from_legacy(&legacy()).unwrap();
-    let layout = store.active_mut();
-    let ids = layout.add_smart().unwrap();
-    let tap = layout.elements.iter_mut().find(|e| e.id == ids[3]).unwrap();
-    tap.enabled = true;
-    let aim = layout.elements.iter_mut().find(|e| e.id == ids[0]).unwrap();
-    aim.enabled = true;
+fn neutral_aim_starts_alongside_diagonal_movement_and_held_tap() {
+    let store = Store::smart();
     let mut mapper = MultiMapper::default();
     let mut out = Vec::new();
     mapper.install(store.active(), &mut out);
     mapper.set_target(Some(target(&store, 1)), &mut out);
     mapper.cursor(Some([960.0, 564.0]), &mut out);
-    press(&mut mapper, 18, 1, &mut out); // E waiting at neutral.
-    press(&mut mapper, 17, 1, &mut out); // Movement and R use both slots.
-    press(&mut mapper, 19, 1, &mut out);
+    for key in [18, 31, 32, 19] {
+        press(&mut mapper, key, 0, &mut out);
+    }
+    assert_eq!(mapper.contacts(), 2);
     mapper.cursor(Some([1400.0, 780.0]), &mut out);
-    assert_eq!(mapper.rejected(), 1);
-    assert_eq!(out.len(), 3);
-    assert!(mapper.button(
-        Physical(19),
-        Edge::Release,
-        35_000_001,
-        false,
-        false,
-        &mut out
-    ));
-    out.clear();
-    mapper.cursor(Some([1300.0, 750.0]), &mut out);
-    assert!(mapper.button(
-        Physical(18),
-        Edge::Release,
-        35_000_002,
-        false,
-        false,
-        &mut out
-    ));
-    assert!(out.is_empty());
-    press(&mut mapper, 18, 35_000_003, &mut out);
+    assert_eq!(mapper.contacts(), 3);
+    assert_eq!(mapper.rejected(), 0);
     assert!(matches!(
-        out.first().unwrap().contact,
-        Contact::Down(Role::Attack, _)
+        out.last().unwrap().contact,
+        Contact::Move(Role::Additional(0), _)
     ));
+    for key in [31, 19, 18, 32] {
+        assert!(mapper.button(
+            Physical(key),
+            Edge::Release,
+            60_000_000,
+            false,
+            false,
+            &mut out
+        ));
+    }
+    assert!(!mapper.has_contacts());
+    assert!(!out.iter().any(|e| e.contact == Contact::Cancel));
 }
 
 #[test]
@@ -520,4 +502,85 @@ fn fixed_taps_are_opt_in_and_expire_even_while_pressed() {
     ));
     assert_eq!(out.len(), 2);
     assert!(matches!(out[1].contact, Contact::Up(..)));
+}
+
+#[test]
+fn rapid_taps_during_diagonal_movement_keep_each_press_and_do_not_cut_off_holds() {
+    let store = Store::smart();
+    let mut mapper = MultiMapper::default();
+    let mut out = vec![];
+    mapper.install(store.active(), &mut out);
+    mapper.set_target(Some(target(&store, 1)), &mut out);
+    for key in [31, 32, 57, 16, 19] {
+        // S + D, Space, Q, R
+        press(&mut mapper, key, 0, &mut out);
+    }
+    assert_eq!(mapper.contacts(), 4);
+    let release = |mapper: &mut MultiMapper, key, ms, out: &mut Vec<Output>| {
+        assert!(mapper.button(
+            Physical(key),
+            Edge::Release,
+            ms * 1_000_000u64,
+            false,
+            false,
+            out
+        ));
+    };
+    out.clear();
+    release(&mut mapper, 19, 0u64, &mut out);
+    mapper.tick(10_000_000, &mut out);
+    assert!(out.is_empty());
+    press(&mut mapper, 19, 10_000_000, &mut out);
+    release(&mut mapper, 19, 11, &mut out);
+    mapper.tick(44_999_999, &mut out);
+    assert_eq!(out.len(), 2);
+    mapper.tick(45_000_000, &mut out);
+    assert_eq!(out.len(), 3);
+    assert!(matches!(
+        out[0].contact,
+        Contact::Up(Role::Additional(1), _)
+    ));
+    assert!(matches!(
+        out[1].contact,
+        Contact::Down(Role::Additional(1), _)
+    ));
+    assert_eq!(out[0], out[2]);
+    assert_eq!(mapper.contacts(), 3);
+    assert_eq!(mapper.deadline(), None);
+    for key in [16, 57, 31, 32] {
+        release(&mut mapper, key, 100, &mut out);
+    }
+    assert_eq!(mapper.contacts(), 0);
+    assert_eq!(mapper.rejected(), 0);
+    assert_eq!(mapper.group_conflicts(), 0);
+}
+
+#[test]
+fn cancelling_aim_restores_held_taps_but_never_replays_a_released_tap() {
+    let store = Store::smart();
+    let mut mapper = MultiMapper::default();
+    let mut out = vec![];
+    mapper.install(store.active(), &mut out);
+    mapper.set_target(Some(target(&store, 1)), &mut out);
+    mapper.cursor(Some([1400., 700.]), &mut out);
+    for key in [31, 32, 57, 18, 19] {
+        press(&mut mapper, key, 0, &mut out);
+    }
+    assert_eq!(mapper.contacts(), 4);
+    assert!(mapper.button(Physical(19), Edge::Release, 1, false, false, &mut out));
+    out.clear();
+    mapper.cursor(None, &mut out);
+    assert_eq!(mapper.contacts(), 2);
+    assert_eq!(mapper.deadline(), None);
+    assert_eq!(out.len(), 4);
+    assert_eq!(out[0].contact, Contact::Cancel);
+    assert!(matches!(out[1].contact, Contact::Down(Role::Movement, _)));
+    assert!(matches!(out[2].contact, Contact::Move(Role::Movement, _)));
+    assert!(matches!(out[3].contact, Contact::Down(Role::Attack, _)));
+    mapper.cursor(Some([1400., 700.]), &mut out);
+    assert_eq!(mapper.contacts(), 3);
+    mapper.set_target(None, &mut out);
+    mapper.tick(100_000_000, &mut out);
+    assert_eq!(out.last().unwrap().contact, Contact::Cancel);
+    assert_eq!(mapper.contacts(), 0);
 }

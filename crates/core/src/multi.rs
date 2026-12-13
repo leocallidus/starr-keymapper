@@ -8,7 +8,9 @@ use crate::{
 };
 
 const PULSE: Nanos = 35_000_000;
-const SLOTS: [Role; 2] = [Role::Movement, Role::Attack];
+// Android MotionEvent accepts up to 16 simultaneous pointers. The range
+// of valid pointer IDs is larger than the number of concurrent contacts.
+pub const MAX_CONTACTS: usize = 16;
 
 #[derive(Clone, Copy, PartialEq, Eq)]
 enum Owner {
@@ -26,7 +28,9 @@ struct Touch {
 #[derive(Clone, Copy)]
 enum Gesture {
     Moving(Touch),
-    Tap(Touch, Option<Nanos>),
+    // A held tap has no timer until release. A pulse has a pending UP.
+    Held(Touch, Nanos),
+    Pulse(Touch, Nanos),
     // A centred hold keeps the ring it entered, even if an effect hides
     // the player. A fresh press or a return from outside has no anchor.
     Waiting(Option<Point>),
@@ -39,7 +43,10 @@ enum Gesture {
 impl Gesture {
     fn touch(self) -> Option<Touch> {
         match self {
-            Self::Moving(touch) | Self::Tap(touch, _) | Self::Aiming(touch, _) => Some(touch),
+            Self::Moving(touch)
+            | Self::Held(touch, _)
+            | Self::Pulse(touch, _)
+            | Self::Aiming(touch, _) => Some(touch),
             Self::Waiting(_) | Self::TapOrAim(_) => None,
         }
     }
@@ -50,6 +57,12 @@ impl Gesture {
             Self::Waiting(_) | Self::TapOrAim(_) | Self::Aiming(..)
         )
     }
+}
+
+#[derive(Clone, Copy)]
+enum AimEnd {
+    Cancel,
+    Suspend(Option<Point>),
 }
 
 #[derive(Default)]
@@ -66,6 +79,8 @@ pub struct MultiMapper {
     player: Option<Point>,
     mouse_reserved: bool,
     rejected: u64,
+    group_conflicts: u64,
+    native_conflicts: u64,
 }
 
 impl MultiMapper {
@@ -95,6 +110,16 @@ impl MultiMapper {
     }
     pub fn rejected(&self) -> u64 {
         self.rejected
+    }
+
+    pub fn group_conflicts(&self) -> u64 {
+        self.group_conflicts
+    }
+    pub fn native_conflicts(&self) -> u64 {
+        self.native_conflicts
+    }
+    pub fn mouse_active(&self) -> bool {
+        self.mouse_reserved
     }
 
     pub fn contacts(&self) -> usize {
@@ -169,15 +194,14 @@ impl MultiMapper {
         self.claim(LEFT, Edge::Press)
     }
 
-    // A native click gets one of the two contacts. Retire held aim/tap-or-aim
-    // without confirming it, and keep an existing movement when possible.
-    pub fn begin_mouse(&mut self, out: &mut Vec<Output>) {
-        self.mouse_reserved = true;
-        if self.contacts() == SLOTS.len() {
-            self.cancel_and_restore(out);
-        } else {
-            self.cancel_aims(out);
+    // A native click participates in the same gesture as mapped controls.
+    pub fn begin_mouse(&mut self) -> bool {
+        if self.contacts() >= MAX_CONTACTS {
+            self.rejected += 1;
+            return false;
         }
+        self.mouse_reserved = true;
+        true
     }
 
     pub fn end_mouse(&mut self) {
@@ -198,14 +222,17 @@ impl MultiMapper {
     }
 
     fn slot(&self) -> Option<Role> {
-        if self.mouse_reserved && self.has_contacts() {
+        if self.mouse_reserved && self.contacts() >= MAX_CONTACTS - 1 {
             return None;
         }
-        SLOTS.into_iter().find(|slot| {
-            self.active
-                .iter()
-                .all(|(_, g)| g.touch().is_none_or(|t| t.slot != *slot))
-        })
+        [Role::Movement, Role::Attack]
+            .into_iter()
+            .chain((0..(MAX_CONTACTS - 2) as u8).map(Role::Additional))
+            .find(|slot| {
+                self.active
+                    .iter()
+                    .all(|(_, g)| g.touch().is_none_or(|t| t.slot != *slot))
+            })
     }
 
     fn group_available(&self, element: usize) -> bool {
@@ -222,7 +249,7 @@ impl MultiMapper {
         self.active
             .iter()
             .filter_map(|(_, g)| match g {
-                Gesture::Tap(_, Some(deadline)) | Gesture::TapOrAim(deadline) => Some(*deadline),
+                Gesture::Pulse(_, deadline) | Gesture::TapOrAim(deadline) => Some(*deadline),
                 _ => None,
             })
             .min()
@@ -233,7 +260,7 @@ impl MultiMapper {
         let mut aim_started = false;
         while i < self.active.len() {
             match self.active[i].1 {
-                Gesture::Tap(touch, Some(deadline)) if now >= deadline => {
+                Gesture::Pulse(touch, deadline) if now >= deadline => {
                     self.active.remove(i);
                     self.emit(Contact::Up(touch.slot, touch.point), out);
                     continue;
@@ -261,12 +288,29 @@ impl MultiMapper {
         let point = target.canvas.position(self.elements[element].shape.point());
         // TapAim resolves a short press on release, so it still needs a timer.
         let control = &self.elements[element];
-        let deadline = (control.single_tap || control.shape.kind() == ElementKind::TapAim)
-            .then(|| now.saturating_add(PULSE));
-        self.active
-            .push((element, Gesture::Tap(Touch { slot, point }, deadline)));
+        let touch = Touch { slot, point };
+        let earliest = now.saturating_add(PULSE);
+        let gesture = if control.single_tap || control.shape.kind() == ElementKind::TapAim {
+            Gesture::Pulse(touch, earliest)
+        } else {
+            Gesture::Held(touch, earliest)
+        };
+        self.active.push((element, gesture));
         self.emit(Contact::Down(slot, point), out);
         true
+    }
+
+    // A second real press must not get lost behind a short tap's timer.
+    // Finish only its predecessor (or the pulse on the same grouped stick).
+    fn finish_pulse(&mut self, element: usize, out: &mut Vec<Output>) {
+        let group = &self.elements[element].group_id;
+        if let Some(i) = self.active.iter().position(|(id, g)| {
+            matches!(g, Gesture::Pulse(..))
+                && (*id == element || (group.is_some() && self.elements[*id].group_id == *group))
+        }) && let (_, Gesture::Pulse(touch, _)) = self.active.remove(i)
+        {
+            self.emit(Contact::Up(touch.slot, touch.point), out);
+        }
     }
 
     fn movement(&mut self, element: usize, out: &mut Vec<Output>) -> bool {
@@ -328,39 +372,45 @@ impl MultiMapper {
         }
     }
 
-    fn cancel_aims(&mut self, out: &mut Vec<Output>) {
-        if self
+    // Android CANCEL affects the entire gesture. Keep unrelated holds on
+    // this route, including the original contact slots. Never replay a pulse.
+    // Focus, profile and transport changes always go through reset() instead.
+    fn retire_aims(&mut self, end: AimEnd, out: &mut Vec<Output>) {
+        let cancel = self
             .active
             .iter()
-            .any(|(_, g)| matches!(g, Gesture::Aiming(..)))
-        {
-            self.cancel_and_restore(out);
-        } else {
-            let mut i = 0;
-            while i < self.active.len() {
-                if self.active[i].1.aiming() {
-                    let (element, _) = self.active.remove(i);
-                    self.block(element);
-                } else {
-                    i += 1;
+            .any(|(_, g)| matches!(g, Gesture::Aiming(..)));
+        if cancel {
+            self.emit(Contact::Cancel, out);
+        }
+        let mut i = 0;
+        while i < self.active.len() {
+            let (element, gesture) = self.active[i];
+            match (gesture, end) {
+                (Gesture::Moving(touch), _) if cancel => {
+                    let center = self.elements[element].shape.point();
+                    let origin = self.target.unwrap().canvas.position(center);
+                    self.emit(Contact::Down(touch.slot, origin), out);
+                    self.emit(Contact::Move(touch.slot, touch.point), out);
                 }
+                (Gesture::Held(touch, _), _) if cancel => {
+                    self.emit(Contact::Down(touch.slot, touch.point), out);
+                }
+                (Gesture::Pulse(..), _) if cancel => {
+                    self.active.remove(i);
+                    continue;
+                }
+                (Gesture::Aiming(..) | Gesture::Waiting(_), AimEnd::Suspend(anchor)) if cancel => {
+                    self.active[i].1 = Gesture::Waiting(anchor);
+                }
+                (g, AimEnd::Cancel) if g.aiming() => {
+                    self.block(element);
+                    self.active.remove(i);
+                    continue;
+                }
+                _ => {}
             }
-        }
-    }
-
-    fn cancel_and_restore(&mut self, out: &mut Vec<Output>) {
-        self.emit(Contact::Cancel, out);
-        let mut active = std::mem::take(&mut self.active);
-        for (element, gesture) in &active {
-            if !matches!(gesture, Gesture::Moving(_)) {
-                self.block(*element);
-            }
-        }
-        active.retain(|(_, g)| matches!(g, Gesture::Moving(_)));
-        for (element, _) in active.drain(..) {
-            if !self.movement(element, out) {
-                self.block(element);
-            }
+            i += 1;
         }
     }
 
@@ -393,38 +443,6 @@ impl MultiMapper {
                 crate::aim::over_player(target.canvas, *origin, cursor)
             }
         })
-    }
-
-    // Android CANCEL retires the entire contact set. Keep ownership of held
-    // aim buttons on this route, but never turn a cancelled hold into a tap.
-    fn suspend_aims(&mut self, center: Option<Point>, out: &mut Vec<Output>) {
-        let restore_movement = center.is_some();
-        let anchor = center.filter(|_| !self.linear_aim);
-        if self.has_contacts() {
-            self.emit(Contact::Cancel, out);
-        }
-        let mut previous = std::mem::take(&mut self.active);
-        for (element, gesture) in previous.drain(..) {
-            match gesture {
-                Gesture::Moving(_) if restore_movement => {
-                    if !self.movement(element, out) {
-                        self.block(element);
-                    }
-                }
-                Gesture::Aiming(..) | Gesture::Waiting(_) => {
-                    self.active.push((element, Gesture::Waiting(anchor)))
-                }
-                Gesture::TapOrAim(_) if restore_movement => self.active.push((element, gesture)),
-                _ => self.block(element),
-            }
-        }
-        if !restore_movement {
-            for owner in self.held.values_mut() {
-                if matches!(owner, Owner::Mapped(_, action) if *action != Action::Aim) {
-                    *owner = Owner::Blocked;
-                }
-            }
-        }
     }
 
     fn update_aims(&mut self, out: &mut Vec<Output>) {
@@ -476,7 +494,7 @@ impl MultiMapper {
             };
             let Some([dx, dy]) = project(target.canvas, origin, cursor, radius, sensitivity) else {
                 if matches!(gesture, Gesture::Aiming(..)) {
-                    self.suspend_aims(Some(origin), out);
+                    self.retire_aims(AimEnd::Suspend((!self.linear_aim).then_some(origin)), out);
                     return;
                 }
                 if !self.linear_aim {
@@ -534,13 +552,13 @@ impl MultiMapper {
         }
         self.player = player;
         if self.cursor.is_some() && next.is_none() && !self.mouse_reserved {
-            self.suspend_aims(None, out);
+            self.retire_aims(AimEnd::Suspend(None), out);
         }
         self.cursor = next;
         // Like Tab, retire the held bindings, including pending tap/aim
         // timers. Returning from the edge must not confirm or re-arm them.
         if moved && point.is_some_and(|p| crate::aim::cancel_edge(target.canvas, p)) {
-            self.cancel_aims(out);
+            self.retire_aims(AimEnd::Cancel, out);
             return;
         }
         self.update_aims(out);
@@ -575,17 +593,23 @@ impl MultiMapper {
                                         self.rejected += 1;
                                     }
                                 }
-                                Gesture::Waiting(_) | Gesture::Tap(..) => {}
-                                Gesture::Moving(_) => unreachable!(),
+                                Gesture::Waiting(_) => {}
+                                Gesture::Moving(_) | Gesture::Pulse(..) | Gesture::Held(..) => {
+                                    unreachable!()
+                                }
                             }
                         }
                     }
                     Action::Quick => {
                         if let Some(i) = self.position(element)
-                            && let Gesture::Tap(touch, None) = self.active[i].1
+                            && let Gesture::Held(touch, earliest) = self.active[i].1
                         {
-                            self.active.remove(i);
-                            self.emit(Contact::Up(touch.slot, touch.point), out);
+                            if now < earliest {
+                                self.active[i].1 = Gesture::Pulse(touch, earliest);
+                            } else {
+                                self.active.remove(i);
+                                self.emit(Contact::Up(touch.slot, touch.point), out);
+                            }
                         }
                     }
                     _ => {
@@ -606,15 +630,19 @@ impl MultiMapper {
         let mut owner = Owner::Native;
         if self.target.is_some() && !modified {
             if key == TAB && self.active.iter().any(|(_, g)| g.aiming()) {
-                self.cancel_aims(out);
+                self.retire_aims(AimEnd::Cancel, out);
                 owner = Owner::Blocked;
             } else if let Some((element, action)) = self.index.get(&key).copied() {
                 owner = Owner::Blocked;
                 let kind = self.elements[element].shape.kind();
-                if !native_touch
-                    && (!self.mouse_reserved || kind == ElementKind::Move)
-                    && self.group_available(element)
-                {
+                if !native_touch {
+                    self.finish_pulse(element, out);
+                }
+                if native_touch {
+                    self.native_conflicts += 1;
+                } else if !self.group_available(element) {
+                    self.group_conflicts += 1;
+                } else {
                     self.held.insert(key, Owner::Mapped(element, action));
                     let admitted = match kind {
                         ElementKind::Move => self.movement(element, out),
@@ -646,10 +674,9 @@ impl MultiMapper {
                     };
                     if admitted {
                         owner = Owner::Mapped(element, action);
+                    } else if self.slot().is_none() {
+                        self.rejected += 1;
                     }
-                }
-                if owner == Owner::Blocked {
-                    self.rejected += 1;
                 }
             }
         }

@@ -28,6 +28,20 @@ pub struct Target {
 pub enum Role {
     Movement,
     Attack,
+    Additional(u8),
+}
+
+impl Role {
+    pub fn pointer_id(self) -> u32 {
+        // The native left button uses u32::MAX. DroidLoom maps all of these
+        // host identities to compact Android pointer IDs on the same display.
+        let index = match self {
+            Self::Movement => 0,
+            Self::Attack => 1,
+            Self::Additional(index) => u32::from(index) + 2,
+        };
+        u32::MAX - 1 - index
+    }
 }
 
 #[derive(Clone, Copy, Debug, PartialEq)]

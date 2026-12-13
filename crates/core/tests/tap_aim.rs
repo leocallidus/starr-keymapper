@@ -2,7 +2,7 @@ use starr_core::{
     geometry::{FULL, Reference},
     mapper::{Contact, Edge, Output, Role, Route, Target},
     multi::MultiMapper,
-    profile::{Action, Binding, Kind, LEFT, Physical, Profile},
+    profile::{Action, Binding, Kind, Physical, Profile},
     profiles::{DEFAULT_HOLD_MS, Element, ElementKind, Store},
 };
 
@@ -76,8 +76,11 @@ fn short_press_taps_at_center_once_even_when_cursor_is_far_from_neutral() {
     assert!(edge(&mut mapper, GADGET, Edge::Press, HOLD, &mut out));
     assert!(edge(&mut mapper, GADGET, Edge::Release, HOLD + 1, &mut out));
     mapper.tick(HOLD - 1 + TAP, &mut out);
-    assert_eq!(out.len(), 2);
+    assert_eq!(out.len(), 3);
     assert_eq!(out[1].contact, Contact::Up(Role::Movement, point));
+    assert_eq!(out[2].contact, Contact::Down(Role::Movement, point));
+    mapper.tick(HOLD + 1 + TAP, &mut out);
+    assert_eq!(out[3].contact, Contact::Up(Role::Movement, point));
 }
 
 #[test]
@@ -130,35 +133,32 @@ fn long_neutral_tab_and_route_loss_do_not_emit_a_tap() {
 }
 
 #[test]
-fn normal_mouse_click_keeps_movement_and_cancels_aim_when_over_capacity() {
-    let (mut mapper, target) = mapper();
-    let mut out = Vec::new();
-    mapper.set_target(Some(target), &mut out);
-    mapper.cursor(Some([920.0, 330.0]), &mut out);
-    assert!(edge(&mut mapper, Physical(17), Edge::Press, 1, &mut out));
-    out.clear();
-    assert!(!edge(&mut mapper, LEFT, Edge::Press, 2, &mut out));
-    mapper.begin_mouse(&mut out);
-    assert_eq!(mapper.contacts(), 1);
-    assert!(out.is_empty());
-    assert!(edge(&mut mapper, GADGET, Edge::Press, 3, &mut out));
-    assert!(!edge(&mut mapper, LEFT, Edge::Release, 4, &mut out));
-    mapper.end_mouse();
-    assert!(edge(&mut mapper, GADGET, Edge::Release, 5, &mut out));
-    assert!(out.is_empty());
-    assert!(edge(&mut mapper, GADGET, Edge::Press, 6, &mut out));
-    mapper.tick(HOLD + 6, &mut out);
-    assert_eq!(mapper.contacts(), 2);
-    out.clear();
-    assert!(!edge(&mut mapper, LEFT, Edge::Press, HOLD + 7, &mut out));
-    mapper.begin_mouse(&mut out);
-    assert_eq!(out[0].contact, Contact::Cancel);
-    assert_eq!(mapper.contacts(), 1);
-    assert!(edge(&mut mapper, GADGET, Edge::Release, HOLD + 8, &mut out));
-    assert_eq!(out.len(), 3); // CANCEL, then restored movement DOWN and MOVE.
-    mapper.set_target(None, &mut out);
-    assert_eq!(out.last().unwrap().contact, Contact::Cancel);
-    assert!(!edge(&mut mapper, LEFT, Edge::Release, HOLD + 9, &mut out));
+fn native_mouse_and_mapped_controls_can_be_held_in_either_order() {
+    for mouse_first in [true, false] {
+        let (mut mapper, target) = mapper();
+        let mut out = Vec::new();
+        mapper.set_target(Some(target), &mut out);
+        mapper.cursor(Some([920.0, 330.0]), &mut out);
+        if mouse_first {
+            assert!(mapper.begin_mouse());
+        }
+        for key in [Physical(31), Physical(32), Physical(57), GADGET] {
+            assert!(edge(&mut mapper, key, Edge::Press, 0, &mut out));
+        }
+        mapper.tick(HOLD, &mut out);
+        if !mouse_first {
+            assert!(mapper.begin_mouse());
+        }
+        assert_eq!(mapper.contacts(), 3);
+        assert!(mapper.mouse_active());
+        assert_eq!(mapper.rejected(), 0);
+        assert!(!out.iter().any(|e| e.contact == Contact::Cancel));
+        mapper.end_mouse();
+        for key in [GADGET, Physical(32), Physical(57), Physical(31)] {
+            assert!(edge(&mut mapper, key, Edge::Release, HOLD + 1, &mut out));
+        }
+        assert!(!mapper.has_contacts());
+    }
 }
 
 #[test]
@@ -166,7 +166,7 @@ fn a_movement_can_start_with_the_mouse_already_down() {
     let (mut mapper, target) = mapper();
     let mut out = Vec::new();
     mapper.set_target(Some(target), &mut out);
-    mapper.begin_mouse(&mut out);
+    assert!(mapper.begin_mouse());
     assert!(edge(&mut mapper, Physical(17), Edge::Press, 0, &mut out));
     assert_eq!(mapper.contacts(), 1);
     assert!(matches!(out[0].contact, Contact::Down(..)));

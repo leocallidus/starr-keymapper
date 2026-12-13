@@ -18,7 +18,7 @@ use starr_core::{
     control::{self, Command, Failure, Reply, TRANSFER_CHUNK, TransferKind},
     fps::{Font as FpsFont, Settings as FpsSettings},
     geometry::{Canvas, Point, rescale_point},
-    mapper::{Contact, Edge, Output, Role, Route, Target},
+    mapper::{Contact, Edge, Output, Route, Target},
     multi::MultiMapper,
     profile::{Binding, F8, Kind, LEFT, Physical, Profile},
     profiles::{self, Clipboard, Store},
@@ -1006,9 +1006,7 @@ impl App {
             && target.route.object == contact.object.0
             && !self.starr_native_touch()
         {
-            self.starr.mapper.begin_mouse(&mut self.starr.out);
-            self.starr_emit();
-            if self.starr.mapper.target() != Some(target) {
+            if !self.starr.mapper.begin_mouse() {
                 return Ok(false);
             }
             self.starr.mouse_route = Some(target.route);
@@ -1082,11 +1080,28 @@ impl App {
             let result = match event.contact {
                 Contact::Cancel => {
                     self.starr.counters.resets += 1;
-                    if self.starr.mouse_route == Some(event.route) {
+                    let cancelled = self.direct_input.starr_cancel(route, timestamp);
+                    if self.starr.mouse_route != Some(event.route) {
+                        cancelled
+                    } else if self.starr.mapper.mouse_active()
+                        && let Some(mouse) = self.pointer_contact
+                        && let Some(window) = current.filter(|w| w.route == event.route)
+                    {
+                        // Cancelling an aim also cancelled the still-held native click.
+                        // Rejoin the same route only, never on pause or focus loss.
+                        cancelled.and_then(|()| {
+                            self.direct_input.starr_send_scaled(
+                                route,
+                                (window.scale, 120),
+                                timestamp,
+                                mouse.event(TouchAction::Down),
+                            )
+                        })
+                    } else {
                         self.pointer_contact = None;
                         self.starr_forget_mouse();
+                        cancelled
                     }
-                    self.direct_input.starr_cancel(route, timestamp)
                 }
                 contact => {
                     let (action, role, point) = match contact {
@@ -1095,10 +1110,7 @@ impl App {
                         Contact::Up(role, point) => (TouchAction::Up, role, point),
                         Contact::Cancel => unreachable!(),
                     };
-                    let pointer_id = match role {
-                        Role::Movement => u32::MAX - 1,
-                        Role::Attack => u32::MAX - 2,
-                    };
+                    let pointer_id = role.pointer_id();
                     self.direct_input.starr_send(
                         route,
                         timestamp,
@@ -2309,6 +2321,8 @@ impl App {
             "edit_id": editing.map(|e| e.id),
             "changed_ms": self.starr.changed, "counters": self.starr.counters,
             "capacity_rejections": self.starr.mapper.rejected(),
+            "group_rejections": self.starr.mapper.group_conflicts(),
+            "native_rejections": self.starr.mapper.native_conflicts(),
             "profiles": self.starr.store.profiles.len(),
             "elements": self.starr.store.active().elements.len(),
             "live_contacts": self.starr.mapper.contacts(),

@@ -40,7 +40,7 @@
 
 ### 1. Проверьте систему
 
-Пример рассчитан на стабильную версию **Starr v0.5.0-1** для **Arch Linux x86_64** с KDE Plasma, Wayland, пользовательским сеансом systemd и GTK 4.18 или новее. Если Android ещё не установлен, [начните с DroidLoom](https://leocallidus.github.io/starr-keymapper/ru/book/start/droidloom.html).
+Пример рассчитан на стабильную версию **Starr v0.5.1-1** для **Arch Linux x86_64** с KDE Plasma, Wayland, пользовательским сеансом systemd и GTK 4.18 или новее. Если Android ещё не установлен, [начните с DroidLoom](https://leocallidus.github.io/starr-keymapper/ru/book/start/droidloom.html).
 
 ```sh
 pacman -Q gtk4 droidloom-runtime droidloom-image
@@ -54,7 +54,7 @@ droidloomctl launch com.android.settings
 
 ### 2. Скачайте, проверьте и установите пакет
 
-Сохраните [пакет Arch](https://github.com/leocallidus/starr-keymapper/releases/download/v0.5.0-1/starr-keymapper-0.5.0-1-x86_64.pkg.tar.zst) и [SHA256SUMS](https://github.com/leocallidus/starr-keymapper/releases/download/v0.5.0-1/SHA256SUMS) из одного выпуска в пустой каталог. Откройте в нём терминал.
+Сохраните [пакет Arch](https://github.com/leocallidus/starr-keymapper/releases/download/v0.5.1-1/starr-keymapper-0.5.1-1-x86_64.pkg.tar.zst) и [SHA256SUMS](https://github.com/leocallidus/starr-keymapper/releases/download/v0.5.1-1/SHA256SUMS) из одного выпуска в пустой каталог. Откройте в нём терминал.
 
 ```sh
 sha256sum --check --ignore-missing SHA256SUMS
@@ -63,7 +63,7 @@ sha256sum --check --ignore-missing SHA256SUMS
 Продолжайте, только если рядом с **именем пакета** стоит `ЦЕЛ` или `OK`. Для другой версии возьмите соответствующий файл и команду на [странице загрузок](https://leocallidus.github.io/starr-keymapper/ru/#download).
 
 ```sh
-sudo pacman -U ./starr-keymapper-0.5.0-1-x86_64.pkg.tar.zst
+sudo pacman -U ./starr-keymapper-0.5.1-1-x86_64.pkg.tar.zst
 ```
 
 > [!IMPORTANT]
@@ -94,14 +94,14 @@ Starr касается точки на экране. Если прокрутит
 
 ## Загрузки и версии
 
-В [Starr v0.5.0-1](https://github.com/leocallidus/starr-keymapper/releases/tag/v0.5.0-1) можно удерживать обычный «Тап» и выбирать лимит и формат счётчика FPS отдельно для каждого приложения. Сохранённые раскладки поддерживают удержание сразу после обновления.
+В [Starr v0.5.1-1](https://github.com/leocallidus/starr-keymapper/releases/tag/v0.5.1-1) исправлены пропуски нажатий при движении. Удерживайте S и D вместе с пробелом и нажмите Q или R. Обновление работает с сохранёнными раскладками.
 
 | Система x86_64 | Пакет | Установка |
 | --- | --- | --- |
-| Arch Linux | [`starr-keymapper-0.5.0-1-x86_64.pkg.tar.zst`](https://github.com/leocallidus/starr-keymapper/releases/download/v0.5.0-1/starr-keymapper-0.5.0-1-x86_64.pkg.tar.zst) | [Установить через pacman](https://leocallidus.github.io/starr-keymapper/ru/book/install/arch.html) |
-| Debian 13 | [`starr-keymapper_0.5.0-1_amd64.deb`](https://github.com/leocallidus/starr-keymapper/releases/download/v0.5.0-1/starr-keymapper_0.5.0-1_amd64.deb) | [Установить через APT](https://leocallidus.github.io/starr-keymapper/ru/book/install/deb.html) |
-| Fedora 44 | [`starr-keymapper-0.5.0-1.x86_64.rpm`](https://github.com/leocallidus/starr-keymapper/releases/download/v0.5.0-1/starr-keymapper-0.5.0-1.x86_64.rpm) | [Установить через DNF](https://leocallidus.github.io/starr-keymapper/ru/book/install/rpm.html) |
-| AppImage | [`Starr-Keymapper-0.5.0-1-x86_64.AppImage`](https://github.com/leocallidus/starr-keymapper/releases/download/v0.5.0-1/Starr-Keymapper-0.5.0-1-x86_64.AppImage) | [Подключить к DroidLoom](https://leocallidus.github.io/starr-keymapper/ru/book/install/appimage.html) |
+| Arch Linux | [`starr-keymapper-0.5.1-1-x86_64.pkg.tar.zst`](https://github.com/leocallidus/starr-keymapper/releases/download/v0.5.1-1/starr-keymapper-0.5.1-1-x86_64.pkg.tar.zst) | [Установить через pacman](https://leocallidus.github.io/starr-keymapper/ru/book/install/arch.html) |
+| Debian 13 | [`starr-keymapper_0.5.1-1_amd64.deb`](https://github.com/leocallidus/starr-keymapper/releases/download/v0.5.1-1/starr-keymapper_0.5.1-1_amd64.deb) | [Установить через APT](https://leocallidus.github.io/starr-keymapper/ru/book/install/deb.html) |
+| Fedora 44 | [`starr-keymapper-0.5.1-1.x86_64.rpm`](https://github.com/leocallidus/starr-keymapper/releases/download/v0.5.1-1/starr-keymapper-0.5.1-1.x86_64.rpm) | [Установить через DNF](https://leocallidus.github.io/starr-keymapper/ru/book/install/rpm.html) |
+| AppImage | [`Starr-Keymapper-0.5.1-1-x86_64.AppImage`](https://github.com/leocallidus/starr-keymapper/releases/download/v0.5.1-1/Starr-Keymapper-0.5.1-1-x86_64.AppImage) | [Подключить к DroidLoom](https://leocallidus.github.io/starr-keymapper/ru/book/install/appimage.html) |
 
 На [странице загрузок](https://leocallidus.github.io/starr-keymapper/ru/#download) собраны проверенные стабильные пакеты, контрольные суммы и исходники. На другой ОС прокрутите страницу ниже уведомления о Linux, чтобы скачать пакет для второго компьютера. Перед подключением [AppImage](https://leocallidus.github.io/starr-keymapper/ru/book/install/appimage.html) сохраните раскладки и удалите системный пакет Starr, если он установлен. Перед удалением AppImage отключите его командой `--disconnect`.
 
@@ -116,7 +116,7 @@ Starr касается точки на экране. Если прокрутит
 | Направлять жест к курсору | [Прицел](https://leocallidus.github.io/starr-keymapper/ru/book/editor/aim.html) | Укажите точку отсчёта, радиус и чувствительность. |
 | Касаться и прицеливаться одной кнопкой | [Тап / прицел](https://leocallidus.github.io/starr-keymapper/ru/book/editor/tap-aim.html) | Начните со 120 мс. Если короткое нажатие срабатывает как удержание, повысьте порог. Диапазон от 60 до 450 мс. |
 
-После вставки элемента проверьте его привязку. Если клавиша занята, копия останется выключенной. Назначьте свободную клавишу и включите элемент. Starr поддерживает два одновременных касания. Если третий жест не срабатывает во время движения и прицеливания, отпустите одну из кнопок. [Привязки, группы и конфликты](https://leocallidus.github.io/starr-keymapper/ru/book/editor/bindings.html)
+После вставки элемента проверьте его привязку. Если клавиша занята, копия останется выключенной. Назначьте свободную клавишу и включите элемент. Starr поддерживает до 16 одновременных касаний, включая обычный щелчок мышью. Клавиши одного игрового стика остаются взаимоисключающими, если вы объединили элементы в группу. [Привязки, группы и конфликты](https://leocallidus.github.io/starr-keymapper/ru/book/editor/bindings.html)
 
 ### Клавиатура и мышь
 
@@ -169,7 +169,7 @@ droidloomctl window-mode windowed --width 2560 --height 1440 --package com.super
 
 При включённом управлении Starr обрабатывает кадры локально без записи. Он ищет кольцо под бойцом, а при перекрытии кольца использует зелёную метку. Если пропали оба ориентира, прицел сохраняет последнюю точку до появления ориентира или окончания жеста. Через 450 мс новые жесты начинаются от сохранённой точки. По умолчанию это `(1280, 752)` для 2K и `(960, 564)` для FullHD. Чтобы изменить её, выберите **«Ручной прицел» → «Указать точку отсчёта»**. [Распознавание бойца и поправка на перспективу](https://leocallidus.github.io/starr-keymapper/ru/book/game/tracking.html) работают только в Brawl Stars.
 
-Если отпустить кнопку в нейтральной зоне, атака отменится. После выхода за верхнюю или боковую границу полотна удерживайте кнопку и верните курсор в область прицеливания за пределами центра. После Tab, щелчка левой кнопкой или смены фокуса начните удержание заново.
+Если отпустить кнопку в нейтральной зоне, атака отменится. После выхода за верхнюю или боковую границу полотна удерживайте кнопку и верните курсор в область прицеливания за пределами центра. После Tab или смены фокуса начните удержание заново.
 
 </details>
 
