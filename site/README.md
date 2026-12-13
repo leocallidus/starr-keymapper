@@ -93,7 +93,7 @@ With dependencies installed, you can build offline without a DroidLoom session. 
 
 Capture a clean window without personal data or notifications. To change a caption, edit the text inside `![…]` in both chapters. Replace PNGs in `media/en` and `media/ru`. Put shared captures in `media/shared` and identify their interface language in captions. Record source versions in `scripts/check.mjs`.
 
-To reproduce the native panel captures install Rust, Arch build dependencies, Noto, ImageMagick and Playwright Chromium. From `site` run `bash scripts/frames.sh /path/to/droidloom` with a clean extracted DroidLoom 0.1.0-64 source tree. The script patches a disposable copy and invokes the native renderer. The player is an illustrated example. Run `node scripts/media.mjs` to refresh just the example, and `bash scripts/thumbnails.sh` for smaller variants.
+To reproduce the native panel captures install Rust, Arch build dependencies, Noto, ImageMagick and Playwright Chromium. From `site` run `bash scripts/frames.sh /path/to/droidloom` with a clean extracted DroidLoom 0.1.0-66 source tree. The script patches a disposable copy and invokes the native renderer. The player is an illustrated example. Run `node scripts/media.mjs` to refresh just the example, and `bash scripts/thumbnails.sh` for smaller variants.
 
 Check both languages and the alignment of the Space callout. Run `node scripts/check.mjs --update`, then `npm run check` and `npm run build:fixture`. Verify the caption and original image in the reader.
 
@@ -107,7 +107,7 @@ Review `.build/home-en.png` and `.build/home-ru.png` before copying them into `s
 
 ## Releasing the app
 
-Code, Releases and Pages share [one public repository](https://github.com/leocallidus/starr-keymapper). [Release v0.4.3-1](https://github.com/leocallidus/starr-keymapper/releases/tag/v0.4.3-1) includes Arch, Debian, Fedora and AppImage builds. The site lists the [release history](https://leocallidus.github.io/starr-keymapper/en/changelog/) and [checksums](https://leocallidus.github.io/starr-keymapper/en/#download).
+Code, Releases and Pages share [one public repository](https://github.com/leocallidus/starr-keymapper). [Release v0.4.4-1](https://github.com/leocallidus/starr-keymapper/releases/tag/v0.4.4-1) includes Arch, Debian, Fedora and AppImage builds. The site lists the [release history](https://leocallidus.github.io/starr-keymapper/en/changelog/) and [checksums](https://leocallidus.github.io/starr-keymapper/en/#download).
 
 1. Match the Cargo version with `pkgver` and `pkgrel` in PKGBUILD. From the project root run `gh workflow run packages.yml --ref main`. Fetch the artifact with `gh run download ID -n linux-x86_64` and run `sha256sum -c SHA256SUMS` in its directory. Record the source commit.
 2. Test each desktop target. Record OS, GTK, Wayland session, DroidLoom pair and file hash. Check installation, a saved tap, F8, focus loss, upgrades, unsupported pairs, rollback and removal. For test builds, prepare a `vX.Y.Z-N-rc.K` tag, the corresponding `packaging/candidates` files and a four-package draft. Dispatch `prerelease.yml` with that tag.

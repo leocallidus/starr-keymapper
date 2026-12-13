@@ -93,7 +93,7 @@ npm run dev
 
 Снимайте чистое окно без личных данных и уведомлений. Для замены подписи исправьте текст внутри `![…]` в двух главах. Обновите PNG в `media/ru` и `media/en`. Снимки без языковой пары помещайте в `media/shared` с указанием языка в подписи. Версию источника укажите в `scripts/check.mjs`.
 
-Для повторной съёмки панелей нужны Rust, зависимости сборки Arch, Noto, ImageMagick, Chromium из Playwright и распакованные чистые исходники DroidLoom 0.1.0-64. Из `site` выполните `bash scripts/frames.sh /path/to/droidloom`. Скрипт применяет патч к временной копии и запускает штатный отрисовщик. Плеер в демонстрации учебный. Для обновления только плеера выполните `node scripts/media.mjs`, для миниатюр — `bash scripts/thumbnails.sh`.
+Для повторной съёмки панелей нужны Rust, зависимости сборки Arch, Noto, ImageMagick, Chromium из Playwright и распакованные чистые исходники DroidLoom 0.1.0-66. Из `site` выполните `bash scripts/frames.sh /path/to/droidloom`. Скрипт применяет патч к временной копии и запускает штатный отрисовщик. Плеер в демонстрации учебный. Для обновления только плеера выполните `node scripts/media.mjs`, для миниатюр — `bash scripts/thumbnails.sh`.
 
 Проверьте положение выноски на кнопке и текст в обеих локалях. Выполните `node scripts/check.mjs --update`, затем `npm run check` и `npm run build:fixture`. Убедитесь, что в книге виден новый кадр и открывается оригинал.
 
@@ -107,7 +107,7 @@ PREVIEW=http://localhost:4321 node scripts/preview.mjs
 
 ## Выпуск приложения
 
-Код, Releases и Pages находятся в [одном репозитории](https://github.com/leocallidus/starr-keymapper). Для [выпуска v0.4.3-1](https://github.com/leocallidus/starr-keymapper/releases/tag/v0.4.3-1) опубликованы пакеты Arch, Debian, Fedora и AppImage. На сайте доступны [история изменений](https://leocallidus.github.io/starr-keymapper/ru/changelog/) и [контрольные суммы](https://leocallidus.github.io/starr-keymapper/ru/#download).
+Код, Releases и Pages находятся в [одном репозитории](https://github.com/leocallidus/starr-keymapper). Для [выпуска v0.4.4-1](https://github.com/leocallidus/starr-keymapper/releases/tag/v0.4.4-1) опубликованы пакеты Arch, Debian, Fedora и AppImage. На сайте доступны [история изменений](https://leocallidus.github.io/starr-keymapper/ru/changelog/) и [контрольные суммы](https://leocallidus.github.io/starr-keymapper/ru/#download).
 
 1. Согласуйте версию Cargo с `pkgver` и `pkgrel` в PKGBUILD. Из корня запустите `gh workflow run packages.yml --ref main`. Получите артефакт `linux-x86_64` командой `gh run download ID -n linux-x86_64` и проверьте `sha256sum -c SHA256SUMS` из каталога артефакта. Зафиксируйте SHA исходного коммита.
 2. Проверьте каждую систему в графическом сеансе. Сохраните сведения об ОС, GTK, Wayland, паре DroidLoom и хеше. Пройдите установку, сохранение тапа, F8, потерю фокуса, обновление, несовместимую пару, откат и удаление. Для ограниченных испытаний подготовьте тег `vX.Y.Z-N-rc.K`, записи в `packaging/candidates` и черновик с четырьмя файлами. Запускайте `prerelease.yml` с этим тегом.

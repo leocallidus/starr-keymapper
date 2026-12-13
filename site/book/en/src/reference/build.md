@@ -11,6 +11,6 @@ makepkg
 pacman -Qp ./starr-keymapper-*.pkg.tar.zst
 ```
 
-The recipe fetches DroidLoom 0.1.0-64 sources, checks SHA-256, calls `integration/prepare.sh` and builds the patched presenter and the settings app with locked Cargo dependencies. Network access is required. If verification fails, stop and compare sources with the tag.
+The recipe fetches the DroidLoom sources pinned in `PKGBUILD`, checks SHA-256, calls `integration/prepare.sh` and builds the patched presenter and the settings app with locked Cargo dependencies. Network access is required. If verification fails, stop and compare sources with the tag.
 
 Compare the version with PKGBUILD. The `starr-probe` feature is for the test rig. Use the regular build for [installation](../install/arch.md). Starr uses GPL-3.0-or-later. See `/usr/share/licenses/starr-keymapper/` for dependency terms after installation.

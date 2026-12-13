@@ -14,12 +14,24 @@ echo "$XDG_SESSION_TYPE"
 
 Найдите в выводе `x86_64` и `wayland`. Для проверки пакетов выберите команду своего дистрибутива. Это нужно и при использовании [AppImage](../install/appimage.md).
 
-| Система | Как узнать версии пакетов | Версии runtime и image в DroidLoom |
+Для Starr 0.4.4-1 нужны **одинаковые версии** `droidloom-runtime` и `droidloom-image` начиная с `0.1.0-63`. У `droidloom-base` и дополнений могут быть другие номера. Если Android ещё не установлен, [начните с DroidLoom](droidloom.md).
+
+| Система | Как узнать версии пакетов | Проверенные версии DroidLoom |
 |---|---|---|
-| [Arch Linux](../install/arch.md) | `pacman -Q gtk4 droidloom-runtime droidloom-image` | 0.1.0-64 или 0.1.0-63 |
-| [Debian 13](../install/deb.md) | `dpkg-query -W libgtk-4-1 droidloom-runtime droidloom-image` | 0.1.0-64 |
-| [Fedora 44](../install/rpm.md) | `rpm -q gtk4 droidloom-runtime droidloom-image` | 0.1.0-64 |
+| [Arch Linux](../install/arch.md) | `pacman -Q gtk4 droidloom-runtime droidloom-image` | 0.1.0-63, 0.1.0-64, 0.1.0-65, 0.1.0-66 |
+| [Debian 13](../install/deb.md) | `dpkg-query -W libgtk-4-1 droidloom-runtime droidloom-image` | 0.1.0-66 |
+| [Fedora 44](../install/rpm.md) | `rpm -q gtk4 droidloom-runtime droidloom-image` | 0.1.0-66 |
 
-Версии обоих компонентов должны совпадать. При запуске Starr проверяет и сами файлы. Если DroidLoom отсутствует, [установите его](droidloom.md). Для другой версии оставьте штатное управление и проверьте [историю выпусков](SITE/changelog/).
+В таблице перечислены проверенные пакеты. На Arch Linux с версией 0.1.0-66 мы также проверили ввод в Android. На Debian и Fedora проверили определение совместимости. Перед настройкой раскладки откройте настройки Android и перейдите в любое подменю мышью.
 
-Ввод в Android проверен на Arch Linux. На Debian и Fedora проверены операции с пакетами и запуск окна настроек в изолированном сеансе Wayland. Перед настройкой управления убедитесь, что настройки Android открываются и реагируют на щелчок мыши.
+## Если DroidLoom обновился
+
+Starr проверяет интерфейсы окон и ввода при запуске службы. Более новые версии с совместимыми интерфейсами работают без пересборки Starr. Чтобы проверить установленную пару, после установки системного пакета выполните
+
+```sh
+/usr/lib/starr-keymapper/check-droidloom
+```
+
+Для [AppImage](../install/appimage.md) запустите скачанный файл с аргументом `--check`. При успехе команда напечатает версию. Если проверка завершится ошибкой, сохранится штатное управление. Сверьте версии обоих пакетов и посмотрите [журнал службы](../help/diagnostics.md).
+
+Если после обновления пропали горячие клавиши и у вас Starr 0.4.3-1 или более ранняя версия, [обновите Starr](../maintenance/update.md). Условия для старых выпусков приведены в [таблице версий](../reference/glossary.md).

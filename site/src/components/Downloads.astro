@@ -108,7 +108,7 @@ function platforms({ compatibility }: Package) {
                         {t("МиБ", "MiB")} · {platforms(p)}
                       </p>
                       <p class="dim">
-                        DroidLoom{" "}
+                        {t("Проверено с DroidLoom", "Verified with DroidLoom")}{" "}
                         {[...new Set(p.compatibility.map((c) => c.runtime))].join(" / ")}
                       </p>
                       <code>{p.fileName}</code>

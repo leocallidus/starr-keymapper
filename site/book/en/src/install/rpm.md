@@ -9,7 +9,7 @@ Set up [DroidLoom](../start/droidloom.md), open Android Settings and check versi
 rpm -q droidloom-runtime droidloom-image gtk4
 ```
 
-The RPM build requires both DroidLoom components at 0.1.0-64, Wayland and GTK 4.18 or later. If a dependency cannot be resolved, check the distribution version and that the DroidLoom repository is available.
+You need [compatible runtime and image versions](../start/compatibility.md), Wayland and GTK 4.18 or later. If a dependency cannot be resolved, check the distribution version and that the DroidLoom repository is available.
 
 {{install-rpm}}
 

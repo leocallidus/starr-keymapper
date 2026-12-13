@@ -13,6 +13,7 @@ for (const lang of ["en", "ru"])
       "profiles-v2.json": "maintenance/config",
       ".AppImage": "install/appimage",
       "0.1.0-64": "start/compatibility",
+      "0.1.0-66": "start/compatibility",
       ...(lang === "ru"
         ? {
             полотно: "editor/canvas",

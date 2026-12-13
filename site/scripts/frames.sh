@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Usage: from site/ pass an unpacked, clean droidloom-0.1.0-64 source directory.
+# Usage: from site/ pass an unpacked, clean droidloom-0.1.0-66 source directory.
 # All patching happens in a disposable copy.
 set -euo pipefail
 source_dir=$(realpath "${1:?Pass the extracted droidloom directory}")
