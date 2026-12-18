@@ -14,15 +14,19 @@ echo "$XDG_SESSION_TYPE"
 
 Найдите в выводе `x86_64` и `wayland`. Для проверки пакетов выберите команду своего дистрибутива. Это нужно и при использовании [AppImage](../install/appimage.md).
 
-Для Starr 0.5.2-1 нужны **одинаковые версии** `droidloom-runtime` и `droidloom-image` начиная с `0.1.0-63`. У `droidloom-base` и дополнений могут быть другие номера. Если Android ещё не установлен, [начните с DroidLoom](droidloom.md).
+**Starr v0.5.5-2 проверен и работает с DroidLoom 0.1.0-67.** На 18 декабря 2026 года это последняя версия [пакетов DroidLoom](https://github.com/denialwm/droidloom/releases/tag/packages).
+
+Для Starr 0.5.5-2 нужны **одинаковые версии** `droidloom-runtime` и `droidloom-image` начиная с `0.1.0-63`. У `droidloom-base` и дополнений могут быть другие номера. Если Android ещё не установлен, [начните с DroidLoom](droidloom.md).
 
 | Система | Как узнать версии пакетов | Проверенные версии DroidLoom |
 |---|---|---|
-| [Arch Linux](../install/arch.md) | `pacman -Q gtk4 droidloom-runtime droidloom-image` | 0.1.0-63, 0.1.0-64, 0.1.0-65, 0.1.0-66 |
-| [Debian 13](../install/deb.md) | `dpkg-query -W libgtk-4-1 droidloom-runtime droidloom-image` | 0.1.0-66 |
-| [Fedora 44](../install/rpm.md) | `rpm -q gtk4 droidloom-runtime droidloom-image` | 0.1.0-66 |
+| [Arch Linux](../install/arch.md) | `pacman -Q gtk4 droidloom-runtime droidloom-image` | 0.1.0-63, 0.1.0-64, 0.1.0-65, 0.1.0-66, 0.1.0-67 |
+| [Debian 13](../install/deb.md) | `dpkg-query -W libgtk-4-1 droidloom-runtime droidloom-image` | 0.1.0-67 |
+| [Fedora 44](../install/rpm.md) | `rpm -q gtk4 droidloom-runtime droidloom-image` | 0.1.0-67 |
 
-В таблице перечислены проверенные пакеты. На Arch Linux с версией 0.1.0-66 мы также проверили ввод в Android. На Debian и Fedora проверили определение совместимости. Перед настройкой раскладки откройте настройки Android и перейдите в любое подменю мышью.
+На Arch Linux, Debian 13 и Fedora 44 с KWin Wayland мы установили и обновили системные пакеты, открыли настройки Starr и проверили совместимость с DroidLoom. На всех трёх системах также запустили AppImage. Перед настройкой раскладки откройте настройки Android и перейдите в любое подменю мышью.
+
+На Debian 13 настройки открылись в штатном сеансе KWin Wayland 6.3.6. При запуске из контейнера Debian 13 с подключением к внешнему KWin 6.8.4 на Arch Linux окно настроек аварийно закрывалось.
 
 ## Если DroidLoom обновился
 

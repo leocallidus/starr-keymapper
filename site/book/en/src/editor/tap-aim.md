@@ -12,7 +12,7 @@ Compare a brief press with a deliberate hold. If normal taps often become holds,
 
 Hold `F` until the aiming guide appears. Press `Tab` or move the pointer to the bottom edge of the Android picture. Release `F`. The gadget button returns to the centre of its stick. Hold `F` again to choose a new direction.
 
-To keep the option of resuming aim, move the pointer back into the ring under your brawler. Release `F` inside the ring to cancel, or keep holding it and move clear of the ring to resume. Releasing while the guide is visible activates the gadget.
+To cancel, move the pointer back into the ring under your brawler. The gadget stays cancelled even if you move the pointer away while holding `F`. Release `F` and hold it again to aim. Releasing while the guide is visible activates the gadget.
 
 ## Adjust the range
 

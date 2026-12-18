@@ -20,4 +20,4 @@ If just one combination fails, temporarily bind the action to another key or mou
 
 ## The gadget button stays displaced after cancelling
 
-[Update Starr](../maintenance/update.md) to 0.5.2-1 or later and restart the service. Check that `F` is bound to [Tap / aim](../editor/tap-aim.md). Press `Tab` before releasing `F` to cancel. If the button turns dark and displays a countdown, wait for the gadget to recharge.
+[Update Starr](../maintenance/update.md) to 0.5.5-2 or later and restart the service. Check that `F` is bound to [Tap / aim](../editor/tap-aim.md). Press `Tab` before releasing `F` to cancel. If the button turns dark and displays a countdown, wait for the gadget to recharge.

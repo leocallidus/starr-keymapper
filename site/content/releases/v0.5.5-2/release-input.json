@@ -1,0 +1,96 @@
+{
+  "packages": [
+    {
+      "format": "arch",
+      "arch": "x86_64",
+      "fileName": "starr-keymapper-0.5.5-2-x86_64.pkg.tar.zst",
+      "sha256": "a9d5d5a11091d16334e2da09b7444f10592344815f0f0d63bb95fdbc19355eca",
+      "compatibility": [
+        {
+          "distribution": "Arch Linux",
+          "session": "KWin Wayland",
+          "runtime": "0.1.0-67",
+          "image": "0.1.0-67"
+        },
+        {
+          "distribution": "Arch Linux",
+          "session": "KWin Wayland",
+          "runtime": "0.1.0-66",
+          "image": "0.1.0-66"
+        },
+        {
+          "distribution": "Arch Linux",
+          "session": "KWin Wayland",
+          "runtime": "0.1.0-65",
+          "image": "0.1.0-65"
+        },
+        {
+          "distribution": "Arch Linux",
+          "session": "KWin Wayland",
+          "runtime": "0.1.0-64",
+          "image": "0.1.0-64"
+        },
+        {
+          "distribution": "Arch Linux",
+          "session": "KWin Wayland",
+          "runtime": "0.1.0-63",
+          "image": "0.1.0-63"
+        }
+      ]
+    },
+    {
+      "format": "deb",
+      "arch": "x86_64",
+      "fileName": "starr-keymapper_0.5.5-2_amd64.deb",
+      "sha256": "2355a1d38ddee35b572cc86a7e810b2b4fe63524918f5d0c0ce92a2af578cddb",
+      "compatibility": [
+        {
+          "distribution": "Debian 13",
+          "session": "KWin Wayland",
+          "runtime": "0.1.0-67",
+          "image": "0.1.0-67"
+        }
+      ]
+    },
+    {
+      "format": "rpm",
+      "arch": "x86_64",
+      "fileName": "starr-keymapper-0.5.5-2.x86_64.rpm",
+      "sha256": "68163ba2f2b88c4ead958f11701a0bb76b84e5dd828bb7fce7bccdb4617fdee7",
+      "compatibility": [
+        {
+          "distribution": "Fedora 44",
+          "session": "KWin Wayland",
+          "runtime": "0.1.0-67",
+          "image": "0.1.0-67"
+        }
+      ]
+    },
+    {
+      "format": "appimage",
+      "arch": "x86_64",
+      "fileName": "Starr-Keymapper-0.5.5-2-x86_64.AppImage",
+      "sha256": "470df538c413f4fccd191f0ea17183ced0171bd2c5012c5db7b47665c8ead106",
+      "compatibility": [
+        {
+          "distribution": "Arch Linux",
+          "session": "KWin Wayland",
+          "runtime": "0.1.0-67",
+          "image": "0.1.0-67"
+        },
+        {
+          "distribution": "Debian 13",
+          "session": "KWin Wayland",
+          "runtime": "0.1.0-67",
+          "image": "0.1.0-67"
+        },
+        {
+          "distribution": "Fedora 44",
+          "session": "KWin Wayland",
+          "runtime": "0.1.0-67",
+          "image": "0.1.0-67"
+        }
+      ]
+    }
+  ]
+}

@@ -14,6 +14,7 @@ for (const lang of ["en", "ru"])
       ".AppImage": "install/appimage",
       "0.1.0-64": "start/compatibility",
       "0.1.0-66": "start/compatibility",
+      "0.1.0-67": "start/compatibility",
       ...(lang === "ru"
         ? {
             полотно: "editor/canvas",
