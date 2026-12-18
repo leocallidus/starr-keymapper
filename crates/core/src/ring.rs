@@ -31,6 +31,20 @@ fn ring_color(pixel: u32) -> bool {
         && (i16::from(b) * 4 - i16::from(g)).abs() <= 26
 }
 
+// Overlapping bushes and darker ground can dim the translucent ring beyond
+// the calibrated training-ground range. Keep the same saturated-green hue
+// but allow the whole blend to move in brightness.
+fn ring_color_soft(pixel: u32) -> bool {
+    let [r, g, b, _] = pixel.to_le_bytes();
+    let (r, g, b) = (i16::from(r), i16::from(g), i16::from(b));
+    g >= 110
+        && r * 100 <= g * 45
+        && b * 100 <= g * 34
+        && (g - r) * 100 >= g * 50
+        && b * 100 >= g * 6
+        && (g - b) * 100 >= g * 62
+}
+
 fn marker_color(pixel: u32) -> bool {
     let [r, g, b, _] = pixel.to_le_bytes();
     r <= 7 && g >= 248 && b.abs_diff(51) <= 7
@@ -42,8 +56,40 @@ fn scan_ring(
     read: &mut ReadRow<'_>,
     scratch: &mut Vec<u32>,
 ) -> Option<Point> {
+    scan_ring_mode(canvas, previous, read, scratch).map(|(point, _)| point)
+}
+
+fn scan_ring_mode(
+    canvas: Canvas,
+    previous: Option<Point>,
+    read: &mut ReadRow<'_>,
+    scratch: &mut Vec<u32>,
+) -> Option<(Point, bool)> {
+    scan_ring_with(canvas, previous, read, scratch, ring_color)
+        .map(|point| (point, false))
+        .or_else(|| {
+            scan_ring_with(canvas, previous, read, scratch, ring_color_soft)
+                .map(|point| (point, true))
+        })
+}
+
+fn scan_ring_with(
+    canvas: Canvas,
+    previous: Option<Point>,
+    read: &mut ReadRow<'_>,
+    scratch: &mut Vec<u32>,
+    color: fn(u32) -> bool,
+) -> Option<Point> {
     let [cx, cy] = canvas.position(DEFAULT_ORIGIN);
     let scale = canvas.short() / 1440.0;
+    let prior = previous.map(|[px, py]| {
+        let sx = (px - cx) / scale;
+        let sy = (py - cy) / scale;
+        let ys = sy * STRETCH;
+        let y = ys / (1. + PERSPECTIVE * ys / (1440. * STRETCH));
+        let x = sx * (1. - PERSPECTIVE * y / (1440. * STRETCH));
+        [x, y]
+    });
     let (left, top, right, bottom, step) = if let Some([px, py]) = previous {
         (
             px - 128. * scale,
@@ -92,7 +138,7 @@ fn scan_ring(
                     marker_count += 1;
                     marker_sum += i;
                 }
-                if ring_color(pixel) {
+                if color(pixel) {
                     start.get_or_insert(i);
                 } else if let Some(first) = start.take() {
                     let width = (i - first) as f64 / scale;
@@ -121,7 +167,7 @@ fn scan_ring(
     if samples.len() > 80 {
         return None;
     }
-    let [x, y] = fit(&samples)?;
+    let [x, y] = fit(&samples, prior)?;
     let depth = 1. / (1. - PERSPECTIVE * y / (1440. * STRETCH));
     let point = [cx + scale * x * depth, cy + scale * y * depth / STRETCH];
     canvas.normalize(point)?;
@@ -140,11 +186,12 @@ pub fn locate(
 // A chord provides two candidates for the centre of a ring of known radius.
 // Vote using all the other scan lines, then refine the winner by least squares.
 // No match on a single line, solid green patch or the green health bar alone.
-fn fit(points: &[Point]) -> Option<Point> {
+fn fit(points: &[Point], prior: Option<Point>) -> Option<Point> {
     if points.len() < 5 {
         return None;
     }
     let mut best = 0;
+    let mut best_score = f64::NEG_INFINITY;
     let mut centre = [0., 0.];
     for (i, &[x, y]) in points.iter().enumerate() {
         for &[x2, y2] in &points[..i] {
@@ -164,8 +211,14 @@ fn fit(points: &[Point]) -> Option<Point> {
                         ((RADIUS - 5.).powi(2)..=(RADIUS + 5.).powi(2)).contains(&r2)
                     })
                     .count();
-                if votes > best {
+                // A bush or another effect can contain a second circle in
+                // the local window. Between similarly supported fits prefer
+                // the one that continues the tracked player.
+                let score =
+                    votes as f64 - prior.map_or(0., |[px, py]| 0.05 * (a - px).hypot(b - py));
+                if votes >= 5 && score > best_score {
                     best = votes;
+                    best_score = score;
                     centre = [a, b];
                 }
             }
@@ -202,6 +255,8 @@ fn fit(points: &[Point]) -> Option<Point> {
 struct Marker {
     middle: Point,
     size: Point,
+    left: f64,
+    right: f64,
 }
 
 // During a hit effect the foot ring may vanish while the bright green
@@ -243,6 +298,8 @@ fn marker(
     Some(Marker {
         middle: [(x0 + x1 + 1) as f64 / 2., (y0 + y1 + 1) as f64 / 2.],
         size,
+        left: x0 as f64,
+        right: (x1 + 1) as f64,
     })
 }
 
@@ -269,15 +326,38 @@ impl Offset {
             size: mark.size,
         })
     }
-    fn project(self, canvas: Canvas, mark: Marker) -> Option<Point> {
-        if (self.size[0] - mark.size[0]).abs() > 6. || (self.size[1] - mark.size[1]).abs() > 5. {
+    fn project(self, canvas: Canvas, mark: Marker, previous: Point) -> Option<Point> {
+        if (self.size[1] - mark.size[1]).abs() > 6. || mark.size[0] > self.size[0] + 6. {
             return None;
         }
         let cy = canvas.position(DEFAULT_ORIGIN)[1];
         let y = cy
             + (mark.middle[1] - cy + self.delta[1])
                 / (1. - self.delta[1] * PERSPECTIVE / canvas.short());
-        let p = [mark.middle[0] + self.delta[0], y];
+        let x = if (self.size[0] - mark.size[0]).abs() <= 6. {
+            mark.middle[0] + self.delta[0]
+        } else if mark.size[0] >= self.size[0] * 0.4 {
+            // Part of the name can be covered by the bush or an effect.
+            // One intact edge still determines the original centre; choose
+            // the reconstruction closest to the previous tracked point.
+            let half = self.size[0] / 2.;
+            let candidates = [
+                mark.middle[0] + self.delta[0],
+                mark.left + half + self.delta[0],
+                mark.right - half + self.delta[0],
+            ];
+            *candidates
+                .iter()
+                .min_by(|a, b| {
+                    (*a - previous[0])
+                        .abs()
+                        .total_cmp(&(*b - previous[0]).abs())
+                })
+                .unwrap()
+        } else {
+            return None;
+        };
+        let p = [x, y];
         canvas.normalize(p)?;
         Some(p)
     }
@@ -300,6 +380,19 @@ pub struct Track {
 }
 
 impl Track {
+    fn marker_point(
+        &mut self,
+        canvas: Canvas,
+        previous: Point,
+        read: &mut ReadRow<'_>,
+    ) -> Option<Point> {
+        let offset = self.marker?;
+        let k = canvas.short() / 1440.;
+        marker(canvas, previous, read, &mut self.scratch)
+            .and_then(|mark| offset.project(canvas, mark, previous))
+            .filter(|&next| distance(previous, next) <= 36. * k)
+    }
+
     pub fn position(&self, now: Instant) -> Option<Point> {
         self.last
             .filter(|(_, t)| now.duration_since(*t) < Duration::from_millis(450))
@@ -320,20 +413,31 @@ impl Track {
         }
         let center = canvas.position(DEFAULT_ORIGIN);
         let k = canvas.short() / 1440.;
-        let mut found = scan_ring(
+        let detected = scan_ring_mode(
             canvas,
             Some(last.unwrap_or(center)),
             &mut read,
             &mut self.scratch,
         );
+        let (mut found, soft) = detected.map_or((None, false), |(point, soft)| (Some(point), soft));
         let mut from_marker = false;
         if found.is_none()
-            && let (Some(p), Some(offset)) = (last, self.marker)
+            && let Some(previous) = last
+            && self.marker.is_some()
         {
-            found = marker(canvas, p, &mut read, &mut self.scratch)
-                .and_then(|mark| offset.project(canvas, mark))
-                .filter(|&next| distance(p, next) <= 36. * k);
+            found = self.marker_point(canvas, previous, &mut read);
             from_marker = found.is_some();
+        }
+        if let (Some(candidate), Some(old), false) = (found, last, from_marker)
+            && (soft || distance(old, candidate) > 8. * k)
+            && let Some(predicted) = self.marker_point(canvas, old, &mut read)
+            && distance(candidate, predicted) > if soft { 6. * k } else { 14. * k }
+        {
+            // The foot ring can briefly match a bush shape. A still visible
+            // name marker is independent evidence that the player did not
+            // teleport; keep following it instead of jerking the aim.
+            found = Some(predicted);
+            from_marker = true;
         }
         if found.is_none()
             && let Some(candidate) = self.pending

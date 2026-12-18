@@ -1120,13 +1120,12 @@ index 7c3f913..f032f16 100644
                  self.window_policy.resolve_initial(
                      &package,
                      requested_width,
-@@ -3421,6 +3459,9 @@ impl App {
+@@ -3421,6 +3459,8 @@ impl App {
                  let refresh =
                      presentation_refresh_period(refresh, self.tasks[&object].refresh_millihz)?;
                  let timestamp = presentation_timestamp_nanos(time.tv_sec, time.tv_nsec)?;
-+                if observed.starr_content {
-+                    self.starr_presented(object, timestamp);
-+                }
++                let _ = observed.starr_content;
++                self.starr_presented(object, timestamp);
                  if observed.scene != 0 {
                      self.endpoint
                          .as_mut()

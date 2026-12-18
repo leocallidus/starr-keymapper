@@ -1,6 +1,6 @@
 [package]
 name = "starr-keymapper"
-version = "0.5.2"
+version = "0.5.3"
 default-run = "starr-keymapper"
 edition = "2024"
 license = "GPL-3.0-or-later"

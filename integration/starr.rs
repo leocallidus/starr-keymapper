@@ -259,6 +259,14 @@ struct Counters {
     move_coalesced: u64,
 }
 
+struct GadgetReset {
+    route: Route,
+    pending: Vec<Output>,
+    earliest: Instant,
+    deadline: Instant,
+    frame: u64,
+}
+
 pub(super) struct Starr {
     service: Option<control::Service>,
     droidloom_version: String,
@@ -277,7 +285,9 @@ pub(super) struct Starr {
     mapper: MultiMapper,
     tracker: super::layers::starr_ring::Tracker,
     out: Vec<Output>,
-    gadget_reset: Option<(Instant, Vec<Output>)>,
+    presented: u64,
+    presented_at: u64,
+    gadget_reset: Option<GadgetReset>,
     modifier: bool,
     ctrl: bool,
     shift: bool,
@@ -415,6 +425,8 @@ impl Starr {
             tracker: Default::default(),
             mapper,
             out: Vec::with_capacity(4),
+            presented: 0,
+            presented_at: 0,
             gadget_reset: None,
             modifier: false,
             ctrl: false,
@@ -477,7 +489,15 @@ impl Starr {
                     .as_ref()
                     .and_then(|overlay| overlay.deadline(now)),
             )
-            .chain(self.gadget_reset.as_ref().map(|(due, _)| *due))
+            .chain(self.gadget_reset.as_ref().map(|reset| {
+                if now < reset.earliest {
+                    reset.earliest
+                } else if self.presented >= reset.frame.saturating_add(2) {
+                    now
+                } else {
+                    reset.deadline
+                }
+            }))
             .chain(self.fps_next)
             .chain(
                 self.controls_overlay
@@ -800,6 +820,16 @@ impl App {
     }
 
     pub fn starr_presented(&mut self, object: TaskObjectId, timestamp_ns: u64) {
+        if timestamp_ns != 0
+            && timestamp_ns != self.starr.presented_at
+            && self
+                .tasks
+                .get(&object)
+                .is_some_and(|task| task.package == self.starr.target)
+        {
+            self.starr.presented_at = timestamp_ns;
+            self.starr.presented = self.starr.presented.wrapping_add(1);
+        }
         if let Some(task) = self.tasks.get_mut(&object)
             && !task.suspended
             && self.starr.tracks_fps(&task.package)
@@ -1047,31 +1077,38 @@ impl App {
     }
 
     fn starr_flush_gadget(&mut self) {
-        if let Some((_, mut pending)) = self.starr.gadget_reset.take() {
-            if self.starr.mapper.target().map(|t| t.route) != Some(pending[0].route) {
+        if let Some(mut reset) = self.starr.gadget_reset.take() {
+            if self.starr.mapper.target().map(|t| t.route) != Some(reset.route) {
                 // A route change or pause needs only CANCEL on the old route.
-                pending.truncate(1);
+                reset.pending.truncate(1);
             }
-            self.starr_send_contacts(&pending);
+            self.starr_send_contacts(&reset.pending);
         }
     }
 
     fn starr_emit(&mut self) {
-        if let Some((due, pending)) = &mut self.starr.gadget_reset {
+        if let Some(reset) = &mut self.starr.gadget_reset {
             // Simultaneous key releases (e.g. S+D+F+Tab) must not flush
             // CANCEL in the same frame as the return. Preserve event order
             // so that the delayed CANCEL cannot retire a subsequent press.
-            let same_route = self.starr.mapper.target().map(|t| t.route) == Some(pending[0].route);
+            let same_route = self.starr.mapper.target().map(|t| t.route) == Some(reset.route);
             if !same_route {
-                pending.truncate(1);
+                reset.pending.truncate(1);
             }
-            if Instant::now() < *due && (same_route || self.starr.out.is_empty()) {
-                pending.append(&mut self.starr.out);
+            let now = Instant::now();
+            // A fixed millisecond delay can still put the return and CANCEL
+            // into one low-frame-rate game frame, leaving the gadget stuck
+            // at the centre. Prefer two presented game frames, with a hard
+            // timeout in case presentation feedback is unavailable.
+            let frames = self.starr.presented >= reset.frame.saturating_add(2);
+            let ready = now >= reset.earliest && (frames || now >= reset.deadline);
+            if !ready && (same_route || self.starr.out.is_empty()) {
+                reset.pending.append(&mut self.starr.out);
                 return;
             }
             self.starr_flush_gadget();
-            if let Some((_, pending)) = &mut self.starr.gadget_reset {
-                pending.append(&mut self.starr.out);
+            if let Some(reset) = &mut self.starr.gadget_reset {
+                reset.pending.append(&mut self.starr.out);
                 return;
             }
         }
@@ -1092,10 +1129,14 @@ impl App {
                 && index > 0
                 && matches!(out[index - 1].contact, Contact::Recenter(..))
             {
-                self.starr.gadget_reset = Some((
-                    Instant::now() + Duration::from_millis(35),
-                    out[index..].to_vec(),
-                ));
+                let now = Instant::now();
+                self.starr.gadget_reset = Some(GadgetReset {
+                    route: event.route,
+                    pending: out[index..].to_vec(),
+                    earliest: now + Duration::from_millis(35),
+                    deadline: now + Duration::from_millis(180),
+                    frame: self.starr.presented,
+                });
                 break;
             }
             let route = input::Route {
@@ -1109,7 +1150,7 @@ impl App {
                 self.starr_fault();
                 break;
             }
-            if event.contact != Contact::Cancel
+            if !matches!(event.contact, Contact::Cancel | Contact::Recenter(..))
                 && (current.map(|w| w.route) != Some(event.route)
                     || self.focused != Some(TaskObjectId(event.route.object))
                     || self
@@ -1205,6 +1246,7 @@ impl App {
 
     fn starr_pause(&mut self, reason: starr_core::i18n::Text) {
         self.starr.motion = Motion::default();
+        self.starr.mapper.recenter_tap_aims(&mut self.starr.out);
         self.starr.mapper.set_target(None, &mut self.starr.out);
         self.starr_emit();
         self.starr.selected = None;
@@ -1214,6 +1256,7 @@ impl App {
     pub fn starr_suspend(&mut self) {
         self.starr.cancel_editor_interaction();
         self.starr.motion = Motion::default();
+        self.starr.mapper.recenter_tap_aims(&mut self.starr.out);
         self.starr.mapper.set_target(None, &mut self.starr.out);
         self.starr_emit();
     }
@@ -1514,7 +1557,6 @@ impl App {
                     .selected
                     .is_some_and(|route| same_task(route, window.route))
                 {
-                    self.starr.mapper.recenter_tap_aims(&mut self.starr.out);
                     self.starr_pause(msg::PAUSED);
                 } else {
                     self.starr_pause(msg::PAUSED);

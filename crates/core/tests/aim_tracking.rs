@@ -199,3 +199,105 @@ fn new_cursor_and_player_produce_one_projection_even_at_the_old_origin() {
     mapper.button(Physical(273), Edge::Press, 2, false, false, &mut out);
     assert!(matches!(out.last().unwrap().contact,Contact::Move(_,p) if p[0] < 2390.));
 }
+
+fn custom_frame(
+    track: &mut Track,
+    canvas: Canvas,
+    at: Instant,
+    center: Point,
+    ring: Option<[u8; 4]>,
+    marker: Option<(f64, f64)>,
+    false_ring: Option<Point>,
+) -> bool {
+    let scale = canvas.short() / 1440.;
+    track.observe(canvas, at, |row, left, out| {
+        for (i, pixel) in out.iter_mut().enumerate() {
+            let px = left as f64 + i as f64 + 0.5;
+            let py = row as f64 + 0.5;
+            let dx = (px - center[0]) / scale;
+            let dy = (py - center[1]) / scale;
+            let edge = (dx.hypot(dy * 1.24) - 81.).abs() < 4.5;
+            let marker_hit = marker.is_some_and(|(from, to)| {
+                let dx = (px - center[0]) / scale;
+                dx >= from && dx <= to && (dy + 241.).abs() < 12.
+            });
+            let false_hit = false_ring.is_some_and(|other| {
+                let x = (px - other[0]) / scale;
+                let y = (py - other[1]) / scale;
+                (x.hypot(y * 1.24) - 81.).abs() < 4.5
+            });
+            let p = if marker_hit {
+                [0, 255, 51, 255]
+            } else if dx.abs() < 72. && (dy + 187.).abs() < 9. {
+                NORMAL
+            } else if !(dx < 0. && dy.abs() < 22.) && edge {
+                ring.unwrap_or_default()
+            } else if false_hit {
+                NORMAL
+            } else {
+                [0; 4]
+            };
+            *pixel = u32::from_le_bytes(p);
+        }
+    })
+}
+
+#[test]
+fn deep_bush_ring_color_and_partly_hidden_name_keep_tracking() {
+    let mut track = Track::default();
+    let t = Instant::now();
+    let p = [962., 752.];
+    // Calibrate the marker offset and size while the ring and full name are visible.
+    assert!(frame(&mut track, QHD, t, p, Some([38, 158, 44, 255]), true));
+    near(&track, t, p, 2.);
+    // Deeper grass darkens the translucent ring below the legacy range, and
+    // the right side of the name is covered. Tracking must not fall back to
+    // the layout origin or jump to another direction.
+    let mut x = p[0];
+    for i in 1..=12 {
+        let at = t + Duration::from_millis(50 + i * 8);
+        x += 2.;
+        assert!(custom_frame(
+            &mut track,
+            QHD,
+            at,
+            [x, p[1]],
+            None,
+            Some((-45., 0.)),
+            None
+        ));
+        near(&track, at, [x, p[1]], 3.);
+    }
+    // The darker bush ring itself is accepted when it becomes visible.
+    assert!(custom_frame(
+        &mut track,
+        QHD,
+        t + Duration::from_millis(220),
+        [x, p[1]],
+        Some([38, 158, 44, 255]),
+        Some((-45., 0.)),
+        None
+    ));
+    near(&track, t + Duration::from_millis(220), [x, p[1]], 2.);
+}
+
+#[test]
+fn persistent_false_bush_circle_cannot_drag_aim_away_from_the_marker() {
+    let mut track = Track::default();
+    let t = Instant::now();
+    let p = [975., 752.];
+    assert!(frame(&mut track, QHD, t, p, Some(NORMAL), true));
+    for i in 1..=8 {
+        let at = t + Duration::from_millis(i * 16);
+        assert!(custom_frame(
+            &mut track,
+            QHD,
+            at,
+            p,
+            None,
+            Some((-45., 45.)),
+            Some([p[0] + 60., p[1]])
+        ));
+        near(&track, at, p, 2.);
+    }
+}
