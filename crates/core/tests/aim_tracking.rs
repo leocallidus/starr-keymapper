@@ -151,6 +151,21 @@ fn a_real_relocation_is_confirmed_by_the_next_distinct_frame() {
     near(&track, at, [1728., 752.], 2.);
 }
 
+fn target() -> Target {
+    Target {
+        canvas: QHD,
+        route: Route {
+            session: 1,
+            object: 1,
+            task: 1,
+            display: 1,
+            incarnation: 1,
+            geometry: 1,
+            transport: 1,
+        },
+    }
+}
+
 #[test]
 fn new_cursor_and_player_produce_one_projection_even_at_the_old_origin() {
     let mut mapper = MultiMapper::default();
@@ -160,21 +175,7 @@ fn new_cursor_and_player_produce_one_projection_even_at_the_old_origin() {
         crop: FULL,
     }));
     mapper.install(&layout, &mut out);
-    mapper.set_target(
-        Some(Target {
-            canvas: QHD,
-            route: Route {
-                session: 1,
-                object: 1,
-                task: 1,
-                display: 1,
-                incarnation: 1,
-                geometry: 1,
-                transport: 1,
-            },
-        }),
-        &mut out,
-    );
+    mapper.set_target(Some(target()), &mut out);
     let old = [975., 752.];
     let new = [882., 752.];
     mapper.sample(Some([1280., 410.]), Some(old), &mut out);
@@ -298,6 +299,223 @@ fn persistent_false_bush_circle_cannot_drag_aim_away_from_the_marker() {
             Some((-45., 45.)),
             Some([p[0] + 60., p[1]])
         ));
+        near(&track, at, p, 2.);
+    }
+}
+
+#[test]
+fn name_and_health_bar_above_an_off_center_player_are_not_a_ring() {
+    // At the bottom of the map these two strips pass through the initial
+    // search window. Short green strokes can vote for the same circle.
+    for visible in [false, true] {
+        let t = Instant::now();
+        let mut track = Track::default();
+        for i in 0..5 {
+            let at = t + Duration::from_millis(i * 16);
+            let found = track.observe(QHD, at, |row, left, out| {
+                let y = row as f64 + 0.5 - 923.;
+                for (j, pixel) in out.iter_mut().enumerate() {
+                    let x = (left + j) as f64 + 0.5 - 1306.;
+                    let glyph = (-259. ..-234.).contains(&y)
+                        && x.abs() < 47.
+                        && (x + 48.).rem_euclid(12.) < 7.;
+                    let bar = (-208. ..-182.).contains(&y)
+                        && x.abs() < 69.
+                        && (y > -197. || x.abs() > 35.);
+                    let ring = visible && (x.hypot(y * 1.24) - 81.).abs() < 4.;
+                    *pixel = u32::from_le_bytes(if glyph {
+                        [0, 255, 51, 255]
+                    } else if bar || ring {
+                        NORMAL
+                    } else {
+                        [0; 4]
+                    });
+                }
+            });
+            assert_eq!(found, visible);
+            if visible {
+                near(&track, at, [1306., 923.], 3.);
+            } else {
+                assert_eq!(track.position(at), None);
+            }
+        }
+    }
+}
+
+#[test]
+fn a_single_nearby_false_ring_does_not_move_the_origin_without_a_marker() {
+    for color in [NORMAL, [38, 158, 44, 255]] {
+        let mut track = Track::default();
+        let t = Instant::now();
+        let p = [975., 752.];
+        assert!(frame(&mut track, QHD, t, p, Some(NORMAL), false));
+        let bad = t + Duration::from_millis(8);
+        frame(&mut track, QHD, bad, [995., 738.], Some(color), false);
+        near(&track, bad, p, 1.);
+        let ok = t + Duration::from_millis(16);
+        assert!(frame(&mut track, QHD, ok, p, Some(color), false));
+        near(&track, ok, p, 1.);
+    }
+}
+
+#[test]
+fn partial_name_tracks_the_same_edge_at_fractional_scale() {
+    let c = Canvas {
+        origin: [51., 32.],
+        size: [1920., 1080.],
+    };
+    for half in [(-45., 0.), (0., 45.)] {
+        let mut track = Track::default();
+        let t = Instant::now();
+        let mut p = [851., 596.];
+        assert!(frame(&mut track, c, t, p, Some(NORMAL), true));
+        for i in 1..=12 {
+            p[0] += 3.;
+            let at = t + Duration::from_millis(i * 8);
+            assert!(custom_frame(&mut track, c, at, p, None, Some(half), None));
+            near(&track, at, p, 2.);
+        }
+    }
+}
+
+#[test]
+fn dim_tall_marker_can_be_calibrated_after_the_first_frame() {
+    let mut track = Track::default();
+    let t = Instant::now();
+    let p = [1120., 752.];
+    assert!(frame(&mut track, QHD, t, p, Some(NORMAL), false));
+    for i in 1..=16 {
+        let at = t + Duration::from_millis(i * 8);
+        let point = [p[0] + i as f64 * 3., p[1]];
+        let found = track.observe(QHD, at, |row, left, out| {
+            let y = row as f64 + 0.5 - point[1];
+            for (j, pixel) in out.iter_mut().enumerate() {
+                let x = (left + j) as f64 + 0.5 - point[0];
+                *pixel = u32::from_le_bytes(if (y + 223.).abs() < 19. && x.abs() < 142. {
+                    [0, 224, 45, 255]
+                } else if i <= 2 && (x.hypot(y * 1.24) - 81.).abs() < 4. {
+                    NORMAL
+                } else {
+                    [0; 4]
+                });
+            }
+        });
+        assert!(found, "frame {i}");
+        near(&track, at, point, 2.);
+    }
+}
+
+#[test]
+fn clipped_marker_neither_overrides_a_visible_ring_nor_shrinks_calibration() {
+    let mut track = Track::default();
+    let t = Instant::now();
+    let mut p = [1120., 752.];
+    assert!(frame(&mut track, QHD, t, p, Some(NORMAL), true));
+    for i in 1..=24 {
+        let at = t + Duration::from_millis(i * 25);
+        p[0] -= 8.;
+        // The leftmost 16 pixels disappear. Choosing the closest edge to
+        // the previous player would make this moving name look stationary.
+        assert!(custom_frame(
+            &mut track,
+            QHD,
+            at,
+            p,
+            Some(NORMAL),
+            Some((-29., 45.)),
+            None
+        ));
+        near(&track, at, p, 2.);
+    }
+    let at = t + Duration::from_millis(625);
+    p[0] -= 4.;
+    assert!(frame(&mut track, QHD, at, p, None, true));
+    near(&track, at, p, 2.);
+}
+
+#[test]
+fn opaque_rim_remains_visible_inside_a_green_area_effect() {
+    let mut track = Track::default();
+    let t = Instant::now();
+    let p = [1280., 752.];
+    assert!(track.observe(QHD, t, |row, left, out| {
+        let y = row as f64 + 0.5 - p[1];
+        for (i, pixel) in out.iter_mut().enumerate() {
+            let x = (left + i) as f64 + 0.5 - p[0];
+            let r = x.hypot(y * 1.24);
+            *pixel = u32::from_le_bytes(if (r - 81.).abs() < 4.5 {
+                NORMAL
+            } else if r < 100. {
+                [52, 193, 47, 255]
+            } else {
+                [0; 4]
+            });
+        }
+    }));
+    near(&track, t, p, 1.);
+}
+
+#[test]
+fn a_bad_frame_near_the_cancel_boundary_cannot_interrupt_a_held_aim() {
+    let t = Instant::now();
+    let p = [975., 752.];
+    let cursor = [1065., 752.];
+    let mut track = Track::default();
+    assert!(frame(&mut track, QHD, t, p, Some(GRASS), false));
+    let player = track.position(t);
+    let at = t + Duration::from_millis(8);
+    frame(&mut track, QHD, at, [996., 752.], Some(NORMAL), false);
+    let next = track.position(at);
+    for key in [Physical(273), Physical(18), Physical(33)] {
+        let mut mapper = MultiMapper::default();
+        let mut out = vec![];
+        mapper.install(&Layout::smart(None), &mut out);
+        mapper.set_target(Some(target()), &mut out);
+        mapper.sample(Some(cursor), player, &mut out);
+        mapper.button(key, Edge::Press, 0, false, false, &mut out);
+        let held = u64::from(starr_core::profiles::DEFAULT_HOLD_MS) * 1_000_000;
+        mapper.tick(held, &mut out);
+        let Contact::Down(slot, center) = out[0].contact else {
+            panic!()
+        };
+        assert_eq!(mapper.contacts(), 1);
+        out.clear();
+        mapper.set_player(next, &mut out);
+        assert!(out.is_empty(), "{key:?} {out:?}");
+        // A genuine cursor change during the bad frame still goes straight
+        // to the same contact. Release must commit that exact projection.
+        let moved = [1185., 452.];
+        mapper.sample(Some(moved), next, &mut out);
+        let [dx, dy] = aim::displacement(QHD, p, moved, 0.1, 1.).unwrap();
+        let end = [center[0] + dx, center[1] + dy];
+        assert_eq!(out.len(), 1);
+        assert_eq!(out[0].contact, Contact::Move(slot, end));
+        mapper.button(key, Edge::Release, held + 1, false, false, &mut out);
+        assert_eq!(out.last().unwrap().contact, Contact::Up(slot, end));
+    }
+}
+
+#[test]
+fn one_unobstructed_side_of_a_moving_ring_keeps_the_track() {
+    let mut track = Track::default();
+    let t = Instant::now();
+    let mut p = [970., 752.];
+    assert!(frame(&mut track, QHD, t, p, Some(NORMAL), false));
+    for i in 1..=12 {
+        let at = t + Duration::from_millis(i * 16);
+        p[0] += 4.;
+        let found = track.observe(QHD, at, |row, left, out| {
+            let y = row as f64 + 0.5 - p[1];
+            for (j, pixel) in out.iter_mut().enumerate() {
+                let x = (left + j) as f64 + 0.5 - p[0];
+                *pixel = if (x > 0.) == (i <= 6) && (x.hypot(y * 1.24) - 81.).abs() < 4. {
+                    u32::from_le_bytes(GRASS)
+                } else {
+                    0
+                };
+            }
+        });
+        assert!(found, "frame {i}");
         near(&track, at, p, 2.);
     }
 }
