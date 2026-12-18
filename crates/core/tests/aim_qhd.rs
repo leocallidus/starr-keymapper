@@ -194,7 +194,7 @@ fn crossing_center_keeps_the_gesture_but_stopping_does_not_defer_cancel_forever(
 }
 
 #[test]
-fn held_aim_can_resume_after_neutral_and_side_exit_but_not_tab_or_focus_loss() {
+fn held_attack_aims_resume_after_neutral_and_side_exit_but_not_tab_or_focus_loss() {
     let target = Target {
         canvas: CANVAS,
         route: Route {
@@ -207,7 +207,7 @@ fn held_aim_can_resume_after_neutral_and_side_exit_but_not_tab_or_focus_loss() {
             transport: 7,
         },
     };
-    for key in [273, 18, 33] {
+    for key in [273, 18] {
         let mut m = MultiMapper::default();
         let mut out = vec![];
         m.install(&Layout::smart(None), &mut out);
@@ -227,14 +227,8 @@ fn held_aim_can_resume_after_neutral_and_side_exit_but_not_tab_or_focus_loss() {
         ] {
             out.clear();
             m.cursor(point, &mut out);
-            if key == 33 {
-                assert_eq!(out.len(), 2);
-                assert_eq!(out[0].contact, Contact::Recenter(role, center));
-                assert_eq!(out[1].contact, Contact::Cancel);
-            } else {
-                assert_eq!(out.len(), 1);
-                assert_eq!(out[0].contact, Contact::Cancel);
-            }
+            assert_eq!(out.len(), 1);
+            assert_eq!(out[0].contact, Contact::Cancel);
             assert_eq!(m.contacts(), 0);
             out.clear();
             m.cursor(Some([1280., 1120.]), &mut out);
@@ -312,4 +306,61 @@ fn returning_through_center_preserves_wasd_and_only_commits_the_final_aim() {
     assert!(matches!(out.last().unwrap().contact,Contact::Up(_,p) if p[1]<1240.));
     m.button(Physical(17), Edge::Release, 3, false, false, &mut out);
     assert_eq!(m.contacts(), 0);
+}
+
+#[test]
+fn gadget_neutral_cancel_stays_cancelled_until_a_fresh_hold() {
+    let target = Target {
+        canvas: CANVAS,
+        route: Route {
+            session: 1,
+            object: 2,
+            task: 3,
+            display: 4,
+            incarnation: 5,
+            geometry: 6,
+            transport: 7,
+        },
+    };
+    let now = u64::from(DEFAULT_HOLD_MS) * 1_000_000;
+    for point in [
+        Some([1280., 752.]),
+        None,
+        Some([2640., 752.]),
+        Some([1280., -80.]),
+    ] {
+        let mut m = MultiMapper::default();
+        let mut out = vec![];
+        m.install(&Layout::smart(None), &mut out);
+        m.set_target(Some(target), &mut out);
+        m.cursor(Some([1280., 420.]), &mut out);
+        m.button(Physical(33), Edge::Press, 0, false, false, &mut out);
+        m.tick(now, &mut out);
+        let Contact::Down(role, center) = out[0].contact else {
+            panic!("expected an active gadget aim");
+        };
+        out.clear();
+        m.cursor(point, &mut out);
+        assert_eq!(
+            out.iter().map(|o| o.contact).collect::<Vec<_>>(),
+            [Contact::Recenter(role, center), Contact::Cancel]
+        );
+        assert_eq!(m.contacts(), 0);
+        assert!(!m.aiming());
+        out.clear();
+        // Moving away and releasing F must neither resume nor confirm the
+        // cancelled gadget.
+        m.cursor(Some([1280., 1120.]), &mut out);
+        assert!(out.is_empty(), "{out:?}");
+        assert_eq!(m.contacts(), 0);
+        assert!(!m.aiming());
+        m.button(Physical(33), Edge::Release, now + 1, false, false, &mut out);
+        assert!(out.is_empty(), "{out:?}");
+        // A new press after releasing F starts a fresh gadget aim.
+        m.cursor(Some([1280., 420.]), &mut out);
+        m.button(Physical(33), Edge::Press, now + 2, false, false, &mut out);
+        m.tick(now * 2 + 2, &mut out);
+        assert_eq!(m.contacts(), 1);
+        assert!(matches!(out.first().unwrap().contact, Contact::Down(..)));
+    }
 }

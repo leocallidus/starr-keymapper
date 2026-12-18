@@ -136,7 +136,7 @@ When you paste a control, check its binding. If a key is already taken, the copy
 
 ### Cancel an aim
 
-**In Brawl Stars (0.4.3 and later)**, drag the pointer back into the ring under your brawler and release. This cancels an attack, Super or aimed gadget. A small overshoot past the ring won’t restart the aim. To change direction instead, keep holding and drag clearly beyond the ring.
+**In Brawl Stars (0.4.3 and later)**, drag the pointer back into the ring under your brawler and release. This cancels an attack, Super or aimed gadget. A small overshoot past the ring won’t restart the aim. For attack and Super, keep holding and drag clearly beyond the ring to change direction. An aimed gadget stays cancelled after entering the ring even if you move away without releasing `F`; release `F` and hold it again to aim.
 
 **In any app (0.4.2 and later)**, drag to the bottom edge of the Android picture while holding the aim button. You can then release anywhere. Press again to start a new aim.
 

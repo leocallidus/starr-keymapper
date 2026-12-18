@@ -392,11 +392,22 @@ impl MultiMapper {
     // Android CANCEL affects the entire gesture. Keep unrelated holds on
     // this route, including the original contact slots. Never replay a pulse.
     // Focus, profile and transport changes always go through reset() instead.
-    fn retire_aims(&mut self, end: AimEnd, out: &mut Vec<Output>) {
+    fn retire_aims(&mut self, mut end: AimEnd, out: &mut Vec<Output>) {
         let cancel = self
             .active
             .iter()
             .any(|(_, g)| matches!(g, Gesture::Aiming(..)));
+        // A held gadget is cancelled for good when the pointer returns to
+        // the brawler ring (or leaves the canvas). Moving away while F is
+        // still held must not silently resume the drag and fire on release.
+        if matches!(end, AimEnd::Suspend(_))
+            && self.active.iter().any(|(element, gesture)| {
+                matches!(gesture, Gesture::Aiming(..))
+                    && matches!(self.elements[*element].shape, Shape::TapAim { .. })
+            })
+        {
+            end = AimEnd::Cancel;
+        }
         if cancel {
             self.recenter_tap_aims(out);
             self.emit(Contact::Cancel, out);
