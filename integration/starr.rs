@@ -18,7 +18,7 @@ use starr_core::{
     control::{self, Command, Failure, Reply, TRANSFER_CHUNK, TransferKind},
     fps::{Font as FpsFont, Settings as FpsSettings},
     geometry::{Canvas, Point, rescale_point},
-    mapper::{Contact, Edge, Output, Route, Target},
+    mapper::{Contact, Edge, Output, Role, Route, Target},
     multi::MultiMapper,
     profile::{Binding, F8, Kind, LEFT, Physical, Profile},
     profiles::{self, Clipboard, Store},
@@ -261,6 +261,10 @@ struct Counters {
 
 struct GadgetReset {
     route: Route,
+    // Android CANCEL hides the guide but does not release Brawl Stars'
+    // gadget button, leaving it stuck at the last stick position. Complete
+    // the return with real pointer UPs at each recentred origin.
+    releases: Vec<(Role, Point)>,
     pending: Vec<Output>,
     earliest: Instant,
     deadline: Instant,
@@ -1082,6 +1086,40 @@ impl App {
                 // A route change or pause needs only CANCEL on the old route.
                 reset.pending.truncate(1);
             }
+            if !reset.releases.is_empty() {
+                let route = input::Route {
+                    task: reset.route.task,
+                    display: reset.route.display,
+                    incarnation: reset.route.incarnation,
+                };
+                if self.direct_input.starr_generation() != Some(reset.route.transport) {
+                    self.starr.counters.stale += 1;
+                    self.starr_fault();
+                    return;
+                }
+                let Ok(timestamp) = monotonic_timestamp_nanos() else {
+                    self.starr_fault();
+                    return;
+                };
+                for (role, point) in reset.releases {
+                    let result = self.direct_input.starr_send(
+                        route,
+                        timestamp,
+                        InputEvent::Touch {
+                            action: TouchAction::Up,
+                            pointer_id: role.pointer_id(),
+                            x_fixed: fixed_16_16(point[0]),
+                            y_fixed: fixed_16_16(point[1]),
+                            pressure: 0,
+                        },
+                    );
+                    if let Err(error) = result {
+                        eprintln!("Starr input: {error}");
+                        self.starr_fault();
+                        return;
+                    }
+                }
+            }
             self.starr_send_contacts(&reset.pending);
         }
     }
@@ -1129,9 +1167,18 @@ impl App {
                 && index > 0
                 && matches!(out[index - 1].contact, Contact::Recenter(..))
             {
+                let mut releases = Vec::new();
+                for previous in out[..index].iter().rev() {
+                    let Contact::Recenter(role, point) = previous.contact else {
+                        break;
+                    };
+                    releases.push((role, point));
+                }
+                releases.reverse();
                 let now = Instant::now();
                 self.starr.gadget_reset = Some(GadgetReset {
                     route: event.route,
+                    releases,
                     pending: out[index..].to_vec(),
                     earliest: now + Duration::from_millis(35),
                     deadline: now + Duration::from_millis(180),
