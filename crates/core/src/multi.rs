@@ -397,12 +397,12 @@ impl MultiMapper {
             .active
             .iter()
             .any(|(_, g)| matches!(g, Gesture::Aiming(..)));
-        // A held gadget is cancelled for good when the pointer returns to
-        // the brawler ring (or leaves the canvas). Moving away while F is
-        // still held must not silently resume the drag and fire on release.
-        if matches!(end, AimEnd::Suspend(_))
+        // Inside the player ring the Android drag ends, but the held key
+        // keeps its anchor until a clear exit or release. Leaving the canvas
+        // must still disarm the gadget, even while waiting in the ring.
+        if matches!(end, AimEnd::Suspend(None))
             && self.active.iter().any(|(element, gesture)| {
-                matches!(gesture, Gesture::Aiming(..))
+                matches!(gesture, Gesture::Aiming(..) | Gesture::Waiting(Some(_)))
                     && matches!(self.elements[*element].shape, Shape::TapAim { .. })
             })
         {

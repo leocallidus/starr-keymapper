@@ -40,7 +40,7 @@ Try your first binding in **Android Settings**. You only need a row that opens a
 
 ### 1. Check your desktop
 
-The stable example below uses **Starr v0.5.5-2** on **Arch Linux x86_64**, KDE Plasma on Wayland, a systemd user session and GTK 4.18 or newer. [Set up DroidLoom first](https://leocallidus.github.io/starr-keymapper/en/book/start/droidloom.html) if Android is missing.
+The stable example below uses **Starr v0.5.5-3** on **Arch Linux x86_64**, KDE Plasma on Wayland, a systemd user session and GTK 4.18 or newer. [Set up DroidLoom first](https://leocallidus.github.io/starr-keymapper/en/book/start/droidloom.html) if Android is missing.
 
 ```sh
 pacman -Q gtk4 droidloom-runtime droidloom-image
@@ -54,7 +54,7 @@ Check that you can open a submenu with the mouse. If the versions differ or the 
 
 ### 2. Verify and install
 
-Download the [Arch package](https://github.com/leocallidus/starr-keymapper/releases/download/v0.5.5-2/starr-keymapper-0.5.5-2-x86_64.pkg.tar.zst) and [SHA256SUMS](https://github.com/leocallidus/starr-keymapper/releases/download/v0.5.5-2/SHA256SUMS) from the same release into an empty directory. Open a terminal there.
+Download the [Arch package](https://github.com/leocallidus/starr-keymapper/releases/download/v0.5.5-3/starr-keymapper-0.5.5-3-x86_64.pkg.tar.zst) and [SHA256SUMS](https://github.com/leocallidus/starr-keymapper/releases/download/v0.5.5-3/SHA256SUMS) from the same release into an empty directory. Open a terminal there.
 
 ```sh
 sha256sum --check --ignore-missing SHA256SUMS
@@ -63,7 +63,7 @@ sha256sum --check --ignore-missing SHA256SUMS
 Continue only if the **package filename** is marked `OK`. For a different release, use the matching file and [installation instructions](https://leocallidus.github.io/starr-keymapper/en/#download).
 
 ```sh
-sudo pacman -U ./starr-keymapper-0.5.5-2-x86_64.pkg.tar.zst
+sudo pacman -U ./starr-keymapper-0.5.5-3-x86_64.pkg.tar.zst
 ```
 
 > [!IMPORTANT]
@@ -94,14 +94,14 @@ Search by app name or package ID. Launchers for the same package share layouts. 
 
 ## Downloads and release channels
 
-In [Starr v0.5.5-2](https://github.com/leocallidus/starr-keymapper/releases/tag/v0.5.5-2), the white aiming guide follows the pointer more closely in bushes and on open ground. The fix applies to attacks, Supers and gadgets. To aim a gadget again after cancelling, release `F` and hold it again.
+In [Starr v0.5.5-3](https://github.com/leocallidus/starr-keymapper/releases/tag/v0.5.5-3), you can change the direction of gadget aim while holding `F`. To aim down, drag through the ring under your brawler and out below it. To cancel, release `F` inside the ring or press `Tab`.
 
 | x86_64 system | Package | Installation |
 | --- | --- | --- |
-| Arch Linux | [`starr-keymapper-0.5.5-2-x86_64.pkg.tar.zst`](https://github.com/leocallidus/starr-keymapper/releases/download/v0.5.5-2/starr-keymapper-0.5.5-2-x86_64.pkg.tar.zst) | [Install with pacman](https://leocallidus.github.io/starr-keymapper/en/book/install/arch.html) |
-| Debian 13 | [`starr-keymapper_0.5.5-2_amd64.deb`](https://github.com/leocallidus/starr-keymapper/releases/download/v0.5.5-2/starr-keymapper_0.5.5-2_amd64.deb) | [Install with APT](https://leocallidus.github.io/starr-keymapper/en/book/install/deb.html) |
-| Fedora 44 | [`starr-keymapper-0.5.5-2.x86_64.rpm`](https://github.com/leocallidus/starr-keymapper/releases/download/v0.5.5-2/starr-keymapper-0.5.5-2.x86_64.rpm) | [Install with DNF](https://leocallidus.github.io/starr-keymapper/en/book/install/rpm.html) |
-| AppImage | [`Starr-Keymapper-0.5.5-2-x86_64.AppImage`](https://github.com/leocallidus/starr-keymapper/releases/download/v0.5.5-2/Starr-Keymapper-0.5.5-2-x86_64.AppImage) | [Connect to DroidLoom](https://leocallidus.github.io/starr-keymapper/en/book/install/appimage.html) |
+| Arch Linux | [`starr-keymapper-0.5.5-3-x86_64.pkg.tar.zst`](https://github.com/leocallidus/starr-keymapper/releases/download/v0.5.5-3/starr-keymapper-0.5.5-3-x86_64.pkg.tar.zst) | [Install with pacman](https://leocallidus.github.io/starr-keymapper/en/book/install/arch.html) |
+| Debian 13 | [`starr-keymapper_0.5.5-3_amd64.deb`](https://github.com/leocallidus/starr-keymapper/releases/download/v0.5.5-3/starr-keymapper_0.5.5-3_amd64.deb) | [Install with APT](https://leocallidus.github.io/starr-keymapper/en/book/install/deb.html) |
+| Fedora 44 | [`starr-keymapper-0.5.5-3.x86_64.rpm`](https://github.com/leocallidus/starr-keymapper/releases/download/v0.5.5-3/starr-keymapper-0.5.5-3.x86_64.rpm) | [Install with DNF](https://leocallidus.github.io/starr-keymapper/en/book/install/rpm.html) |
+| AppImage | [`Starr-Keymapper-0.5.5-3-x86_64.AppImage`](https://github.com/leocallidus/starr-keymapper/releases/download/v0.5.5-3/Starr-Keymapper-0.5.5-3-x86_64.AppImage) | [Connect to DroidLoom](https://leocallidus.github.io/starr-keymapper/en/book/install/appimage.html) |
 
 The [download page](https://leocallidus.github.io/starr-keymapper/en/#download) lists verified stable packages, checksums and source. On other operating systems, scroll past the Linux notice to download for another computer. Before trying the [AppImage](https://leocallidus.github.io/starr-keymapper/en/book/install/appimage.html), back up your layouts and remove any system Starr package. Disconnect with `--disconnect` before deleting the AppImage.
 
@@ -136,7 +136,7 @@ When you paste a control, check its binding. If a key is already taken, the copy
 
 ### Cancel an aim
 
-**In Brawl Stars (0.4.3 and later)**, drag the pointer back into the ring under your brawler and release. This cancels an attack, Super or aimed gadget. A small overshoot past the ring won’t restart the aim. For attack and Super, keep holding and drag clearly beyond the ring to change direction. An aimed gadget stays cancelled after entering the ring even if you move away without releasing `F`; release `F` and hold it again to aim.
+**In Brawl Stars**, move the pointer into the ring under your brawler and release the button to cancel an attack, Super or gadget. A small overshoot won’t restart the aim. To change direction, keep holding the button and drag clearly beyond the ring. For example, hold `F` and drag down through the ring to switch gadget aim from up to down.
 
 **In any app (0.4.2 and later)**, drag to the bottom edge of the Android picture while holding the aim button. You can then release anywhere. Press again to start a new aim.
 

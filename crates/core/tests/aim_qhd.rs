@@ -309,7 +309,7 @@ fn returning_through_center_preserves_wasd_and_only_commits_the_final_aim() {
 }
 
 #[test]
-fn gadget_neutral_cancel_stays_cancelled_until_a_fresh_hold() {
+fn leaving_the_canvas_disarms_the_gadget_until_a_fresh_hold() {
     let target = Target {
         canvas: CANVAS,
         route: Route {
@@ -323,12 +323,7 @@ fn gadget_neutral_cancel_stays_cancelled_until_a_fresh_hold() {
         },
     };
     let now = u64::from(DEFAULT_HOLD_MS) * 1_000_000;
-    for point in [
-        Some([1280., 752.]),
-        None,
-        Some([2640., 752.]),
-        Some([1280., -80.]),
-    ] {
+    for point in [None, Some([2640., 752.]), Some([1280., -80.])] {
         let mut m = MultiMapper::default();
         let mut out = vec![];
         m.install(&Layout::smart(None), &mut out);

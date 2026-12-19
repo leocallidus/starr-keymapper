@@ -40,7 +40,7 @@
 
 ### 1. Проверьте систему
 
-Пример рассчитан на стабильную версию **Starr v0.5.5-2** для **Arch Linux x86_64** с KDE Plasma, Wayland, пользовательским сеансом systemd и GTK 4.18 или новее. Если Android ещё не установлен, [начните с DroidLoom](https://leocallidus.github.io/starr-keymapper/ru/book/start/droidloom.html).
+Пример рассчитан на стабильную версию **Starr v0.5.5-3** для **Arch Linux x86_64** с KDE Plasma, Wayland, пользовательским сеансом systemd и GTK 4.18 или новее. Если Android ещё не установлен, [начните с DroidLoom](https://leocallidus.github.io/starr-keymapper/ru/book/start/droidloom.html).
 
 ```sh
 pacman -Q gtk4 droidloom-runtime droidloom-image
@@ -54,7 +54,7 @@ droidloomctl launch com.android.settings
 
 ### 2. Скачайте, проверьте и установите пакет
 
-Сохраните [пакет Arch](https://github.com/leocallidus/starr-keymapper/releases/download/v0.5.5-2/starr-keymapper-0.5.5-2-x86_64.pkg.tar.zst) и [SHA256SUMS](https://github.com/leocallidus/starr-keymapper/releases/download/v0.5.5-2/SHA256SUMS) из одного выпуска в пустой каталог. Откройте в нём терминал.
+Сохраните [пакет Arch](https://github.com/leocallidus/starr-keymapper/releases/download/v0.5.5-3/starr-keymapper-0.5.5-3-x86_64.pkg.tar.zst) и [SHA256SUMS](https://github.com/leocallidus/starr-keymapper/releases/download/v0.5.5-3/SHA256SUMS) из одного выпуска в пустой каталог. Откройте в нём терминал.
 
 ```sh
 sha256sum --check --ignore-missing SHA256SUMS
@@ -63,7 +63,7 @@ sha256sum --check --ignore-missing SHA256SUMS
 Продолжайте, только если рядом с **именем пакета** стоит `ЦЕЛ` или `OK`. Для другой версии возьмите соответствующий файл и команду на [странице загрузок](https://leocallidus.github.io/starr-keymapper/ru/#download).
 
 ```sh
-sudo pacman -U ./starr-keymapper-0.5.5-2-x86_64.pkg.tar.zst
+sudo pacman -U ./starr-keymapper-0.5.5-3-x86_64.pkg.tar.zst
 ```
 
 > [!IMPORTANT]
@@ -94,14 +94,14 @@ Starr касается точки на экране. Если прокрутит
 
 ## Загрузки и версии
 
-В [Starr v0.5.5-2](https://github.com/leocallidus/starr-keymapper/releases/tag/v0.5.5-2) белая линия прицела точнее следует за курсором в кустах и на открытом поле. Исправление действует для обычной атаки, Супера и гаджета. Чтобы снова прицелиться гаджетом после отмены, отпустите `F` и зажмите её заново.
+В [Starr v0.5.5-3](https://github.com/leocallidus/starr-keymapper/releases/tag/v0.5.5-3) можно сменить направление прицела гаджета, не отпуская `F`. Чтобы прицелиться вниз, проведите курсор через кольцо под бойцом и выведите его ниже кольца. Чтобы отменить действие, отпустите `F` внутри кольца или нажмите `Tab`.
 
 | Система x86_64 | Пакет | Установка |
 | --- | --- | --- |
-| Arch Linux | [`starr-keymapper-0.5.5-2-x86_64.pkg.tar.zst`](https://github.com/leocallidus/starr-keymapper/releases/download/v0.5.5-2/starr-keymapper-0.5.5-2-x86_64.pkg.tar.zst) | [Установить через pacman](https://leocallidus.github.io/starr-keymapper/ru/book/install/arch.html) |
-| Debian 13 | [`starr-keymapper_0.5.5-2_amd64.deb`](https://github.com/leocallidus/starr-keymapper/releases/download/v0.5.5-2/starr-keymapper_0.5.5-2_amd64.deb) | [Установить через APT](https://leocallidus.github.io/starr-keymapper/ru/book/install/deb.html) |
-| Fedora 44 | [`starr-keymapper-0.5.5-2.x86_64.rpm`](https://github.com/leocallidus/starr-keymapper/releases/download/v0.5.5-2/starr-keymapper-0.5.5-2.x86_64.rpm) | [Установить через DNF](https://leocallidus.github.io/starr-keymapper/ru/book/install/rpm.html) |
-| AppImage | [`Starr-Keymapper-0.5.5-2-x86_64.AppImage`](https://github.com/leocallidus/starr-keymapper/releases/download/v0.5.5-2/Starr-Keymapper-0.5.5-2-x86_64.AppImage) | [Подключить к DroidLoom](https://leocallidus.github.io/starr-keymapper/ru/book/install/appimage.html) |
+| Arch Linux | [`starr-keymapper-0.5.5-3-x86_64.pkg.tar.zst`](https://github.com/leocallidus/starr-keymapper/releases/download/v0.5.5-3/starr-keymapper-0.5.5-3-x86_64.pkg.tar.zst) | [Установить через pacman](https://leocallidus.github.io/starr-keymapper/ru/book/install/arch.html) |
+| Debian 13 | [`starr-keymapper_0.5.5-3_amd64.deb`](https://github.com/leocallidus/starr-keymapper/releases/download/v0.5.5-3/starr-keymapper_0.5.5-3_amd64.deb) | [Установить через APT](https://leocallidus.github.io/starr-keymapper/ru/book/install/deb.html) |
+| Fedora 44 | [`starr-keymapper-0.5.5-3.x86_64.rpm`](https://github.com/leocallidus/starr-keymapper/releases/download/v0.5.5-3/starr-keymapper-0.5.5-3.x86_64.rpm) | [Установить через DNF](https://leocallidus.github.io/starr-keymapper/ru/book/install/rpm.html) |
+| AppImage | [`Starr-Keymapper-0.5.5-3-x86_64.AppImage`](https://github.com/leocallidus/starr-keymapper/releases/download/v0.5.5-3/Starr-Keymapper-0.5.5-3-x86_64.AppImage) | [Подключить к DroidLoom](https://leocallidus.github.io/starr-keymapper/ru/book/install/appimage.html) |
 
 На [странице загрузок](https://leocallidus.github.io/starr-keymapper/ru/#download) собраны проверенные стабильные пакеты, контрольные суммы и исходники. На другой ОС прокрутите страницу ниже уведомления о Linux, чтобы скачать пакет для второго компьютера. Перед подключением [AppImage](https://leocallidus.github.io/starr-keymapper/ru/book/install/appimage.html) сохраните раскладки и удалите системный пакет Starr, если он установлен. Перед удалением AppImage отключите его командой `--disconnect`.
 
@@ -136,7 +136,7 @@ Starr касается точки на экране. Если прокрутит
 
 ### Как отменить прицеливание
 
-**В Brawl Stars с версии 0.4.3** верните курсор в кольцо под бойцом и отпустите кнопку. Так можно отменить атаку, Супер и прицеливание гаджетом. Если курсор немного проскочит за кольцо, прицел останется выключенным. Чтобы сменить направление атаки или Супера, продолжайте удерживать кнопку и выведите курсор дальше за кольцо. Прицел гаджета после входа в кольцо остаётся отменённым, даже если увести курсор, не отпуская `F`. Отпустите `F` и зажмите снова, чтобы прицелиться.
+**В Brawl Stars** верните курсор в кольцо под бойцом и отпустите кнопку, чтобы отменить атаку, Супер или гаджет. Небольшой проскок за кольцо не включает прицел снова. Чтобы сменить направление, продолжайте удерживать кнопку и выведите курсор дальше за кольцо. Например, чтобы перевести прицел гаджета сверху вниз, удерживайте `F` и проведите курсор через кольцо вниз.
 
 **В любом приложении с версии 0.4.2** можно удерживать кнопку прицеливания и довести курсор до нижнего края изображения Android. После этого отпустите кнопку в любом месте. Для нового прицеливания нажмите её ещё раз.
 

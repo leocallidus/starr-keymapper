@@ -68,7 +68,7 @@ fn assert_cancel(out: &[Output], key: Physical, canvas: Canvas, slot: Role) {
 }
 
 #[test]
-fn dragging_down_through_the_player_does_not_restart_the_aim() {
+fn a_small_downward_overshoot_does_not_restart_the_aim() {
     // Sampled from a 1440p recording. The player is left of the profile
     // origin and the pointer keeps moving down after crossing the centre.
     let player = [1205., 752.];
@@ -95,6 +95,73 @@ fn dragging_down_through_the_player_does_not_restart_the_aim() {
 }
 
 #[test]
+fn gadget_crosses_the_ring_both_ways_and_commits_only_the_last_direction() {
+    let mut m = start(&Layout::smart(None), QHD, GADGET, false);
+    let mut out = vec![];
+    for dy in [360., -360., 360.] {
+        m.cursor(Some([1280., 752.]), &mut out);
+        assert_cancel(&out, GADGET, QHD, Role::Movement);
+        assert_eq!(m.deadline(), None);
+        out.clear();
+        m.cursor(Some([1280., 752. + dy]), &mut out);
+        let [down, moved] = out.as_slice() else {
+            panic!("expected the held gadget to resume, got {out:?}");
+        };
+        let Contact::Down(role, center) = down.contact else {
+            panic!()
+        };
+        assert!(matches!(moved.contact, Contact::Move(id, p)
+            if id == role && p[0] == center[0] && (p[1] - center[1]) * dy > 0.));
+        out.clear();
+    }
+    m.cursor(Some([1400., 1200.]), &mut out);
+    let Contact::Move(role, end) = out[0].contact else {
+        panic!()
+    };
+    release(&mut m, GADGET, &mut out);
+    assert_eq!(out.last().unwrap().contact, Contact::Up(role, end));
+    assert!(!m.has_contacts());
+}
+
+#[test]
+fn cancelling_while_the_gadget_is_centred_prevents_any_later_resume() {
+    let check = |cancel: fn(&mut MultiMapper, &mut Vec<Output>)| {
+        let mut m = start(&Layout::smart(None), QHD, GADGET, false);
+        let mut out = vec![];
+        m.cursor(Some([1280., 752.]), &mut out);
+        assert_cancel(&out, GADGET, QHD, Role::Movement);
+        assert!(m.aiming());
+        out.clear();
+        cancel(&mut m, &mut out);
+        assert!(!m.aiming());
+        m.cursor(Some([1280., 1100.]), &mut out);
+        if m.seen(GADGET) {
+            release(&mut m, GADGET, &mut out);
+        }
+        m.tick(4 * HOLD, &mut out);
+        assert!(out.is_empty(), "{out:?}");
+        assert!(!m.has_contacts());
+    };
+    check(|m, out| release(m, GADGET, out));
+    check(|m, out| {
+        m.button(
+            starr_core::profile::TAB,
+            Edge::Press,
+            HOLD + 2,
+            false,
+            false,
+            out,
+        );
+    });
+    check(|m, out| m.cursor(Some([1280., 1439.]), out));
+    check(|m, out| m.cursor(None, out));
+    check(|m, out| {
+        m.set_target(None, out);
+        m.set_target(Some(target(QHD)), out);
+    });
+}
+
+#[test]
 fn cancelled_hold_survives_occlusion_and_small_overshoot_until_a_deliberate_drag() {
     for canvas in [
         QHD,
@@ -105,31 +172,33 @@ fn cancelled_hold_survives_occlusion_and_small_overshoot_until_a_deliberate_drag
     ] {
         let scale = canvas.short() / 1440.;
         let [x, y] = canvas.position([0.38, starr_core::aim::DEFAULT_ORIGIN[1]]);
-        let mut m = start(&Layout::smart(None), canvas, RIGHT, true);
-        let mut out = vec![];
-        m.set_player(Some([x, y]), &mut out);
-        let entry = [x, y - 59. * scale];
-        assert!(m.crossing_center(entry));
-        m.cursor(Some(entry), &mut out);
-        assert_eq!(m.contacts(), 1);
-        out.clear();
-        m.set_player(None, &mut out);
-        m.cursor(Some([x, y + 77. * scale]), &mut out);
-        m.set_player(Some([x + 160. * scale, y]), &mut out);
-        m.set_player(None, &mut out);
-        assert!(out.is_empty(), "{out:?}");
-        m.cursor(Some([x, y + 113. * scale]), &mut out);
-        assert_eq!(m.contacts(), 2);
-        release(&mut m, RIGHT, &mut out);
-        assert!(matches!(
-            out.first().unwrap().contact,
-            Contact::Down(Role::Attack, _)
-        ));
-        assert!(matches!(
-            out.last().unwrap().contact,
-            Contact::Up(Role::Attack, _)
-        ));
-        assert_eq!(m.contacts(), 1);
+        for key in [RIGHT, SUPER, GADGET] {
+            let mut m = start(&Layout::smart(None), canvas, key, true);
+            let mut out = vec![];
+            m.set_player(Some([x, y]), &mut out);
+            let entry = [x, y - 59. * scale];
+            assert!(m.crossing_center(entry));
+            m.cursor(Some(entry), &mut out);
+            assert_eq!(m.contacts(), 1);
+            out.clear();
+            m.set_player(None, &mut out);
+            m.cursor(Some([x, y + 77. * scale]), &mut out);
+            m.set_player(Some([x + 160. * scale, y]), &mut out);
+            m.set_player(None, &mut out);
+            assert!(out.is_empty(), "{out:?}");
+            m.cursor(Some([x, y + 113. * scale]), &mut out);
+            assert_eq!(m.contacts(), 2);
+            release(&mut m, key, &mut out);
+            assert!(matches!(
+                out.first().unwrap().contact,
+                Contact::Down(Role::Attack, _)
+            ));
+            assert!(matches!(
+                out.last().unwrap().contact,
+                Contact::Up(Role::Attack, _)
+            ));
+            assert_eq!(m.contacts(), 1);
+        }
     }
 }
 
