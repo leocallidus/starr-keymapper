@@ -14,9 +14,9 @@ echo "$XDG_SESSION_TYPE"
 
 Look for `x86_64` and `wayland`. Use the command for your distribution to check the installed packages, including when you use the [AppImage](../install/appimage.md).
 
-**Starr v0.5.5-2 has been tested and works with DroidLoom 0.1.0-67.** As of 18 December 2026, this is the latest [DroidLoom release](https://github.com/denialwm/droidloom/releases/tag/packages).
+**Starr v0.5.5-3 has been tested and works with DroidLoom 0.1.0-67.** As of 19 December 2026, this is the latest [DroidLoom release](https://github.com/denialwm/droidloom/releases/tag/packages).
 
-Starr 0.5.5-2 requires **matching versions** of `droidloom-runtime` and `droidloom-image`, starting at `0.1.0-63`. The versions of `droidloom-base` and add-ons can differ. If Android is missing, [set up DroidLoom](droidloom.md) first.
+Starr 0.5.5-3 requires **matching versions** of `droidloom-runtime` and `droidloom-image`, starting at `0.1.0-63`. The versions of `droidloom-base` and add-ons can differ. If Android is missing, [set up DroidLoom](droidloom.md) first.
 
 | System | Check installed versions | Verified DroidLoom versions |
 |---|---|---|

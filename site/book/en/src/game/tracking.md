@@ -16,6 +16,6 @@ Choose **Manual aim → Set aim origin**, put the cross at the ring centre and s
 2. Move the pointer into the ring under your brawler. The guide disappears. You can stop anywhere inside the ring.
 3. Release to cancel. If you’re still holding WASD, movement continues.
 
-For an aimed gadget, entering the ring cancels the gesture. You can move the pointer away and release `F` without using the gadget. Hold `F` again to aim.
+To change direction, keep holding the button and drag clearly beyond the ring. This works for attacks, Supers and gadgets. For example, keep holding `F` and drag down through the ring to aim your gadget below your brawler.
 
-For attack and Super, a slight overshoot won’t bring the guide back. To switch direction in the same gesture, drag farther beyond the ring. A fresh press lets you aim close to your brawler again. See [Manual aim](../editor/aim.md) for other ways to cancel.
+A slight overshoot won’t bring the guide back. A fresh press lets you aim close to your brawler again. See [Manual aim](../editor/aim.md) for other ways to cancel.
