@@ -13,4 +13,8 @@ Run `systemctl --user status droidloom.service` in your desktop terminal. If the
 - **Standard presenter.** Compare both [DroidLoom versions](../start/compatibility.md). If the versions match, run the compatibility check on that page to see which interface failed.
 - **Previous presenter version.** Save work in Android and [restart after updating](../maintenance/update.md).
 
+## The Starr button disappeared after updating DroidLoom
+
+If the journal says `expected INPUT ABI 9, found 10`, [update Starr](../maintenance/update.md) to 0.5.5-4 or later. For AppImage, repeat `--connect` with the new file. Save your Android work, close its windows and restart the service as described in the update guide.
+
 Open the app and press Ctrl+Shift+F9. If the panel opens but a tap fails, [check input](input.md).

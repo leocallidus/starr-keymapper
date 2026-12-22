@@ -107,7 +107,7 @@ Review `.build/home-en.png` and `.build/home-ru.png` before copying them into `s
 
 ## Releasing the app
 
-Code, Releases and Pages share [one public repository](https://github.com/leocallidus/starr-keymapper). [Release v0.5.5-3](https://github.com/leocallidus/starr-keymapper/releases/tag/v0.5.5-3) includes Arch, Debian, Fedora and AppImage builds. The site lists the [release history](https://leocallidus.github.io/starr-keymapper/en/changelog/) and [checksums](https://leocallidus.github.io/starr-keymapper/en/#download).
+Code, Releases and Pages share [one public repository](https://github.com/leocallidus/starr-keymapper). [Release v0.5.5-4](https://github.com/leocallidus/starr-keymapper/releases/tag/v0.5.5-4) includes Arch, Debian, Fedora and AppImage builds. The site lists the [release history](https://leocallidus.github.io/starr-keymapper/en/changelog/) and [checksums](https://leocallidus.github.io/starr-keymapper/en/#download).
 
 1. Match the Cargo version with `pkgver` and `pkgrel` in PKGBUILD. From the project root run `gh workflow run packages.yml --ref main`. Fetch the artifact with `gh run download ID -n linux-x86_64` and run `sha256sum -c SHA256SUMS` in its directory. Record the source commit.
 2. Test each desktop target. Record OS, GTK, Wayland session, DroidLoom pair and file hash. Check installation, a saved tap, F8, focus loss, upgrades, unsupported pairs, rollback and removal. For test builds, prepare a `vX.Y.Z-N-rc.K` tag, the corresponding `packaging/candidates` files and a four-package draft. Dispatch `prerelease.yml` with that tag.

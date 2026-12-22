@@ -14,23 +14,23 @@ echo "$XDG_SESSION_TYPE"
 
 Найдите в выводе `x86_64` и `wayland`. Для проверки пакетов выберите команду своего дистрибутива. Это нужно и при использовании [AppImage](../install/appimage.md).
 
-**Starr v0.5.5-3 проверен и работает с DroidLoom 0.1.0-67.** На 19 декабря 2026 года это последняя версия [пакетов DroidLoom](https://github.com/denialwm/droidloom/releases/tag/packages).
+**Starr v0.5.5-4 поддерживает DroidLoom 0.1.0-69.** Если после обновления до 0.1.0-68 или 0.1.0-69 перестали работать F8 и Ctrl+Shift+F9, [обновите Starr и перезапустите службу](../maintenance/update.md). Раскладки и калибровка сохранятся.
 
-Для Starr 0.5.5-3 нужны **одинаковые версии** `droidloom-runtime` и `droidloom-image` начиная с `0.1.0-63`. У `droidloom-base` и дополнений могут быть другие номера. Если Android ещё не установлен, [начните с DroidLoom](droidloom.md).
+Для Starr 0.5.5-4 нужны **одинаковые версии** `droidloom-runtime` и `droidloom-image` начиная с `0.1.0-63`. У `droidloom-base` и дополнений могут быть другие номера. Если Android ещё не установлен, [начните с DroidLoom](droidloom.md).
 
 | Система | Как узнать версии пакетов | Проверенные версии DroidLoom |
 |---|---|---|
-| [Arch Linux](../install/arch.md) | `pacman -Q gtk4 droidloom-runtime droidloom-image` | 0.1.0-63, 0.1.0-64, 0.1.0-65, 0.1.0-66, 0.1.0-67 |
-| [Debian 13](../install/deb.md) | `dpkg-query -W libgtk-4-1 droidloom-runtime droidloom-image` | 0.1.0-67 |
-| [Fedora 44](../install/rpm.md) | `rpm -q gtk4 droidloom-runtime droidloom-image` | 0.1.0-67 |
+| [Arch Linux](../install/arch.md) | `pacman -Q gtk4 droidloom-runtime droidloom-image` | 0.1.0-63, 0.1.0-64, 0.1.0-65, 0.1.0-66, 0.1.0-67, 0.1.0-68, 0.1.0-69 |
+| [Debian 13](../install/deb.md) | `dpkg-query -W libgtk-4-1 droidloom-runtime droidloom-image` | 0.1.0-69 |
+| [Fedora 44](../install/rpm.md) | `rpm -q gtk4 droidloom-runtime droidloom-image` | 0.1.0-69 |
 
-На Arch Linux, Debian 13 и Fedora 44 с KWin Wayland мы установили и обновили системные пакеты, открыли настройки Starr и проверили совместимость с DroidLoom. На всех трёх системах также запустили AppImage. Перед настройкой раскладки откройте настройки Android и перейдите в любое подменю мышью.
+В таблице указаны версии пакетов, на которых мы проверили выбор протокола ввода. На Arch Linux с DroidLoom 0.1.0-69 мы также проверили F8, открытие редактора и касание пробелом в тестовом приложении Android. На всех трёх системах с KWin Wayland проверили установку, обновление, запуск настроек Starr и AppImage.
 
 На Debian 13 настройки открылись в штатном сеансе KWin Wayland 6.3.6. При запуске из контейнера Debian 13 с подключением к внешнему KWin 6.8.4 на Arch Linux окно настроек аварийно закрывалось.
 
 ## Если DroidLoom обновился
 
-Starr проверяет интерфейсы окон и ввода при запуске службы. Более новые версии с совместимыми интерфейсами работают без пересборки Starr. Чтобы проверить установленную пару, после установки системного пакета выполните
+Starr проверяет интерфейсы окон и ввода при запуске службы. В сборке 0.5.5-4 он автоматически выбирает протокол ввода ABI 9 или 10. Чтобы проверить установленную пару, после установки системного пакета выполните
 
 ```sh
 /usr/lib/starr-keymapper/check-droidloom

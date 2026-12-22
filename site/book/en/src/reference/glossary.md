@@ -12,7 +12,8 @@
 ## Which versions work together?
 | Starr | DroidLoom pair on Arch |
 |---|---|
-| 0.5.5-3, 0.5.5-2, 0.5.2-1, 0.5.1-1, 0.5.0-1, 0.4.4-1 | 0.1.0-63 or later with compatible interfaces |
+| 0.5.5-4 | 0.1.0-63 or later with compatible interfaces, including 0.1.0-68 and 0.1.0-69 (ABI 9 and 10) |
+| 0.5.5-3, 0.5.5-2, 0.5.2-1, 0.5.1-1, 0.5.0-1, 0.4.4-1 | 0.1.0-63 or later with compatible interfaces and ABI 9 |
 | 0.4.3-1 | 0.1.0-64 or 0.1.0-63 |
 | 0.4.1-1 | 0.1.0-64 or 0.1.0-63 |
 
