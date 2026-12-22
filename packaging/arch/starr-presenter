@@ -1,8 +1,12 @@
 #!/bin/sh
 here=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
-if [ -x "$here/droidloom-wayland" ] && STARR_DROIDLOOM_VERSION=$("$here/check-droidloom"); then
-    export STARR_DROIDLOOM_VERSION
-    exec "$here/droidloom-wayland" "$@"
+if pair=$("$here/check-droidloom" --with-abi); then
+    abi=${pair##* }
+    presenter="$here/abi$abi/droidloom-wayland"
+    if [ -x "$presenter" ]; then
+        export STARR_DROIDLOOM_VERSION="${pair% *}"
+        exec "$presenter" "$@"
+    fi
 fi
 case "${LANGUAGE:-${LC_ALL:-${LC_MESSAGES:-$LANG}}}" in
     ru*|RU*) echo 'Starr · Не удалось подтвердить совместимость DroidLoom. Включено штатное управление.' >&2 ;;

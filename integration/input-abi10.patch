@@ -1,0 +1,50 @@
+--- a/graphics/droidloom-wayland/src/main.rs
++++ b/graphics/droidloom-wayland/src/main.rs
+@@ -32,4 +32,8 @@
+ mod resize;
+ mod scroll;
++mod starr;
++mod starr_accessible;
++mod starr_editor;
++mod starr_overlay;
+ mod tablet;
+ mod text_input;
+@@ -2716,4 +2720,12 @@
+     }
+
++    fn starr_other_touch(&self) -> bool {
++        !self.touch_contacts.is_empty()
++            || self
++                .clipboard_inputs
++                .iter()
++                .any(|(_, event, _)| event.is_contact())
++    }
++
+     /// Send one event stamped with its hardware time on the shared monotonic clock.
+     fn send_input(
+@@ -2729,5 +2741,5 @@
+                 ..
+             }
+-        ) && self.clipboard.blocked()
++        ) && (self.clipboard.blocked() || self.starr.clipboard_deadline().is_some())
+             && self.clipboard_inputs.len() < 512
+         {
+@@ -2803,5 +2815,7 @@
+         timestamp: u64,
+     ) -> Result<bool, PresenterError> {
+-        if self.clipboard.blocked() && self.clipboard_inputs.len() < 512 {
++        if (self.clipboard.blocked() || self.starr.clipboard_deadline().is_some())
++            && self.clipboard_inputs.len() < 512
++        {
+             self.clipboard_inputs
+                 .push_back((object, QueuedInput::Stylus(frame), timestamp));
+@@ -4595,7 +4609,8 @@
+         app.drain_layers(&qh, &mut layer_tasks)?;
+         app.pump_text_input();
++        app.starr_pump();
+         app.clipboard.pump(&qh);
+         app.service_widgets(&qh)?;
+-        if !app.clipboard.blocked() {
++        if !app.clipboard.blocked() && app.starr.clipboard_deadline().is_none() {
+             while let Some((object, input, timestamp)) = app.clipboard_inputs.pop_front() {
+                 if app.tasks.contains_key(&object) {

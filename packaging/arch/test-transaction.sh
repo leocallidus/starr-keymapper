@@ -37,7 +37,28 @@ pm() {
 pm -Q droidloom-runtime droidloom-image
 pm -U --noscriptlet "$archive"
 pm -Q starr-keymapper
-test -x "$root/usr/lib/starr-keymapper/droidloom-wayland"
+lib="$root/usr/lib/starr-keymapper"
+# Exercise the installed launcher without opening Wayland or the user's sockets.
+stub="$test_dir/launcher"
+mkdir -p "$stub"/{abi9,abi10}
+sed 's|exec /usr/bin/droidloom-wayland .*|echo stock|' "$lib/starr-presenter" > "$stub/starr-presenter"
+cat > "$stub/check-droidloom" <<'CHECKER'
+#!/bin/sh
+[ "$1" = --with-abi ] && [ -n "$ABI" ] || exit 1
+echo "0.1.0-100 $ABI"
+CHECKER
+chmod +x "$stub/check-droidloom" "$stub/starr-presenter"
+for abi in 9 10; do
+  test -x "$lib/abi$abi/droidloom-wayland"
+  printf '#!/bin/sh\necho "%s $STARR_DROIDLOOM_VERSION $1"\n' "$abi" > "$stub/abi$abi/droidloom-wayland"
+  chmod +x "$stub/abi$abi/droidloom-wayland"
+done
+for abi in 9 10; do
+  test "$(ABI=$abi "$stub/starr-presenter" arg)" = "$abi 0.1.0-100 arg"
+done
+test "$(ABI='' "$stub/starr-presenter" 2>/dev/null)" = stock
+chmod -x "$stub/abi10/droidloom-wayland"
+test "$(ABI=10 "$stub/starr-presenter" 2>/dev/null)" = stock
 grep '^ExecStart=' "$root/usr/lib/systemd/user/droidloom.service.d/78-starr-keymapper.conf"
 if [[ -n "$previous" ]]; then
   pm -U --noscriptlet "$previous"

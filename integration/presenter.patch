@@ -564,8 +564,7 @@ index 349d120..c837fe5 100644
      #[test]
      fn handoff_transfers_the_writer_and_does_not_retain_a_composer_duplicate() {
          let (composer, host) = SeqPacket::pair().unwrap();
-@@ -574,6 +697,66 @@ mod tests {
-         );
+@@ -575,5 +698,65 @@ mod tests {
      }
  
 +    #[test]
@@ -943,17 +942,6 @@ diff --git a/graphics/droidloom-wayland/src/main.rs b/graphics/droidloom-wayland
 index 7c3f913..f032f16 100644
 --- a/graphics/droidloom-wayland/src/main.rs
 +++ b/graphics/droidloom-wayland/src/main.rs
-@@ -29,6 +29,10 @@ mod presentation_audit;
- mod readiness;
- mod resize;
- mod scroll;
-+mod starr;
-+mod starr_accessible;
-+mod starr_editor;
-+mod starr_overlay;
- mod text_input;
- mod title_bar;
- mod titles;
 @@ -269,6 +273,7 @@ struct FrameFeedback {
  struct SceneFeedback {
      proxy: WpPresentationFeedback,
@@ -1039,7 +1027,7 @@ index 7c3f913..f032f16 100644
          clear_contact_state(
              &mut self.pointer_contact,
              &mut self.touch_contacts,
-@@ -2549,6 +2577,9 @@ impl App {
+@@ -2549,5 +2577,8 @@ impl App {
      }
  
      fn retire_contacts(&mut self, object: Option<TaskObjectId>) {
@@ -1048,16 +1036,6 @@ index 7c3f913..f032f16 100644
 +        }
          if let Some(object) = object {
              let route = self.tasks.get(&object).and_then(|task| task.input_route);
-             if let Some(route) = route {
-@@ -2686,7 +2717,7 @@ impl App {
-                 action: TouchAction::Cancel,
-                 ..
-             }
--        ) && self.clipboard.blocked()
-+        ) && (self.clipboard.blocked() || self.starr.clipboard_deadline().is_some())
-             && self.clipboard_inputs.len() < 512
-         {
-             self.clipboard_inputs.push_back((object, event, timestamp));
 @@ -2795,9 +2826,12 @@ impl App {
      }
  
@@ -1208,9 +1186,7 @@ index 7c3f913..f032f16 100644
          let hint = self
              .keyboard_groups
              .get(self.keyboard_group as usize)
-@@ -3933,10 +3995,13 @@ impl PointerHandler for App {
-             {
-                 self.clipboard.serial(serial);
+@@ -3935,8 +3997,11 @@ impl PointerHandler for App {
              }
 +            let object = self.task_for_surface(&event.surface);
 +            if self.starr_pointer(object, event) {
@@ -1276,8 +1252,7 @@ index 7c3f913..f032f16 100644
                      {
                          self.fail(&error);
                      }
-@@ -4042,6 +4093,9 @@ impl TouchHandler for App {
-         if self.touch.as_ref() != Some(_touch) {
+@@ -4043,5 +4094,8 @@ impl TouchHandler for App {
              return;
          }
 +        if self.starr_has_contacts() || self.starr_editing(self.task_for_surface(&surface)) {
@@ -1311,17 +1286,6 @@ index 7c3f913..f032f16 100644
          app.task_work.notify_fallback(Instant::now());
          app.unmap_requested_tasks()?;
          if let Some(error) = app.fatal.take() {
-@@ -4410,8 +4466,9 @@ fn run_presenter_loop(
-         app.pump_content_threads();
-         app.drain_layers(&qh, &mut layer_tasks)?;
-         app.pump_text_input();
-+        app.starr_pump();
-         app.clipboard.pump(&qh);
--        if !app.clipboard.blocked() {
-+        if !app.clipboard.blocked() && app.starr.clipboard_deadline().is_none() {
-             while let Some((object, input, timestamp)) = app.clipboard_inputs.pop_front() {
-                 if app.tasks.contains_key(&object) {
-                     if let Err(error) = app.send_input(object, input, timestamp) {
 @@ -4422,6 +4479,10 @@ fn run_presenter_loop(
          }
          app.unmap_requested_tasks()?;

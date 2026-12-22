@@ -1,6 +1,6 @@
 pkgname=starr-keymapper
 pkgver=0.5.5
-pkgrel=3
+pkgrel=4
 pkgdesc='Physical keyboard and mouse controls for apps in DroidLoom'
 arch=(x86_64)
 license=(GPL-3.0-or-later)
@@ -8,17 +8,32 @@ install=starr-keymapper.install
 depends=(droidloom-runtime droidloom-image 'gtk4>=4.18' libxkbcommon noto-fonts)
 makedepends=(rust git pkgconf)
 options=(!lto !debug)
-source=('droidloom-source-0.1.0-66.tar.gz::https://github.com/denialwm/droidloom/releases/download/packages/droidloom-source-0.1.0-66.tar.gz')
-sha256sums=('be6174fa1d33167fc388c9888f672800e62731592c65e73c74a983521db4928f')
+_releases=(69 66)
+_abis=(10 9)
+for _release in "${_releases[@]}"; do
+  source+=("https://github.com/denialwm/droidloom/releases/download/packages/droidloom-source-0.1.0-$_release.tar.gz")
+  noextract+=("droidloom-source-0.1.0-$_release.tar.gz")
+done
+sha256sums=('cb260e470cf85ad83f8b306fc36be54e0a8d8f7ee8ae609a824acadbea07087c'
+            'be6174fa1d33167fc388c9888f672800e62731592c65e73c74a983521db4928f')
 
 prepare() {
-  "$startdir/../../integration/prepare.sh" "$srcdir/droidloom"
+  local i tree
+  for i in "${!_abis[@]}"; do
+    tree="$srcdir/droidloom-${_abis[i]}"
+    mkdir -p "$tree"
+    bsdtar -xf "${noextract[i]}" -C "$tree" --strip-components 1
+    "$startdir/../../integration/prepare.sh" "$tree" "${_abis[i]}"
+  done
 }
 
 build() {
   local jobs="${STARR_BUILD_JOBS:-4}"
-  cargo build --locked --release --jobs "$jobs" --manifest-path "$srcdir/droidloom/Cargo.toml" \
-    --target-dir "$srcdir/target-presenter" -p droidloom-wayland
+  local abi
+  for abi in "${_abis[@]}"; do
+    cargo build --locked --release --jobs "$jobs" --manifest-path "$srcdir/droidloom-$abi/Cargo.toml" \
+      --target-dir "$srcdir/target-presenter-$abi" -p droidloom-wayland
+  done
   cargo build --locked --release --jobs "$jobs" --manifest-path "$startdir/../../Cargo.toml" \
     --target-dir "$srcdir/target-settings" -p starr-keymapper
 }
@@ -29,7 +44,10 @@ check() {
 
 package() {
   install -Dm755 "$srcdir/target-settings/release/starr-keymapper" "$pkgdir/usr/bin/starr-keymapper"
-  install -Dm755 "$srcdir/target-presenter/release/droidloom-wayland" "$pkgdir/usr/lib/starr-keymapper/droidloom-wayland"
+  local abi
+  for abi in "${_abis[@]}"; do
+    install -Dm755 "$srcdir/target-presenter-$abi/release/droidloom-wayland" "$pkgdir/usr/lib/starr-keymapper/abi$abi/droidloom-wayland"
+  done
   install -Dm755 "$startdir/../../packaging/arch/starr-presenter" "$pkgdir/usr/lib/starr-keymapper/starr-presenter"
   install -Dm755 "$srcdir/target-settings/release/check-droidloom" "$pkgdir/usr/lib/starr-keymapper/check-droidloom"
   install -Dm644 "$startdir/../../packaging/arch/78-starr-keymapper.conf" "$pkgdir/usr/lib/systemd/user/droidloom.service.d/78-starr-keymapper.conf"
@@ -40,10 +58,10 @@ package() {
              site/media/{en,ru}/{apps,preview}.png; do
     install -Dm644 "$startdir/../../$doc" "$pkgdir/usr/share/doc/starr-keymapper/$doc"
   done
-  install -Dm644 "$srcdir/droidloom/LICENSE" "$pkgdir/usr/share/licenses/starr-keymapper/LICENSE"
-  cp -r "$srcdir/droidloom/LICENSES" "$pkgdir/usr/share/licenses/starr-keymapper/"
+  install -Dm644 "$srcdir/droidloom-10/LICENSE" "$pkgdir/usr/share/licenses/starr-keymapper/LICENSE"
+  cp -r "$srcdir/droidloom-10/LICENSES" "$pkgdir/usr/share/licenses/starr-keymapper/"
   install -Dm644 "$startdir/../../LICENSE" "$pkgdir/usr/share/licenses/starr-keymapper/STARR-LICENSE"
   install -d "$pkgdir/usr/share/licenses/starr-keymapper/LICENSES/starr-p1"
   install -m644 "$startdir"/licenses/* "$pkgdir/usr/share/licenses/starr-keymapper/LICENSES/starr-p1/"
-  install -Dm644 "$srcdir/droidloom/THIRD_PARTY.md" "$pkgdir/usr/share/licenses/starr-keymapper/DROIDLOOM-THIRD-PARTY.md"
+  install -Dm644 "$srcdir/droidloom-10/THIRD_PARTY.md" "$pkgdir/usr/share/licenses/starr-keymapper/DROIDLOOM-THIRD-PARTY.md"
 }

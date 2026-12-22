@@ -89,7 +89,10 @@ fn control_worker(mailbox: Receiver<Command>, output: mpsc::Sender<Event>) {
                 let mut connected =
                     Client::connect().map_err(|e| failure("connection", e.to_string()))?;
                 let hello = connected.request(Command::Hello)?;
-                if hello["wire"].as_u64() != Some(u64::from(starr_core::INPUT_ABI))
+                if !hello["wire"]
+                    .as_u64()
+                    .and_then(|wire| u16::try_from(wire).ok())
+                    .is_some_and(starr_core::supports_input_abi)
                     || hello["session"].as_u64().is_none_or(|value| value == 0)
                 {
                     return Err(failure("version", msg::INCOMPATIBLE.get()));

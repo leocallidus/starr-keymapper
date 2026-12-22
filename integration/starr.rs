@@ -44,8 +44,8 @@ use wayland_client::{
 use wayland_protocols::wp::viewporter::client::wp_viewport::WpViewport;
 use xkbcommon::xkb;
 
-// The install-time probe and the actual direct input encoder must agree.
-const _: () = assert!(starr_core::INPUT_ABI == droidloom_input_protocol::PROTOCOL_MAJOR);
+const INPUT_ABI: u16 = droidloom_input_protocol::PROTOCOL_MAJOR;
+const _: () = assert!(starr_core::supports_input_abi(INPUT_ABI));
 const EDITOR_KEY: Physical = Physical(67);
 const MIDDLE: Physical = Physical(274);
 #[cfg(feature = "starr-probe")]
@@ -1017,14 +1017,6 @@ impl App {
 
     fn starr_native_touch(&self) -> bool {
         self.pointer_contact.is_some() || self.starr_other_touch()
-    }
-
-    fn starr_other_touch(&self) -> bool {
-        !self.touch_contacts.is_empty()
-            || self
-                .clipboard_inputs
-                .iter()
-                .any(|(_, event, _)| matches!(event, InputEvent::Touch { .. }))
     }
 
     pub fn starr_forget_mouse(&mut self) {
@@ -2443,7 +2435,7 @@ impl App {
             && self.starr.saving.is_none()
             && self.starr.profile_error.is_none();
         let mut status = json!({
-            "starr": starr_core::STARR_VERSION, "wire": starr_core::INPUT_ABI,
+            "starr": starr_core::STARR_VERSION, "wire": INPUT_ABI,
             "runtime": self.starr.droidloom_version, "image": self.starr.droidloom_version,
             "mode": self.starr.reason.get(), "language": starr_core::i18n::code(), "session": self.starr.session, "sequence": self.starr.sequence,
             "revision": self.starr.store.revision, "target": self.starr.target,
