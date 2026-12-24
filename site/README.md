@@ -114,6 +114,8 @@ Code, Releases and Pages share [one public repository](https://github.com/leocal
 3. Tag the tested source commit `vX.Y.Z-N`. Add `notes.ru.md`, `notes.en.md` and `release-input.json` in `content/releases/<tag>` using the initial release as a reference. Omit `pilot` and list `arch`, `deb`, `rpm` and `appimage` with exact filenames, hashes, architectures and tested pairs. Push metadata to main.
 4. Use `gh release create "$TAG" --verify-tag --draft` and attach the four tested files with `gh release upload`. Dispatch `gh workflow run release.yml --ref main -f tag="$TAG"`. The workflow checks the tag, prepares source, SHA256SUMS and release.json, publishes and invokes Pages. Run `gh release download "$TAG"` in a clean directory, verify hashes and check direct links.
 
+After testing a newer DroidLoom version with a published Starr build, add an `additionalChecks` entry in [release-input.json](content/releases/v0.5.5-4/release-input.json). Record the matching runtime and image version in `version`, the distribution, the session and the tested asset keys. Keep the original `packages` and GitHub assets unchanged. Update both handbook compatibility tables.
+
 ## Building and deploying the site
 
 `npm run build` uses authenticated `gh` to retrieve public releases and compare manifests against the repository and downloaded files. Defaults in `scripts/config.mjs` are `SITE_ORIGIN=https://leocallidus.github.io`, `SITE_BASE=/starr-keymapper/` and `RELEASE_REPO=leocallidus/starr-keymapper`. Keep both slashes on the base path. `EXPECTED_TAG` blocks deployment if the selected version differs.

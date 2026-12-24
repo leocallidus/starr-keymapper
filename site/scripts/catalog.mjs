@@ -119,6 +119,34 @@ export function validate(data, release, plan, withdrawals = []) {
   );
   for (const name of ["release.json", "notes.ru.md", "notes.en.md"])
     asset(name);
+  // Keep the published manifest intact. Later tests apply only to the named
+  // binaries and desktop sessions, after the original approvals have matched.
+  for (const check of plan.additionalChecks ?? []) {
+    const { version, distribution, session, assets } = check;
+    ensure(
+      typeof version === "string" &&
+        /^\d+\.\d+\.\d+-[1-9]\d*$/.test(version) &&
+        Array.isArray(assets) &&
+        assets.length,
+      "Invalid DroidLoom check for " + tag,
+    );
+    for (const key of assets) {
+      const pkg = packagesOut.find((p) => p.assetKey === key);
+      const target = pkg?.compatibility.filter(
+        (c) => c.distribution === distribution && c.session === session,
+      );
+      ensure(
+        target?.length && !target.some((c) => c.runtime === version),
+        "Unknown or duplicate DroidLoom check for " + key,
+      );
+      pkg.compatibility = [
+        ...pkg.compatibility,
+        { distribution, session, runtime: version, image: version },
+      ].sort((a, b) =>
+        b.runtime.localeCompare(a.runtime, "en", { numeric: true }),
+      );
+    }
+  }
   return {
     ...data,
     packages: packagesOut,

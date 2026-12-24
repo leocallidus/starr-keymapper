@@ -17,6 +17,8 @@ for (const lang of ["en", "ru"])
       "0.1.0-67": "start/compatibility",
       "0.1.0-68": "start/compatibility",
       "0.1.0-69": "start/compatibility",
+      "0.1.0-70": "start/compatibility",
+      "0.1.0-71": "start/compatibility",
       "expected INPUT ABI 9, found 10": "help/startup",
       ...(lang === "ru"
         ? {

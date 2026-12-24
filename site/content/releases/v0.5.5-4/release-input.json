@@ -1,4 +1,30 @@
 {
+  "additionalChecks": [
+    {
+      "version": "0.1.0-71",
+      "distribution": "Arch Linux",
+      "session": "KWin Wayland",
+      "assets": ["arch-x86_64", "appimage-x86_64"]
+    },
+    {
+      "version": "0.1.0-71",
+      "distribution": "Debian 13",
+      "session": "KWin Wayland",
+      "assets": ["deb-x86_64", "appimage-x86_64"]
+    },
+    {
+      "version": "0.1.0-71",
+      "distribution": "Fedora 44",
+      "session": "KWin Wayland",
+      "assets": ["rpm-x86_64", "appimage-x86_64"]
+    },
+    {
+      "version": "0.1.0-70",
+      "distribution": "Arch Linux",
+      "session": "KWin Wayland",
+      "assets": ["arch-x86_64"]
+    }
+  ],
   "packages": [
     {
       "format": "arch",

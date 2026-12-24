@@ -114,6 +114,8 @@ PREVIEW=http://localhost:4321 node scripts/preview.mjs
 3. Для стабильного выпуска поставьте тег `vX.Y.Z-N` на проверенный исходный коммит. В `content/releases/<тег>` добавьте `notes.ru.md`, `notes.en.md` и `release-input.json` по образцу первого выпуска. Уберите `pilot`, перечислите `arch`, `deb`, `rpm` и `appimage` с точными именами, хешами, архитектурой и проверенными парами. Отправьте материалы в main.
 4. Создайте `gh release create "$TAG" --verify-tag --draft`, прикрепите через `gh release upload` именно проверенные четыре файла. Запустите `gh workflow run release.yml --ref main -f tag="$TAG"`. Процесс проверяет соответствие тегу, готовит исходники, SHA256SUMS и release.json, публикует выпуск и вызывает Pages. Скачайте вложения в пустой каталог через `gh release download "$TAG"`, сверьте хеши и проверьте прямые ссылки.
 
+После проверки новой версии DroidLoom с уже опубликованным Starr добавьте запись в `additionalChecks` в [release-input.json](content/releases/v0.5.5-4/release-input.json). Укажите одинаковую версию runtime и image в `version`, систему, сеанс и ключи проверенных пакетов. Сохраните исходные `packages` и вложения GitHub без изменений. Обновите таблицу совместимости в обеих версиях руководства.
+
 ## Сборка и публикация сайта
 
 `npm run build` получает публичные выпуски через авторизованный `gh` и сверяет манифесты с содержимым репозитория и самими файлами. В `scripts/config.mjs` заданы `SITE_ORIGIN=https://leocallidus.github.io`, `SITE_BASE=/starr-keymapper/` и `RELEASE_REPO=leocallidus/starr-keymapper`. У префикса нужны оба слеша. `EXPECTED_TAG` останавливает публикацию при несовпадении активной версии.

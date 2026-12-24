@@ -5,6 +5,44 @@ import releases from "./fixtures/github.json" with { type: "json" };
 import data from "./fixtures/v0.4.1-1.json" with { type: "json" };
 import plan from "../content/releases/v0.4.1-1/release-input.json" with { type: "json" };
 const release = releases[0];
+test("Later checks extend only approved targets and preserve the original manifest", () => {
+  const pkg = data.packages[0];
+  const { distribution, session, runtime } = pkg.compatibility[0];
+  const check = {
+    version: "0.1.0-71",
+    distribution,
+    session,
+    assets: [pkg.assetKey],
+  };
+  const verify = (...additionalChecks) =>
+    validate(data, release, { ...plan, additionalChecks });
+  const original = structuredClone(data);
+  const updated = verify(check, { ...check, version: "0.1.0-70" });
+  assert.deepEqual(updated.packages[0].compatibility, [
+    { distribution, session, runtime: "0.1.0-71", image: "0.1.0-71" },
+    { distribution, session, runtime: "0.1.0-70", image: "0.1.0-70" },
+    ...pkg.compatibility,
+  ]);
+  assert.deepEqual(data, original);
+  assert.throws(() => verify(check, check));
+  for (const change of [
+    { assets: ["rpm-x86_64"] },
+    { assets: [] },
+    { version: runtime },
+    { version: "0.1" },
+    { distribution: "Fedora 44" },
+    { session: "X11" },
+  ])
+    assert.throws(() => verify({ ...check, ...change }));
+  const altered = structuredClone(data);
+  altered.packages[0].compatibility[0].runtime = check.version;
+  altered.packages[0].compatibility[0].image = check.version;
+  assert.throws(
+    () => validate(altered, release, { ...plan, additionalChecks: [check] }),
+    /Unapproved package/,
+  );
+});
+
 test("Numeric versions, historical data, no stable release and withdrawal", () => {
   const r = validate(data, release, plan);
   assert.equal(select([r]).tag, data.tag);
@@ -76,6 +114,15 @@ test("A complete release wins and withdrawing it restores the prior selection", 
     });
   }
   const full = validate(clone, published, { packages: clone.packages });
+  const { distribution, session } = pkg.compatibility[0];
+  const later = validate(clone, published, {
+    packages: clone.packages,
+    additionalChecks: [
+      { version: "0.1.0-71", distribution, session, assets: [pkg.assetKey] },
+    ],
+  });
+  assert.equal(later.packages[0].compatibility[0].runtime, "0.1.0-71");
+  assert.deepEqual(later.packages.slice(1), full.packages.slice(1));
   const old = { ...full, tag: "v0.4.0-1" };
   assert.equal(select([old, full]), full);
   published.assets = published.assets.filter((a) => !a.name.endsWith(".rpm"));

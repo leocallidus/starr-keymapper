@@ -48,7 +48,7 @@ droidloomctl status
 droidloomctl launch com.android.settings
 ```
 
-Use **matching versions** of `droidloom-runtime` and `droidloom-image` starting at `0.1.0-63`. Starr checks compatibility at startup. We recommend DroidLoom **0.1.0-69** for this release. See [test results](https://leocallidus.github.io/starr-keymapper/en/book/start/compatibility.html).
+Use **matching versions** of `droidloom-runtime` and `droidloom-image` starting at `0.1.0-63`. Starr checks compatibility at startup. **Starr 0.5.5-4 is compatible with DroidLoom 0.1.0-71** (ABI 10). See [test results](https://leocallidus.github.io/starr-keymapper/en/book/start/compatibility.html).
 
 Check that you can open a submenu with the mouse. If the versions differ or the window won’t open, check [compatibility](https://leocallidus.github.io/starr-keymapper/en/book/start/compatibility.html) before installing Starr.
 
@@ -94,7 +94,9 @@ Search by app name or package ID. Launchers for the same package share layouts. 
 
 ## Downloads and release channels
 
-[Starr v0.5.5-4](https://github.com/leocallidus/starr-keymapper/releases/tag/v0.5.5-4) restores keyboard controls and the editor after updating DroidLoom to 0.1.0-68 or 0.1.0-69. Starr selects the input protocol automatically and keeps your saved layouts.
+**On 24 December 2026 we verified [Starr v0.5.5-4](https://github.com/leocallidus/starr-keymapper/releases/tag/v0.5.5-4) with DroidLoom 0.1.0-71.** If you already have this version of Starr, you can keep it installed. Starr selects input ABI 10 automatically and keeps your saved layouts.
+
+On Arch Linux we tested Android touch events, simultaneous keyboard and mouse controls, switching windows, F8, the editor and saved layouts. On Debian 13 and Fedora 44 we tested packages, protocol selection and launching Settings. The AppImage opened on all three systems. [See the test details](https://leocallidus.github.io/starr-keymapper/en/book/start/compatibility.html).
 
 | x86_64 system | Package | Installation |
 | --- | --- | --- |
