@@ -48,7 +48,7 @@ droidloomctl status
 droidloomctl launch com.android.settings
 ```
 
-Установите **одинаковые версии** `droidloom-runtime` и `droidloom-image` начиная с `0.1.0-63`. Starr проверяет совместимость при запуске. **Starr 0.5.5-4 совместим с DroidLoom 0.1.0-71** (ABI 10). [Результаты проверок](https://leocallidus.github.io/starr-keymapper/ru/book/start/compatibility.html).
+Установите **одинаковые версии** `droidloom-runtime` и `droidloom-image` начиная с `0.1.0-63`. Starr проверяет совместимость при запуске. **Starr 0.5.5-4 совместим с DroidLoom 0.1.0-73** (ABI 10). [Результаты проверок](https://leocallidus.github.io/starr-keymapper/ru/book/start/compatibility.html).
 
 Попробуйте открыть подменю мышью. Если версии различаются или окно не открывается, [проверьте совместимость](https://leocallidus.github.io/starr-keymapper/ru/book/start/compatibility.html) до установки Starr.
 
@@ -94,7 +94,7 @@ Starr касается точки на экране. Если прокрутит
 
 ## Загрузки и версии
 
-**24 декабря 2026 года мы проверили [Starr v0.5.5-4](https://github.com/leocallidus/starr-keymapper/releases/tag/v0.5.5-4) с DroidLoom 0.1.0-71.** Если у вас уже установлена эта версия Starr, переустанавливать её не нужно. Starr сам выбирает протокол ввода ABI 10. Сохранённые раскладки продолжают работать.
+**25 декабря 2026 года мы проверили [Starr v0.5.5-4](https://github.com/leocallidus/starr-keymapper/releases/tag/v0.5.5-4) с DroidLoom 0.1.0-73.** Если у вас уже установлена эта версия Starr, переустанавливать её не нужно. Starr сам выбирает протокол ввода ABI 10. Сохранённые раскладки продолжают работать.
 
 На Arch Linux проверили касания в Android, одновременное управление с клавиатуры и мыши, смену окна, F8, редактор и сохранение раскладки. На Debian 13 и Fedora 44 проверили пакеты, выбор протокола и запуск настроек. AppImage запустился на всех трёх системах. [Подробности проверки](https://leocallidus.github.io/starr-keymapper/ru/book/start/compatibility.html).
 
