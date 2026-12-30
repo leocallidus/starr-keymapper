@@ -1,0 +1,72 @@
+{
+  "packages": [
+    {
+      "format": "arch",
+      "arch": "x86_64",
+      "fileName": "starr-keymapper-0.5.5-5-x86_64.pkg.tar.zst",
+      "sha256": "6d3907ac6b3214372d4c023fdd02ec91b8b8548b2fc75eb2f460003b8cb1e7bd",
+      "compatibility": [
+        {
+          "distribution": "Arch Linux",
+          "session": "KWin Wayland",
+          "runtime": "0.1.0-75",
+          "image": "0.1.0-75"
+        }
+      ]
+    },
+    {
+      "format": "deb",
+      "arch": "x86_64",
+      "fileName": "starr-keymapper_0.5.5-5_amd64.deb",
+      "sha256": "6f6679d84eb1c0c5df47fccd2498f029b28cc8fc61ea478025ee1cfa3f132d3b",
+      "compatibility": [
+        {
+          "distribution": "Debian 13",
+          "session": "KWin Wayland",
+          "runtime": "0.1.0-75",
+          "image": "0.1.0-75"
+        }
+      ]
+    },
+    {
+      "format": "rpm",
+      "arch": "x86_64",
+      "fileName": "starr-keymapper-0.5.5-5.x86_64.rpm",
+      "sha256": "ac5d26251e61636ec2bc8df1595002f91aad153e019e6e9dfe94560bb4351663",
+      "compatibility": [
+        {
+          "distribution": "Fedora 44",
+          "session": "KWin Wayland",
+          "runtime": "0.1.0-75",
+          "image": "0.1.0-75"
+        }
+      ]
+    },
+    {
+      "format": "appimage",
+      "arch": "x86_64",
+      "fileName": "Starr-Keymapper-0.5.5-5-x86_64.AppImage",
+      "sha256": "8dc9451587ccd65721ee7565fc3cd09be8f368a9f735df6795285b6429201f6c",
+      "compatibility": [
+        {
+          "distribution": "Arch Linux",
+          "session": "KWin Wayland",
+          "runtime": "0.1.0-75",
+          "image": "0.1.0-75"
+        },
+        {
+          "distribution": "Debian 13",
+          "session": "KWin Wayland",
+          "runtime": "0.1.0-75",
+          "image": "0.1.0-75"
+        },
+        {
+          "distribution": "Fedora 44",
+          "session": "KWin Wayland",
+          "runtime": "0.1.0-75",
+          "image": "0.1.0-75"
+        }
+      ]
+    }
+  ]
+}

@@ -107,14 +107,14 @@ Review `.build/home-en.png` and `.build/home-ru.png` before copying them into `s
 
 ## Releasing the app
 
-Code, Releases and Pages share [one public repository](https://github.com/leocallidus/starr-keymapper). [Release v0.5.5-4](https://github.com/leocallidus/starr-keymapper/releases/tag/v0.5.5-4) includes Arch, Debian, Fedora and AppImage builds. The site lists the [release history](https://leocallidus.github.io/starr-keymapper/en/changelog/) and [checksums](https://leocallidus.github.io/starr-keymapper/en/#download).
+Code, Releases and Pages share [one public repository](https://github.com/leocallidus/starr-keymapper). [Release v0.5.5-5](https://github.com/leocallidus/starr-keymapper/releases/tag/v0.5.5-5) includes Arch, Debian, Fedora and AppImage builds. The site lists the [release history](https://leocallidus.github.io/starr-keymapper/en/changelog/) and [checksums](https://leocallidus.github.io/starr-keymapper/en/#download).
 
 1. Match the Cargo version with `pkgver` and `pkgrel` in PKGBUILD. From the project root run `gh workflow run packages.yml --ref main`. Fetch the artifact with `gh run download ID -n linux-x86_64` and run `sha256sum -c SHA256SUMS` in its directory. Record the source commit.
 2. Test each desktop target. Record OS, GTK, Wayland session, DroidLoom pair and file hash. Check installation, a saved tap, F8, focus loss, upgrades, unsupported pairs, rollback and removal. For test builds, prepare a `vX.Y.Z-N-rc.K` tag, the corresponding `packaging/candidates` files and a four-package draft. Dispatch `prerelease.yml` with that tag.
 3. Tag the tested source commit `vX.Y.Z-N`. Add `notes.ru.md`, `notes.en.md` and `release-input.json` in `content/releases/<tag>` using the initial release as a reference. Omit `pilot` and list `arch`, `deb`, `rpm` and `appimage` with exact filenames, hashes, architectures and tested pairs. Push metadata to main.
 4. Use `gh release create "$TAG" --verify-tag --draft` and attach the four tested files with `gh release upload`. Dispatch `gh workflow run release.yml --ref main -f tag="$TAG"`. The workflow checks the tag, prepares source, SHA256SUMS and release.json, publishes and invokes Pages. Run `gh release download "$TAG"` in a clean directory, verify hashes and check direct links.
 
-After testing a newer DroidLoom version with a published Starr build, add an `additionalChecks` entry in [release-input.json](content/releases/v0.5.5-4/release-input.json). Record the matching runtime and image version in `version`, the distribution, the session and the tested asset keys. Keep the original `packages` and GitHub assets unchanged. Update both handbook compatibility tables.
+After testing a newer DroidLoom version with a published Starr build, add an `additionalChecks` entry in [release-input.json](content/releases/v0.5.5-5/release-input.json). Record the matching runtime and image version in `version`, the distribution, the session and the tested asset keys. Keep the original `packages` and GitHub assets unchanged. Update both handbook compatibility tables.
 
 ## Building and deploying the site
 

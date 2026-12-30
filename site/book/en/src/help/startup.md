@@ -17,4 +17,6 @@ Run `systemctl --user status droidloom.service` in your desktop terminal. If the
 
 If the journal says `expected INPUT ABI 9, found 10`, [update Starr](../maintenance/update.md) to 0.5.5-4 or later. For AppImage, repeat `--connect` with the new file. Save your Android work, close its windows and restart the service as described in the update guide.
 
+If Android stopped starting after updating DroidLoom to 0.1.0-75 and the journal shows the Composer connection refused, update Starr to 0.5.5-5 or later. Starr 0.5.5-4 rejects the new Composer identity, so the service runs without Android windows.
+
 Open the app and press Ctrl+Shift+F9. If the panel opens but a tap fails, [check input](input.md).
