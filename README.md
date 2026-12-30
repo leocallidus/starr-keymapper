@@ -40,7 +40,7 @@ Try your first binding in **Android Settings**. You only need a row that opens a
 
 ### 1. Check your desktop
 
-The stable example below uses **Starr v0.5.5-4** on **Arch Linux x86_64**, KDE Plasma on Wayland, a systemd user session and GTK 4.18 or newer. [Set up DroidLoom first](https://leocallidus.github.io/starr-keymapper/en/book/start/droidloom.html) if Android is missing.
+The stable example below uses **Starr v0.5.5-5** on **Arch Linux x86_64**, KDE Plasma on Wayland, a systemd user session and GTK 4.18 or newer. [Set up DroidLoom first](https://leocallidus.github.io/starr-keymapper/en/book/start/droidloom.html) if Android is missing.
 
 ```sh
 pacman -Q gtk4 droidloom-runtime droidloom-image
@@ -48,13 +48,13 @@ droidloomctl status
 droidloomctl launch com.android.settings
 ```
 
-Use **matching versions** of `droidloom-runtime` and `droidloom-image` starting at `0.1.0-63`. Starr checks compatibility at startup. **Starr 0.5.5-4 is compatible with DroidLoom 0.1.0-73** (ABI 10). See [test results](https://leocallidus.github.io/starr-keymapper/en/book/start/compatibility.html).
+Use **matching versions** of `droidloom-runtime` and `droidloom-image` starting at `0.1.0-63`. Starr checks compatibility at startup. **Starr 0.5.5-5 is compatible with DroidLoom 0.1.0-75** (ABI 10). See [test results](https://leocallidus.github.io/starr-keymapper/en/book/start/compatibility.html).
 
 Check that you can open a submenu with the mouse. If the versions differ or the window won’t open, check [compatibility](https://leocallidus.github.io/starr-keymapper/en/book/start/compatibility.html) before installing Starr.
 
 ### 2. Verify and install
 
-Download the [Arch package](https://github.com/leocallidus/starr-keymapper/releases/download/v0.5.5-4/starr-keymapper-0.5.5-4-x86_64.pkg.tar.zst) and [SHA256SUMS](https://github.com/leocallidus/starr-keymapper/releases/download/v0.5.5-4/SHA256SUMS) from the same release into an empty directory. Open a terminal there.
+Download the [Arch package](https://github.com/leocallidus/starr-keymapper/releases/download/v0.5.5-5/starr-keymapper-0.5.5-5-x86_64.pkg.tar.zst) and [SHA256SUMS](https://github.com/leocallidus/starr-keymapper/releases/download/v0.5.5-5/SHA256SUMS) from the same release into an empty directory. Open a terminal there.
 
 ```sh
 sha256sum --check --ignore-missing SHA256SUMS
@@ -63,7 +63,7 @@ sha256sum --check --ignore-missing SHA256SUMS
 Continue only if the **package filename** is marked `OK`. For a different release, use the matching file and [installation instructions](https://leocallidus.github.io/starr-keymapper/en/#download).
 
 ```sh
-sudo pacman -U ./starr-keymapper-0.5.5-4-x86_64.pkg.tar.zst
+sudo pacman -U ./starr-keymapper-0.5.5-5-x86_64.pkg.tar.zst
 ```
 
 > [!IMPORTANT]
@@ -94,16 +94,16 @@ Search by app name or package ID. Launchers for the same package share layouts. 
 
 ## Downloads and release channels
 
-**On 25 December 2026 we verified [Starr v0.5.5-4](https://github.com/leocallidus/starr-keymapper/releases/tag/v0.5.5-4) with DroidLoom 0.1.0-73.** If you already have this version of Starr, you can keep it installed. Starr selects input ABI 10 automatically and keeps your saved layouts.
+**On 30 December 2026 we verified [Starr v0.5.5-5](https://github.com/leocallidus/starr-keymapper/releases/tag/v0.5.5-5) with DroidLoom 0.1.0-75.** Starr 0.5.5-5 fixes Android startup after DroidLoom 0.1.0-75 changed how Android Composer is identified. The updated ABI 10 presenter works with the running cell and keeps your saved layouts.
 
-On Arch Linux we tested Android touch events, simultaneous keyboard and mouse controls, switching windows, F8, the editor and saved layouts. On Debian 13 and Fedora 44 we tested packages, protocol selection and launching Settings. The AppImage opened on all three systems. [See the test details](https://leocallidus.github.io/starr-keymapper/en/book/start/compatibility.html).
+On Arch Linux we tested Android startup, opening apps and Settings, taps, simultaneous keyboard and mouse controls, switching windows, F8, the editor and saved layouts. On Debian 13 and Fedora 44 we tested the packages, compatibility check and launching Settings. The AppImage opened on all three systems. [See the test details](https://leocallidus.github.io/starr-keymapper/en/book/start/compatibility.html).
 
 | x86_64 system | Package | Installation |
 | --- | --- | --- |
-| Arch Linux | [`starr-keymapper-0.5.5-4-x86_64.pkg.tar.zst`](https://github.com/leocallidus/starr-keymapper/releases/download/v0.5.5-4/starr-keymapper-0.5.5-4-x86_64.pkg.tar.zst) | [Install with pacman](https://leocallidus.github.io/starr-keymapper/en/book/install/arch.html) |
-| Debian 13 | [`starr-keymapper_0.5.5-4_amd64.deb`](https://github.com/leocallidus/starr-keymapper/releases/download/v0.5.5-4/starr-keymapper_0.5.5-4_amd64.deb) | [Install with APT](https://leocallidus.github.io/starr-keymapper/en/book/install/deb.html) |
-| Fedora 44 | [`starr-keymapper-0.5.5-4.x86_64.rpm`](https://github.com/leocallidus/starr-keymapper/releases/download/v0.5.5-4/starr-keymapper-0.5.5-4.x86_64.rpm) | [Install with DNF](https://leocallidus.github.io/starr-keymapper/en/book/install/rpm.html) |
-| AppImage | [`Starr-Keymapper-0.5.5-4-x86_64.AppImage`](https://github.com/leocallidus/starr-keymapper/releases/download/v0.5.5-4/Starr-Keymapper-0.5.5-4-x86_64.AppImage) | [Connect to DroidLoom](https://leocallidus.github.io/starr-keymapper/en/book/install/appimage.html) |
+| Arch Linux | [`starr-keymapper-0.5.5-5-x86_64.pkg.tar.zst`](https://github.com/leocallidus/starr-keymapper/releases/download/v0.5.5-5/starr-keymapper-0.5.5-5-x86_64.pkg.tar.zst) | [Install with pacman](https://leocallidus.github.io/starr-keymapper/en/book/install/arch.html) |
+| Debian 13 | [`starr-keymapper_0.5.5-5_amd64.deb`](https://github.com/leocallidus/starr-keymapper/releases/download/v0.5.5-5/starr-keymapper_0.5.5-5_amd64.deb) | [Install with APT](https://leocallidus.github.io/starr-keymapper/en/book/install/deb.html) |
+| Fedora 44 | [`starr-keymapper-0.5.5-5.x86_64.rpm`](https://github.com/leocallidus/starr-keymapper/releases/download/v0.5.5-5/starr-keymapper-0.5.5-5.x86_64.rpm) | [Install with DNF](https://leocallidus.github.io/starr-keymapper/en/book/install/rpm.html) |
+| AppImage | [`Starr-Keymapper-0.5.5-5-x86_64.AppImage`](https://github.com/leocallidus/starr-keymapper/releases/download/v0.5.5-5/Starr-Keymapper-0.5.5-5-x86_64.AppImage) | [Connect to DroidLoom](https://leocallidus.github.io/starr-keymapper/en/book/install/appimage.html) |
 
 The [download page](https://leocallidus.github.io/starr-keymapper/en/#download) lists verified stable packages, checksums and source. On other operating systems, scroll past the Linux notice to download for another computer. Before trying the [AppImage](https://leocallidus.github.io/starr-keymapper/en/book/install/appimage.html), back up your layouts and remove any system Starr package. Disconnect with `--disconnect` before deleting the AppImage.
 

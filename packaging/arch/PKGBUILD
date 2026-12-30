@@ -1,6 +1,6 @@
 pkgname=starr-keymapper
 pkgver=0.5.5
-pkgrel=4
+pkgrel=5
 pkgdesc='Physical keyboard and mouse controls for apps in DroidLoom'
 arch=(x86_64)
 license=(GPL-3.0-or-later)
@@ -8,13 +8,13 @@ install=starr-keymapper.install
 depends=(droidloom-runtime droidloom-image 'gtk4>=4.18' libxkbcommon noto-fonts)
 makedepends=(rust git pkgconf)
 options=(!lto !debug)
-_releases=(69 66)
+_releases=(75 66)
 _abis=(10 9)
 for _release in "${_releases[@]}"; do
   source+=("https://github.com/denialwm/droidloom/releases/download/packages/droidloom-source-0.1.0-$_release.tar.gz")
   noextract+=("droidloom-source-0.1.0-$_release.tar.gz")
 done
-sha256sums=('cb260e470cf85ad83f8b306fc36be54e0a8d8f7ee8ae609a824acadbea07087c'
+sha256sums=('228a154347a9131d33d5dc664df789c4e55cadcc28b430e42d341bbe1df9cb75'
             'be6174fa1d33167fc388c9888f672800e62731592c65e73c74a983521db4928f')
 
 prepare() {
